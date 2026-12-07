@@ -1,0 +1,738 @@
+/* ==========================================================================
+   KADAVRAFLIX — ISOLATED MEGA THEME ENGINE (DOMAIN EXPANSION v2.0)
+   Supported themes:
+     courier-6 | fringe-observer | got-winter | butcher-locker |
+     gyro-sbr | gotham-noir | tf2-mannco
+   ========================================================================== */
+
+#body-theme-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  transition: opacity 0.45s ease;
+}
+
+#theme-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.kf-page-layer {
+  position: relative;
+  z-index: 10;
+}
+
+/* ==========================================================================
+   1. COURIER 6 (FALLOUT PIP-BOY / ROBCO TERMINAL)
+   ========================================================================== */
+
+body[data-theme="courier-6"] {
+  --bg-void: #020d04;
+  --bg-base: #041507;
+  --bg-surface: rgba(4, 24, 9, 0.88);
+  --bg-elevated: rgba(7, 36, 14, 0.92);
+  --bg-glass: rgba(3, 18, 6, 0.88);
+  --border-subtle: rgba(34, 197, 94, 0.25);
+  --border-strong: rgba(74, 222, 128, 0.5);
+  --accent: #22c55e;
+  --accent-bright: #4ade80;
+  --accent-dim: #15803d;
+  --accent-glow: rgba(34, 197, 94, 0.45);
+  --text-primary: #dcfce7;
+  --text-secondary: #86efac;
+  --text-muted: #4d7c5c;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+body[data-theme="courier-6"]::before {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(34, 197, 94, 0.06) 2px,
+    rgba(34, 197, 94, 0.06) 4px
+  );
+  opacity: 0.9;
+}
+
+body[data-theme="courier-6"] .theme-crt-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.92), inset 0 0 40px rgba(34, 197, 94, 0.1);
+}
+
+body[data-theme="courier-6"] .theme-scanline-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(to bottom, transparent, rgba(74, 222, 128, 0.28), transparent);
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.45);
+  animation: pipboyBeam 7s linear infinite;
+}
+
+@keyframes pipboyBeam {
+  0% { top: -5%; }
+  100% { top: 105%; }
+}
+
+body[data-theme="courier-6"] .profile-avatar-shell {
+  background: linear-gradient(155deg, #fef3c7 0%, #e7cfa0 100%) !important;
+  padding: 46px 14px 48px 14px !important;
+  border: 2px solid #92400e !important;
+  border-radius: 3px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 0 30px rgba(120, 53, 15, 0.25) !important;
+  transform: rotate(-2.5deg);
+  width: 220px !important;
+  height: auto !important;
+}
+
+body[data-theme="courier-6"] .profile-avatar-shell::before {
+  content: 'WANTED';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.25rem;
+  color: #451a03;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+body[data-theme="courier-6"] .profile-avatar-shell::after {
+  content: 'DEAD OR ALIVE';
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.15rem;
+  color: #7f1d1d;
+  border-top: 2px solid #451a03;
+  border-bottom: 2px solid #451a03;
+  padding: 1px 10px;
+  white-space: nowrap;
+}
+
+body[data-theme="courier-6"] .profile-avatar-img {
+  border: 2px solid #451a03 !important;
+  border-radius: 2px !important;
+  height: 185px !important;
+  filter: sepia(0.18) contrast(1.08);
+}
+
+/* ==========================================================================
+   2. FRINGE OBSERVER (CLASSIFIED FBI + FEDORA HAT FRAME)
+   ========================================================================== */
+
+body[data-theme="fringe-observer"] {
+  --bg-void: #030712;
+  --bg-base: #070d1d;
+  --bg-surface: rgba(11, 18, 34, 0.88);
+  --bg-elevated: rgba(17, 27, 48, 0.92);
+  --bg-glass: rgba(6, 11, 24, 0.86);
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --border-strong: rgba(148, 163, 184, 0.45);
+  --accent: #94a3b8;
+  --accent-bright: #e2e8f0;
+  --accent-dim: #475569;
+  --accent-glow: rgba(148, 163, 184, 0.35);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+body[data-theme="fringe-observer"] .kf-surface {
+  border-top: 3px solid #94a3b8;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+}
+
+body[data-theme="fringe-observer"] .profile-avatar-shell {
+  border: 2px solid #64748b !important;
+  box-shadow: 0 0 36px rgba(148, 163, 184, 0.25) !important;
+}
+
+/* ==========================================================================
+   3. KIŞ RÜZGARLARI (GAME OF THRONES — FROST GLASS & ICE CROWN)
+   ========================================================================== */
+
+body[data-theme="got-winter"] {
+  --bg-void: #030916;
+  --bg-base: #071326;
+  --bg-surface: rgba(12, 26, 48, 0.72);
+  --bg-elevated: rgba(18, 37, 66, 0.82);
+  --bg-glass: rgba(8, 19, 38, 0.82);
+  --border-subtle: rgba(56, 189, 248, 0.22);
+  --border-strong: rgba(56, 189, 248, 0.48);
+  --accent: #0284c7;
+  --accent-bright: #38bdf8;
+  --accent-dim: #0369a1;
+  --accent-glow: rgba(56, 189, 248, 0.4);
+  --text-primary: #f0f9ff;
+  --text-secondary: #bae6fd;
+  --text-muted: #64829c;
+}
+
+body[data-theme="got-winter"] .kf-surface {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 3px solid #38bdf8;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(186, 230, 253, 0.15);
+}
+
+body[data-theme="got-winter"] .profile-avatar-shell {
+  border-radius: 50% !important;
+  border: 3px solid #38bdf8 !important;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.45) !important;
+  padding: 5px !important;
+  background: rgba(12, 26, 48, 0.85) !important;
+}
+
+body[data-theme="got-winter"] .profile-avatar-img {
+  border-radius: 50% !important;
+  border: none !important;
+}
+
+/* ==========================================================================
+   4. KASABIN DOLABI (THE BUTCHER — SLAUGHTERHOUSE)
+   ========================================================================== */
+
+body[data-theme="butcher-locker"] {
+  --bg-void: #090202;
+  --bg-base: #130404;
+  --bg-surface: rgba(24, 6, 6, 0.9);
+  --bg-elevated: rgba(36, 9, 9, 0.94);
+  --bg-glass: rgba(16, 3, 3, 0.88);
+  --border-subtle: rgba(185, 28, 28, 0.3);
+  --border-strong: rgba(220, 38, 38, 0.58);
+  --accent: #b91c1c;
+  --accent-bright: #ef4444;
+  --accent-dim: #7f1d1d;
+  --accent-glow: rgba(220, 38, 38, 0.48);
+  --text-primary: #fee2e2;
+  --text-secondary: #fca5a5;
+  --text-muted: #8a5151;
+}
+
+body[data-theme="butcher-locker"] .kf-surface {
+  background-image:
+    linear-gradient(rgba(127, 29, 29, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127, 29, 29, 0.14) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border-top: 3px solid #dc2626;
+}
+
+body[data-theme="butcher-locker"] .butcher-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 25%, rgba(185, 28, 28, 0.22) 0%, rgba(9, 2, 2, 0.96) 72%);
+  animation: butcherFlicker 5.5s infinite;
+}
+
+@keyframes butcherFlicker {
+  0%, 19%, 21%, 23%, 25%, 64%, 66%, 100% { opacity: 1; }
+  20%, 24%, 65% { opacity: 0.45; }
+}
+
+body[data-theme="butcher-locker"] .profile-avatar-shell {
+  border: 3px solid #7f1d1d !important;
+  box-shadow: 0 0 38px rgba(185, 28, 28, 0.5) !important;
+}
+
+body[data-theme="butcher-locker"] .profile-avatar-img {
+  filter: contrast(1.18) saturate(0.88);
+}
+
+body[data-theme="butcher-locker"] .butcher-drip-overlay {
+  display: block !important;
+}
+
+/* ==========================================================================
+   5. GYRO ZEPPELI — STEEL BALL RUN (JOJO PART 7)
+   Emerald Spin Energy + Golden Ratio + Violet Accents
+   ========================================================================== */
+
+body[data-theme="gyro-sbr"] {
+  --bg-void: #040c0a;
+  --bg-base: #081713;
+  --bg-surface: rgba(9, 28, 23, 0.86);
+  --bg-elevated: rgba(15, 42, 34, 0.92);
+  --bg-glass: rgba(6, 20, 16, 0.88);
+  --border-subtle: rgba(16, 185, 129, 0.26);
+  --border-strong: rgba(234, 179, 8, 0.5);
+  --accent: #10b981;
+  --accent-bright: #34d399;
+  --accent-dim: #047857;
+  --accent-glow: rgba(16, 185, 129, 0.48);
+  --text-primary: #ecfdf5;
+  --text-secondary: #a7f3d0;
+  --text-muted: #5f8c7b;
+}
+
+body[data-theme="gyro-sbr"] .kf-surface {
+  border-top: 3px solid #eab308;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(250, 204, 21, 0.14);
+}
+
+body[data-theme="gyro-sbr"] .profile-avatar-shell {
+  border: 3px solid #eab308 !important;
+  box-shadow: 0 0 36px rgba(16, 185, 129, 0.45), 0 0 16px rgba(234, 179, 8, 0.35) !important;
+  background: linear-gradient(145deg, #064e3b, #3b0764) !important;
+}
+
+/* ==========================================================================
+   6. GOTHAM NOIR (ARKHAM DETECTIVE / BAT-SIGNAL)
+   ========================================================================== */
+
+body[data-theme="gotham-noir"] {
+  --bg-void: #060609;
+  --bg-base: #0b0b10;
+  --bg-surface: rgba(14, 14, 20, 0.88);
+  --bg-elevated: rgba(22, 22, 30, 0.92);
+  --bg-glass: rgba(8, 8, 12, 0.9);
+  --border-subtle: rgba(250, 204, 21, 0.2);
+  --border-strong: rgba(250, 204, 21, 0.45);
+  --accent: #eab308;
+  --accent-bright: #facc15;
+  --accent-dim: #a16207;
+  --accent-glow: rgba(250, 204, 21, 0.38);
+  --text-primary: #fefce8;
+  --text-secondary: #d4d4d8;
+  --text-muted: #71717a;
+}
+
+body[data-theme="gotham-noir"] .gotham-searchlight {
+  position: absolute;
+  top: -20%;
+  left: 55%;
+  width: 60vmax;
+  height: 60vmax;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.12) 0%, transparent 65%);
+  animation: searchlightSweep 12s ease-in-out infinite alternate;
+}
+
+@keyframes searchlightSweep {
+  0% { transform: translate(-20%, -5%) scale(1); }
+  100% { transform: translate(10%, 12%) scale(1.15); }
+}
+
+body[data-theme="gotham-noir"] .kf-surface {
+  border-top: 2px solid #facc15;
+}
+
+body[data-theme="gotham-noir"] .profile-avatar-shell {
+  border: 2px solid #facc15 !important;
+  box-shadow: 0 0 32px rgba(250, 204, 21, 0.32) !important;
+}
+
+/* ==========================================================================
+   7. MANN CO. KARARGAHI (TEAM FORTRESS 2)
+   ========================================================================== */
+
+body[data-theme="tf2-mannco"] {
+  --bg-void: #120c09;
+  --bg-base: #1b120e;
+  --bg-surface: rgba(34, 23, 18, 0.9);
+  --bg-elevated: rgba(48, 32, 24, 0.94);
+  --bg-glass: rgba(24, 16, 12, 0.9);
+  --border-subtle: rgba(245, 230, 200, 0.16);
+  --border-strong: rgba(234, 88, 12, 0.55);
+  --accent: #c2410c;
+  --accent-bright: #f97316;
+  --accent-dim: #9a3412;
+  --accent-glow: rgba(249, 115, 22, 0.45);
+  --text-primary: #f5e6c8;
+  --text-secondary: #d6c3a5;
+  --text-muted: #8c7760;
+}
+
+body[data-theme="tf2-mannco"] .kf-surface {
+  border-top: 3px solid #dc2626;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+}
+
+body[data-theme="tf2-mannco"] .profile-avatar-shell {
+  border: 3px solid #f97316 !important;
+  box-shadow: 0 0 34px rgba(249, 115, 22, 0.45) !important;
+}
+
+/* ==========================================================================
+   AVATAR FRAME, MUSIC DOCK & ENTRANCE ANIMATIONS
+   ========================================================================== */
+
+@keyframes saberHumPurple {
+  0% { opacity: 0.85; transform: scaleX(0.9); box-shadow: 0 0 10px #a855f7, 0 0 22px #a855f7; }
+  100% { opacity: 1; transform: scaleX(1.12); box-shadow: 0 0 14px #c084fc, 0 0 32px #a855f7, 0 0 50px #9333ea; }
+}
+
+@keyframes saberHumRed {
+  0% { opacity: 0.82; transform: scaleX(0.88); box-shadow: 0 0 10px #ef4444, 0 0 22px #ef4444; }
+  100% { opacity: 1; transform: scaleX(1.14); box-shadow: 0 0 16px #f87171, 0 0 34px #ef4444, 0 0 56px #dc2626; }
+}
+
+@keyframes dripPulse {
+  0% { transform: scaleY(0.88); opacity: 0.85; }
+  100% { transform: scaleY(1.06); opacity: 1; }
+}
+
+@keyframes steelBallSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tfFlame {
+  0% { transform: translateY(0) scale(0.92); opacity: 0.78; }
+  100% { transform: translateY(-6px) scale(1.12); opacity: 1; }
+}
+
+@keyframes eqBounce {
+  0%, 100% { height: 25%; }
+  50% { height: 100%; }
+}
+
+.eq-bar {
+  width: 3px;
+  background: var(--accent-bright);
+  border-radius: 2px;
+  height: 30%;
+}
+
+.eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite; }
+.eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.75s ease-in-out 0.15s infinite; }
+.eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.62s ease-in-out 0.3s infinite; }
+.eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.8s ease-in-out 0.08s infinite; }
+
+@keyframes entranceTitleReveal {
+  0% { opacity: 0; letter-spacing: 0.45em; transform: scale(1.08); filter: blur(8px); }
+  22% { opacity: 1; letter-spacing: 0.16em; transform: scale(1); filter: blur(0); }
+  85% { opacity: 1; letter-spacing: 0.18em; transform: scale(1.02); filter: blur(0); }
+  100% { opacity: 0; transform: scale(1.06); filter: blur(6px); }
+}
+
+@keyframes shockwaveExpand {
+  0% { width: 20px; height: 20px; opacity: 1; border-width: 12px; }
+  100% { width: 160vmax; height: 160vmax; opacity: 0; border-width: 1px; }
+}
+
+@keyframes tuskSplitLeft {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-105%); opacity: 0.25; }
+}
+
+@keyframes tuskSplitRight {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(105%); opacity: 0.25; }
+}
+
+@keyframes cinemaShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-7px, 4px, 0); }
+  30% { transform: translate3d(7px, -5px, 0); }
+  45% { transform: translate3d(-5px, -3px, 0); }
+  60% { transform: translate3d(5px, 4px, 0); }
+  75% { transform: translate3d(-3px, 2px, 0); }
+}
+
+@keyframes goldSheenSweep {
+  0% { background-position: -220% 0; }
+  100% { background-position: 220% 0; }
+}
+
+@keyframes gerChromaticGlitch {
+  0%, 100% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+  20% { transform: translate(-8px, 3px) skewX(-6deg); filter: hue-rotate(90deg) contrast(1.4); }
+  45% { transform: translate(9px, -4px) skewX(8deg); filter: invert(0.85); }
+  70% { transform: translate(-5px, 2px) skewX(-4deg); filter: hue-rotate(-60deg); }
+}
+
+@keyframes vinylSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.ent-font-cinzel { font-family: 'Cinzel', Georgia, serif; }
+.ent-font-godfather { font-family: 'Playfair Display', Georgia, serif; }
+.ent-font-tf2 { font-family: 'Anton', 'Black Ops One', 'Bebas Neue', sans-serif; }
+.ent-font-jp { font-family: 'Noto Serif JP', serif; }
+
+.ent-gold-text {
+  background: linear-gradient(120deg, #92400e 0%, #f59e0b 25%, #fef9c3 48%, #eab308 70%, #78350f 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldSheenSweep 2.6s linear infinite;
+}
+
+.ent-icefire-text {
+  background: linear-gradient(90deg, #f97316 0%, #fde047 36%, #ffffff 50%, #7dd3fc 64%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ent-film-sprockets {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 16px,
+    rgba(28, 18, 13, 0.85) 16px,
+    rgba(28, 18, 13, 0.85) 34px,
+    transparent 34px,
+    transparent 48px
+  );
+}
+
+/* ==========================================================================
+   8 FACTION 1M CAPSTONE EXCLUSIVE THEMES
+   ========================================================================== */
+
+/* 1. Gücün Ta Kendisi (Star Wars) */
+body[data-theme="cap-sw-theme"] {
+  --bg-void: #030611; --bg-surface: rgba(8, 16, 36, 0.86); --bg-glass: rgba(5, 10, 24, 0.88);
+  --border-subtle: rgba(56, 189, 248, 0.22); --border-strong: rgba(239, 68, 68, 0.45);
+  --accent: #0284c7; --accent-bright: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.45);
+  --text-primary: #f0f9ff; --text-secondary: #bae6fd;
+}
+body[data-theme="cap-sw-theme"] .kf-surface { border-top: 2px solid #38bdf8; border-bottom: 2px solid rgba(239, 68, 68, 0.5); }
+
+/* 2. Overseer (Fallout Vault-Tec) */
+body[data-theme="cap-fo-theme"] {
+  --bg-void: #050c1b; --bg-surface: rgba(11, 24, 54, 0.88); --bg-glass: rgba(7, 16, 38, 0.9);
+  --border-subtle: rgba(234, 179, 8, 0.26); --border-strong: rgba(250, 204, 21, 0.55);
+  --accent: #eab308; --accent-bright: #facc15; --accent-glow: rgba(234, 179, 8, 0.45);
+  --text-primary: #fefce8; --text-secondary: #bfdbfe;
+  font-family: 'JetBrains Mono', monospace;
+}
+body[data-theme="cap-fo-theme"] .kf-surface { border-top: 3px solid #eab308; }
+
+/* 3. Kültürün Sesi (Hip-Hop Gold Vinyl) */
+body[data-theme="cap-rap-theme"] {
+  --bg-void: #090704; --bg-surface: rgba(22, 17, 9, 0.9); --bg-glass: rgba(14, 10, 5, 0.9);
+  --border-subtle: rgba(250, 204, 21, 0.22); --border-strong: rgba(250, 204, 21, 0.55);
+  --accent: #eab308; --accent-bright: #fde047; --accent-glow: rgba(250, 204, 21, 0.42);
+  --text-primary: #fef9c3; --text-secondary: #d4d4d8;
+}
+body[data-theme="cap-rap-theme"] .kf-surface { border-top: 3px solid #facc15; }
+
+/* 4. Eru Illuvatar (Lord of the Rings — Valinor & Barad-dûr Masterpiece) */
+body[data-theme="cap-lotr-theme"] {
+  --bg-void: #080402; --bg-surface: rgba(24, 11, 4, 0.88); --bg-glass: rgba(14, 6, 2, 0.92);
+  --border-subtle: rgba(245, 158, 11, 0.30); --border-strong: rgba(254, 240, 138, 0.62);
+  --accent: #d97706; --accent-bright: #fbbf24; --accent-glow: rgba(245, 158, 11, 0.58);
+  --text-primary: #fffbeb; --text-secondary: #fde68a;
+}
+body[data-theme="cap-lotr-theme"] .kf-surface {
+  border-top: 3px solid #f59e0b;
+  border-bottom: 1px solid rgba(234, 88, 12, 0.5);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(254, 240, 138, 0.16);
+}
+
+/* 5. Kuzey'in Kralı (GoT Ice & Fire) */
+body[data-theme="cap-got-theme"] {
+  --bg-void: #050812; --bg-surface: rgba(14, 20, 36, 0.84); --bg-glass: rgba(8, 12, 24, 0.88);
+  --border-subtle: rgba(148, 163, 184, 0.24); --border-strong: rgba(56, 189, 248, 0.48);
+  --accent: #0284c7; --accent-bright: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.45);
+  --text-primary: #f8fafc; --text-secondary: #cbd5e1;
+}
+body[data-theme="cap-got-theme"] .kf-surface { border-top: 3px solid #38bdf8; border-bottom: 2px solid rgba(234, 88, 12, 0.45); }
+
+/* 6. Yeraltı Baronu (Casa Nostra / Godfather) */
+body[data-theme="cap-mafia-theme"] {
+  --bg-void: #0a0304; --bg-surface: rgba(22, 7, 10, 0.9); --bg-glass: rgba(14, 4, 6, 0.92);
+  --border-subtle: rgba(225, 29, 72, 0.24); --border-strong: rgba(244, 63, 94, 0.5);
+  --accent: #be123c; --accent-bright: #f43f5e; --accent-glow: rgba(225, 29, 72, 0.45);
+  --text-primary: #fff1f2; --text-secondary: #fda4af;
+}
+body[data-theme="cap-mafia-theme"] .kf-surface { border-top: 3px solid #be123c; }
+
+/* 7. Wonder of U (JoJo Requiem Over Heaven) */
+body[data-theme="cap-jojo-theme"] {
+  --bg-void: #090312; --bg-surface: rgba(23, 10, 40, 0.88); --bg-glass: rgba(14, 6, 26, 0.9);
+  --border-subtle: rgba(192, 132, 252, 0.28); --border-strong: rgba(250, 204, 21, 0.55);
+  --accent: #9333ea; --accent-bright: #c084fc; --accent-glow: rgba(168, 85, 247, 0.5);
+  --text-primary: #faf5ff; --text-secondary: #e9d5ff;
+}
+body[data-theme="cap-jojo-theme"] .kf-surface { border-top: 3px solid #facc15; border-bottom: 1px solid rgba(168, 85, 247, 0.45); }
+
+/* 8. Caesar (Roma Lejyonu SPQR) */
+body[data-theme="cap-lejyon-theme"] {
+  --bg-void: #100405; --bg-surface: rgba(30, 9, 10, 0.9); --bg-glass: rgba(20, 6, 7, 0.92);
+  --border-subtle: rgba(234, 179, 8, 0.25); --border-strong: rgba(234, 179, 8, 0.58);
+  --accent: #b91c1c; --accent-bright: #facc15; --accent-glow: rgba(234, 179, 8, 0.42);
+  --text-primary: #fefce8; --text-secondary: #fecaca;
+}
+body[data-theme="cap-lejyon-theme"] .kf-surface { border-top: 3px solid #eab308; }
+
+/* ==========================================================================
+   3 NEW CULT CINEMA MEGA THEMES (HEISENBERG, BLADE RUNNER 2049, BERSERK ECLIPSE)
+   ========================================================================== */
+
+/* 9. Heisenberg: Blue Crystal (Breaking Bad) */
+body[data-theme="breaking-bad-lab"] {
+  --bg-void: #030b09;
+  --bg-surface: rgba(7, 24, 20, 0.88);
+  --bg-glass: rgba(4, 15, 13, 0.9);
+  --border-subtle: rgba(56, 189, 248, 0.24);
+  --border-strong: rgba(34, 197, 94, 0.55);
+  --accent: #16a34a;
+  --accent-bright: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.45);
+  --text-primary: #f0fdf4;
+  --text-secondary: #bae6fd;
+}
+body[data-theme="breaking-bad-lab"] .kf-surface {
+  border-top: 3px solid #22c55e;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* 10. Blade Runner 2049: Neon Rain */
+body[data-theme="blade-runner-2049"] {
+  --bg-void: #06040b;
+  --bg-surface: rgba(16, 10, 26, 0.86);
+  --bg-glass: rgba(10, 6, 18, 0.9);
+  --border-subtle: rgba(244, 63, 94, 0.26);
+  --border-strong: rgba(56, 189, 248, 0.55);
+  --accent: #e11d48;
+  --accent-bright: #38bdf8;
+  --accent-glow: rgba(244, 63, 94, 0.5);
+  --text-primary: #fdf2f8;
+  --text-secondary: #bae6fd;
+}
+body[data-theme="blade-runner-2049"] .kf-surface {
+  border-top: 2px solid #38bdf8;
+  border-bottom: 2px solid rgba(244, 63, 94, 0.55);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.12);
+}
+
+/* 11. Berserk: The Eclipse */
+body[data-theme="berserk-eclipse"] {
+  --bg-void: #070102;
+  --bg-surface: rgba(24, 4, 6, 0.9);
+  --bg-glass: rgba(14, 2, 3, 0.92);
+  --border-subtle: rgba(220, 38, 38, 0.28);
+  --border-strong: rgba(239, 68, 68, 0.65);
+  --accent: #b91c1c;
+  --accent-bright: #ef4444;
+  --accent-glow: rgba(220, 38, 38, 0.6);
+  --text-primary: #fef2f2;
+  --text-secondary: #fca5a5;
+}
+body[data-theme="berserk-eclipse"] .kf-surface {
+  border-top: 3px solid #dc2626;
+  box-shadow: 0 14px 36px rgba(127, 29, 29, 0.3);
+}
+
+/* 12. MF DOOM: Madvillainy */
+body[data-theme="mf-doom-villain"] {
+  --bg-void: #050807; --bg-surface: rgba(14, 24, 19, 0.9); --bg-glass: rgba(8, 15, 11, 0.92);
+  --border-subtle: rgba(74, 222, 128, 0.25); --border-strong: rgba(203, 213, 225, 0.55);
+  --accent: #16a34a; --accent-bright: #4ade80; --accent-glow: rgba(34, 197, 94, 0.48);
+  --text-primary: #f8fafc; --text-secondary: #bbf7d0;
+}
+body[data-theme="mf-doom-villain"] .kf-surface { border-top: 3px solid #22c55e; border-bottom: 2px solid rgba(148, 163, 184, 0.45); }
+
+/* 13. Akira: Neo-Tokyo 2019 */
+body[data-theme="akira-neo-tokyo"] {
+  --bg-void: #06060b; --bg-surface: rgba(20, 8, 12, 0.88); --bg-glass: rgba(12, 5, 8, 0.92);
+  --border-subtle: rgba(239, 68, 68, 0.26); --border-strong: rgba(56, 189, 248, 0.52);
+  --accent: #dc2626; --accent-bright: #ef4444; --accent-glow: rgba(239, 68, 68, 0.52);
+  --text-primary: #fef2f2; --text-secondary: #bae6fd;
+}
+body[data-theme="akira-neo-tokyo"] .kf-surface { border-top: 3px solid #ef4444; border-bottom: 1px solid rgba(56, 189, 248, 0.5); }
+
+/* 14. Night City: Sandevistan */
+body[data-theme="cyberpunk-edgerunners"] {
+  --bg-void: #07060b; --bg-surface: rgba(18, 16, 10, 0.88); --bg-glass: rgba(11, 10, 7, 0.92);
+  --border-subtle: rgba(250, 204, 21, 0.26); --border-strong: rgba(56, 189, 248, 0.58);
+  --accent: #eab308; --accent-bright: #facc15; --accent-glow: rgba(250, 204, 21, 0.52);
+  --text-primary: #fefce8; --text-secondary: #7dd3fc;
+}
+body[data-theme="cyberpunk-edgerunners"] .kf-surface { border-top: 3px solid #facc15; border-bottom: 2px solid rgba(56, 189, 248, 0.5); }
+
+/* ==========================================================================
+   TOP 3 LEADERBOARD BARONLAR PRESTIGE THEMES
+   ========================================================================== */
+
+/* 🥇 #1 THE ONE-EYED KING */
+body[data-theme="top1-king-theme"] {
+  --bg-void: #070204; --bg-surface: rgba(24, 6, 12, 0.9); --bg-glass: rgba(14, 3, 7, 0.92);
+  --border-subtle: rgba(244, 63, 94, 0.30); --border-strong: rgba(250, 204, 21, 0.65);
+  --accent: #e11d48; --accent-bright: #f43f5e; --accent-glow: rgba(225, 29, 72, 0.6);
+  --text-primary: #fff1f2; --text-secondary: #fef08a;
+}
+body[data-theme="top1-king-theme"] .kf-surface {
+  border-top: 3px solid #f43f5e;
+  border-bottom: 2px solid rgba(250, 204, 21, 0.5);
+  box-shadow: 0 14px 36px rgba(136, 19, 55, 0.35);
+}
+
+/* 🥈 #2 THE HONORABLE ONE */
+body[data-theme="top2-honorable-theme"] {
+  --bg-void: #06040e; --bg-surface: rgba(16, 12, 32, 0.88); --bg-glass: rgba(10, 7, 22, 0.92);
+  --border-subtle: rgba(192, 132, 252, 0.30); --border-strong: rgba(226, 232, 240, 0.6);
+  --accent: #9333ea; --accent-bright: #c084fc; --accent-glow: rgba(192, 132, 252, 0.55);
+  --text-primary: #f8fafc; --text-secondary: #e9d5ff;
+}
+body[data-theme="top2-honorable-theme"] .kf-surface { border-top: 3px solid #e2e8f0; border-bottom: 2px solid rgba(192, 132, 252, 0.55); }
+
+/* 🥉 #3 PRINCE OF DARKNESS */
+body[data-theme="top3-prince-theme"] {
+  --bg-void: #07020c; --bg-surface: rgba(20, 8, 34, 0.9); --bg-glass: rgba(12, 4, 22, 0.92);
+  --border-subtle: rgba(168, 85, 247, 0.28); --border-strong: rgba(225, 29, 72, 0.52);
+  --accent: #7e22ce; --accent-bright: #a855f7; --accent-glow: rgba(168, 85, 247, 0.55);
+  --text-primary: #faf5ff; --text-secondary: #d8b4fe;
+}
+body[data-theme="top3-prince-theme"] .kf-surface { border-top: 3px solid #a855f7; border-bottom: 1px solid rgba(225, 29, 72, 0.45); }
+
+/* ==========================================================================
+   AAA VAULT CHEST, DAILY REWARD & 35MM FILM PROJECTOR ANIMATION STYLES
+   ========================================================================== */
+
+@keyframes vaultRaysSpin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes kasaPulseGlow {
+  0%, 100% { filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.45)); }
+  50% { filter: drop-shadow(0 0 34px rgba(52, 211, 153, 0.95)); }
+}
+
+.vault-spotlight-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 340px;
+  height: 340px;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(16, 185, 129, 0.22) 18deg, transparent 36deg, transparent 72deg, rgba(250, 204, 21, 0.2) 90deg, transparent 108deg, transparent 144deg, rgba(16, 185, 129, 0.22) 162deg, transparent 180deg, transparent 216deg, rgba(250, 204, 21, 0.2) 234deg, transparent 252deg, transparent 288deg, rgba(16, 185, 129, 0.22) 306deg, transparent 324deg);
+  animation: vaultRaysSpin 14s linear infinite;
+  pointer-events: none;
+}
+
+.vault-chest-idle {
+  animation: kasaPulseGlow 2.4s ease-in-out infinite;
+}
+
+.player-sprocket-col {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 14px,
+    rgba(255, 255, 255, 0.14) 14px,
+    rgba(255, 255, 255, 0.14) 28px,
+    transparent 28px,
+    transparent 42px
+  );
+}
+
