@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Kadavraflix Sync — Birlikte İzle Eklentisi",
+  "version": "1.0.0",
+  "description": "Kadavraflix Birlikte İzle odalarında oynatıcıyı (oynat/durdur/sar) odadaki herkesle otomatik senkronize eder.",
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "Kadavraflix Sync",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["bridge.js"],
+      "all_frames": false,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["player_sync.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

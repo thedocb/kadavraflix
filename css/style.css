@@ -1,32 +1,35 @@
 /* ==========================================================================
-   KADAVRAFLIX — UNDERGROUND NEO-NOIR CINEMA DESIGN SYSTEM
+   KADAVRAFLIX — VELVET CRIMSON & ROYAL ULTRAVIOLET NEO-NOIR DESIGN SYSTEM
    ========================================================================== */
 
 :root {
-  --bg-void: #060608;
-  --bg-base: #0a0a0e;
-  --bg-surface: #111117;
-  --bg-elevated: #171720;
-  --bg-glass: rgba(12, 12, 16, 0.78);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --accent: #e50914;
-  --accent-bright: #ff1e2d;
-  --accent-dim: #99060d;
-  --accent-glow: rgba(229, 9, 20, 0.35);
-  --gold: #eab308;
-  --gold-dim: #a16207;
+  --bg-void: #06040b;
+  --bg-base: #0b0814;
+  --bg-surface: rgba(17, 12, 27, 0.88);
+  --bg-elevated: rgba(26, 18, 42, 0.94);
+  --bg-glass: rgba(11, 8, 20, 0.84);
+  --border-subtle: rgba(192, 132, 252, 0.14);
+  --border-strong: rgba(192, 132, 252, 0.28);
+  --accent: #d91b5c;
+  --accent-bright: #f43f5e;
+  --accent-dim: #881337;
+  --accent-glow: rgba(217, 27, 92, 0.42);
+  --violet: #9333ea;
+  --violet-bright: #c084fc;
+  --violet-glow: rgba(147, 51, 234, 0.38);
+  --gold: #c084fc;
+  --gold-dim: #7e22ce;
   --emerald: #22c55e;
-  --text-primary: #f4f4f6;
-  --text-secondary: #a1a1aa;
-  --text-muted: #63636e;
+  --text-primary: #f6f3fb;
+  --text-secondary: #b4abc7;
+  --text-muted: #706785;
   --font-display: 'Bebas Neue', sans-serif;
   --font-body: 'Outfit', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-med: 280ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-slow: 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -42,12 +45,20 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg-void);
+  background:
+    radial-gradient(ellipse 75% 45% at 14% 0%, rgba(147, 51, 234, 0.18), transparent 62%),
+    radial-gradient(ellipse 60% 42% at 88% 8%, rgba(217, 27, 92, 0.15), transparent 58%),
+    var(--bg-void);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body[data-theme] {
+  background: var(--bg-void);
 }
 
 /* Subtle Film Grain & Scanline Ambience (Disabled during video playback) */
@@ -69,7 +80,8 @@ body::before {
 }
 
 body.watching-movie::before,
-body.watching-movie #body-theme-overlay {
+body.watching-movie #body-theme-overlay,
+body.watching-movie #theme-ambient-canvas {
   display: none !important;
 }
 
@@ -82,11 +94,11 @@ body.watching-movie #body-theme-overlay {
   background: var(--bg-void);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(229, 9, 20, 0.55);
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.72), rgba(217, 27, 92, 0.72));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: var(--violet-bright);
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -107,11 +119,13 @@ body.watching-movie #body-theme-overlay {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  box-shadow: 0 12px 34px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .kf-surface:hover {
   border-color: var(--border-strong);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.85), 0 0 24px -12px var(--violet-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .kf-glass {
@@ -169,16 +183,16 @@ body.watching-movie #body-theme-overlay {
 }
 
 .kf-btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
   color: #fff;
-  border-color: var(--accent);
-  box-shadow: 0 6px 24px -6px var(--accent-glow);
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: 0 8px 26px -6px var(--accent-glow), 0 0 18px -8px var(--violet-glow);
 }
 
 .kf-btn-primary:hover:not(:disabled) {
-  background: var(--accent-bright);
-  border-color: var(--accent-bright);
-  box-shadow: 0 10px 30px -4px rgba(229, 9, 20, 0.55);
+  background: linear-gradient(135deg, var(--accent-bright) 0%, #a855f7 100%);
+  border-color: rgba(244, 114, 182, 0.75);
+  box-shadow: 0 12px 32px -4px rgba(217, 27, 92, 0.52), 0 0 24px -6px rgba(168, 85, 247, 0.5);
   transform: translateY(-1px);
 }
 
@@ -241,53 +255,92 @@ body.watching-movie #body-theme-overlay {
 }
 
 /* ==========================================================================
-   NAVBAR
+   FLOATING GLASS DOCK NAVBAR (REDESIGNED)
    ========================================================================== */
 
 #navbar {
-  background: linear-gradient(to bottom, rgba(6, 6, 8, 0.92) 0%, rgba(6, 6, 8, 0.55) 65%, transparent 100%);
-  border-bottom: 1px solid transparent;
-  transition: background var(--transition-med), border-color var(--transition-med), padding var(--transition-med);
+  background: rgba(10, 7, 20, 0.68);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(192, 132, 252, 0.16);
+  box-shadow: 0 18px 46px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background var(--transition-med), border-color var(--transition-med), box-shadow var(--transition-med);
 }
 
 #navbar.scrolled {
-  background: rgba(6, 6, 8, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom-color: var(--border-subtle);
+  background: rgba(8, 5, 16, 0.92);
+  border-color: rgba(192, 132, 252, 0.3);
+  box-shadow: 0 22px 54px -10px rgba(0, 0, 0, 0.92), 0 0 26px -10px rgba(147, 51, 234, 0.32);
+}
+
+.nav-pill-group {
+  background: rgba(6, 4, 12, 0.68);
+  border: 1px solid rgba(192, 132, 252, 0.14);
+  border-radius: 999px;
+  padding: 4px;
 }
 
 .nav-link {
   position: relative;
   color: var(--text-secondary);
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: 0.12em;
-  padding: 0.25rem 0;
-  transition: color var(--transition-fast);
+  font-size: 1.08rem;
+  letter-spacing: 0.13em;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+  transition: color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.nav-link:hover,
+.nav-link:hover {
+  color: #ffffff;
+  background: rgba(192, 132, 252, 0.1);
+}
+
 .nav-link.active {
   color: #ffffff;
+  background: linear-gradient(135deg, rgba(217, 27, 92, 0.85), rgba(147, 51, 234, 0.88));
+  box-shadow: 0 4px 18px -4px rgba(168, 85, 247, 0.65);
 }
 
 .nav-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--transition-fast);
+  display: none;
 }
 
-.nav-link.active::after,
-.nav-link:hover::after {
-  transform: scaleX(1);
+/* Club Command Bento Cards & Hero Poster Showcase */
+.hero-poster-stage {
+  background: linear-gradient(155deg, rgba(26, 16, 46, 0.72), rgba(10, 6, 18, 0.88));
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  box-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.95), 0 0 48px -18px rgba(147, 51, 234, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.club-bento-btn {
+  background: linear-gradient(145deg, rgba(20, 13, 34, 0.85), rgba(11, 7, 20, 0.92));
+  border: 1px solid rgba(192, 132, 252, 0.16);
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.club-bento-btn:hover {
+  transform: translateY(-3px);
+  border-color: rgba(217, 27, 92, 0.55);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.85), 0 0 22px -10px rgba(168, 85, 247, 0.45);
+}
+
+.kf-user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 /* Profile Dropdown Menu */
@@ -298,11 +351,18 @@ body.watching-movie #body-theme-overlay {
   transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
 }
 
-.profile-menu-wrap:hover .profile-menu-panel,
 .profile-menu-wrap.open .profile-menu-panel {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
+}
+
+@media (hover: hover) {
+  .profile-menu-wrap:hover .profile-menu-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .dropdown-item {
@@ -365,17 +425,17 @@ body.watching-movie #body-theme-overlay {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, rgba(6, 6, 8, 0.96) 0%, rgba(6, 6, 8, 0.72) 42%, rgba(6, 6, 8, 0.15) 100%),
-    linear-gradient(to top, var(--bg-void) 0%, rgba(6, 6, 8, 0.65) 26%, transparent 60%);
+    linear-gradient(to right, rgba(6, 4, 11, 0.97) 0%, rgba(12, 6, 22, 0.78) 46%, rgba(6, 4, 11, 0.22) 100%),
+    linear-gradient(to top, var(--bg-void) 0%, rgba(10, 6, 18, 0.72) 28%, transparent 65%);
 }
 
 #hero-content {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 1440px;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 9rem 5vw 5.5rem;
+  padding: 8.5rem 4vw 4.5rem;
 }
 
 .hero-reveal {
@@ -416,13 +476,16 @@ body.watching-movie #body-theme-overlay {
   content: '';
   width: 4px;
   height: 1.35rem;
-  background: var(--accent);
+  background: linear-gradient(180deg, var(--violet-bright), var(--accent));
   border-radius: 2px;
-  box-shadow: 0 0 12px var(--accent-glow);
+  box-shadow: 0 0 14px var(--violet-glow);
 }
 
 .section-title span {
-  color: var(--accent);
+  background: linear-gradient(90deg, var(--violet-bright), var(--accent-bright));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .slider-wrap {
@@ -491,9 +554,9 @@ body.watching-movie #body-theme-overlay {
 @media (min-width: 1024px) { .media-card { width: 200px; } }
 
 .media-card:hover {
-  transform: translateY(-6px) scale(1.02);
-  border-color: rgba(229, 9, 20, 0.65);
-  box-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.85), 0 0 22px -6px rgba(229, 9, 20, 0.35);
+  transform: translateY(-6px) scale(1.025);
+  border-color: rgba(192, 132, 252, 0.65);
+  box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.9), 0 0 26px -6px rgba(147, 51, 234, 0.45);
   z-index: 15;
 }
 
@@ -551,12 +614,12 @@ body.watching-movie #body-theme-overlay {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(229, 9, 20, 0.92);
+  background: linear-gradient(135deg, var(--accent), var(--violet));
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 24px rgba(229, 9, 20, 0.65);
+  box-shadow: 0 0 26px rgba(168, 85, 247, 0.72);
 }
 
 .media-card-meta {
@@ -626,7 +689,7 @@ body.watching-movie #body-theme-overlay {
   position: fixed;
   inset: 0;
   background: rgba(4, 4, 7, 0.96);
-  z-index: 200;
+  z-index: 1800;
   opacity: 0;
   pointer-events: none;
   transition: opacity 240ms ease;
@@ -847,10 +910,10 @@ body.watching-movie #body-theme-overlay {
   position: fixed;
   top: 0;
   left: 0;
-  height: 2.5px;
+  height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent-dim), var(--accent-bright), #facc15);
-  box-shadow: 0 0 12px var(--accent-glow);
+  background: linear-gradient(90deg, #7e22ce, #c084fc, #f43f5e);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.75);
   z-index: 9500;
   pointer-events: none;
   transition: width 90ms linear;
@@ -862,12 +925,12 @@ body.watching-movie #body-theme-overlay {
   left: 0;
   right: 0;
   z-index: 1500;
-  background: rgba(8, 8, 12, 0.94);
+  background: rgba(9, 6, 18, 0.95);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(192, 132, 252, 0.2);
   padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.88);
 }
 
 .mob-tab-btn {
@@ -897,8 +960,8 @@ body.watching-movie #body-theme-overlay {
 
 .mob-tab-btn.active,
 .mob-tab-btn:active {
-  color: var(--accent-bright);
-  background: rgba(229, 9, 20, 0.12);
+  color: var(--violet-bright);
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.22), rgba(217, 27, 92, 0.18));
 }
 
 body.watching-movie #mobile-bottom-nav {
@@ -946,17 +1009,28 @@ body.watching-movie #mobile-bottom-nav {
   }
   #search-results {
     position: fixed !important;
-    top: calc(62px + env(safe-area-inset-top, 0px)) !important;
+    top: calc(106px + env(safe-area-inset-top, 0px)) !important;
     left: 12px !important;
     right: 12px !important;
     width: auto !important;
     max-width: none !important;
+    max-height: 68dvh !important;
   }
   .kf-modal-panel,
   .mojave-panel {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
     margin: 10px !important;
     max-height: 90dvh !important;
-    padding: 1.25rem !important;
+    padding: 1.1rem !important;
+    overflow-x: hidden;
+  }
+  .market-tab,
+  .casino-tab {
+    font-size: 0.92rem !important;
+    padding: 0.45rem 0.65rem !important;
+    letter-spacing: 0.06em !important;
+    white-space: nowrap;
   }
   #toast {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
@@ -976,4 +1050,276 @@ body.watching-movie #mobile-bottom-nav {
     padding: 0.48rem 0.85rem;
     font-size: 0.95rem;
   }
+}
+
+/* ==========================================================================
+   KARA BORSA YENİ ÜRÜN TÜRÜ 1: İSİM AURALARI (NAMEPLATE TYPOGRAPHY EFFECTS)
+   ========================================================================== */
+
+@keyframes auraGoldFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+
+@keyframes auraGlitchJitter {
+  0%, 88%, 100% { text-shadow: -1.5px 0 #00f5ff, 1.5px 0 #ff0055; transform: translate(0); }
+  90% { text-shadow: -3px 1px #00f5ff, 3px -1px #ff0055; transform: translate(-1px, 0); }
+  94% { text-shadow: 2.5px -1px #facc15, -2.5px 1px #ff0055; transform: translate(1px, 0); }
+}
+
+@keyframes auraInfernoFlicker {
+  0%, 100% { text-shadow: 0 0 8px #f97316, 0 0 18px #dc2626, 0 -2px 12px #facc15; filter: brightness(1.05); }
+  50% { text-shadow: 0 0 14px #ef4444, 0 0 28px #b91c1c, 0 -4px 18px #fb923c; filter: brightness(1.22); }
+}
+
+@keyframes auraVaporPulse {
+  0%, 100% { text-shadow: 0 0 8px #38bdf8, 0 0 20px #ec4899; }
+  50% { text-shadow: 0 0 14px #ec4899, 0 0 28px #38bdf8; }
+}
+
+.name-aura-liquid-gold {
+  background: linear-gradient(110deg, #b45309 0%, #facc15 28%, #fef9c3 50%, #eab308 72%, #92400e 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraGoldFlow 2.6s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.35));
+}
+
+.name-aura-cyber-glitch {
+  color: #f8fafc !important;
+  animation: auraGlitchJitter 2.4s infinite;
+}
+
+.name-aura-inferno {
+  background: linear-gradient(to top, #dc2626 0%, #f97316 55%, #fef08a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraInfernoFlicker 1.7s ease-in-out infinite;
+}
+
+.name-aura-vaporwave {
+  background: linear-gradient(90deg, #38bdf8 0%, #e879f9 50%, #f43f5e 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraGoldFlow 3.2s linear infinite, auraVaporPulse 2.2s ease-in-out infinite;
+}
+
+.name-aura-astral {
+  background: linear-gradient(115deg, #c084fc 0%, #ffffff 35%, #7dd3fc 65%, #a855f7 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraGoldFlow 3.4s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.5));
+}
+
+@keyframes auraBloodPulse {
+  0%, 100% { text-shadow: 0 0 10px #9f1239, 0 0 22px #be123c; filter: brightness(1); }
+  50% { text-shadow: 0 0 16px #f43f5e, 0 0 32px #9f1239; filter: brightness(1.22); }
+}
+
+.name-aura-blood-moon {
+  background: linear-gradient(180deg, #fda4af 0%, #e11d48 52%, #881337 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraBloodPulse 2.1s ease-in-out infinite;
+}
+
+.name-aura-emerald-matrix {
+  color: #4ade80 !important;
+  text-shadow: 0 0 10px rgba(34, 197, 94, 0.85), 0 0 22px rgba(16, 185, 129, 0.55);
+  animation: auraGlitchJitter 3.2s infinite;
+}
+
+.name-aura-royal-amethyst {
+  background: linear-gradient(105deg, #7e22ce 0%, #e879f9 36%, #f43f5e 66%, #c084fc 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraGoldFlow 2.5s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.58));
+}
+
+.name-aura-frost-valyria {
+  background: linear-gradient(115deg, #0284c7 0%, #bae6fd 42%, #ffffff 56%, #38bdf8 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraGoldFlow 3.1s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
+}
+
+.name-aura-prism-diamond {
+  background: linear-gradient(105deg, #38bdf8 0%, #ffffff 24%, #e879f9 50%, #facc15 74%, #38bdf8 100%);
+  background-size: 260% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: auraGoldFlow 2.2s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(232, 121, 249, 0.65));
+}
+
+/* ==========================================================================
+   KARA BORSA YENİ ÜRÜN TÜRÜ 2: DOKUNMA / TIKLAMA VFX ANİMASYONLARI
+   ========================================================================== */
+
+@keyframes kfClickGlyphRise {
+  0% { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(0.7) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); }
+}
+
+@keyframes kfClickRingExpand {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.18); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
+}
+
+.kf-click-vfx-glyph {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99980;
+  font-weight: 900;
+  user-select: none;
+  animation: kfClickGlyphRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kf-click-vfx-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99979;
+  border-radius: 50%;
+  animation: kfClickRingExpand 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   KARA BORSA YENİ ÜRÜN TÜRÜ 4: SOHBET BALONU KAPLAMALARI (CHAT BUBBLES)
+   ========================================================================== */
+
+.chat-bubble-vhs-tape {
+  background: linear-gradient(135deg, rgba(20, 8, 36, 0.92), rgba(8, 18, 32, 0.92)) !important;
+  border: 1px solid rgba(34, 211, 238, 0.55) !important;
+  box-shadow: -3px 0 0 rgba(236, 72, 153, 0.75), 3px 0 0 rgba(34, 211, 238, 0.55);
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.03) 3px 4px);
+}
+
+.chat-bubble-crimson-parchment {
+  background: linear-gradient(145deg, rgba(48, 8, 18, 0.92), rgba(18, 4, 8, 0.95)) !important;
+  border: 1px solid rgba(244, 63, 94, 0.55) !important;
+  box-shadow: inset 0 0 18px rgba(190, 18, 60, 0.25), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.chat-bubble-neon-terminal {
+  background: rgba(3, 16, 8, 0.94) !important;
+  border: 1px solid rgba(34, 197, 94, 0.58) !important;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.16), inset 0 0 14px rgba(34, 197, 94, 0.08);
+  font-family: var(--font-mono);
+}
+
+.chat-bubble-velvet-violet {
+  background: linear-gradient(135deg, rgba(59, 7, 100, 0.72), rgba(136, 19, 55, 0.48)) !important;
+  border: 1px solid rgba(192, 132, 252, 0.58) !important;
+  box-shadow: 0 0 20px rgba(147, 51, 234, 0.24);
+}
+
+.chat-bubble-comic-halftone {
+  background: #120b20 !important;
+  border: 2px solid #f472b6 !important;
+  box-shadow: 4px 4px 0 #38bdf8;
+}
+
+.chat-bubble-gilded-baron {
+  background: linear-gradient(145deg, rgba(22, 18, 28, 0.96), rgba(9, 7, 14, 0.98)) !important;
+  border: 1px solid rgba(226, 232, 240, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px rgba(0, 0, 0, 0.65);
+}
+
+.chat-bubble-platinum-trophy {
+  background: linear-gradient(135deg, rgba(14, 24, 44, 0.94), rgba(46, 16, 78, 0.88), rgba(20, 12, 34, 0.96)) !important;
+  border: 1px solid rgba(232, 121, 249, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 0 22px rgba(56, 189, 248, 0.24), 0 0 14px rgba(232, 121, 249, 0.28);
+}
+
+/* ==========================================================================
+   BİRLİKTE İZLE (WATCH PARTY) & FLOATING REACTIONS & VIP SPECTRUM
+   ========================================================================== */
+
+#watch-party-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  background: #040308;
+}
+
+@keyframes wpFloatReaction {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  18% { opacity: 1; transform: translate(-50%, -40px) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -220px) scale(0.95); }
+}
+
+.wp-floating-emoji {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9700;
+  font-size: 2.2rem;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.85));
+  animation: wpFloatReaction 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vipBarPulse {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
+.vip-spec-bar {
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #e879f9, #f43f5e);
+  transform-origin: bottom;
+  animation: vipBarPulse 0.85s ease-in-out infinite;
+}
+
+/* Trophy Tier Glows */
+.trophy-common { border-color: rgba(161, 161, 170, 0.35); }
+.trophy-rare { border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 0 18px -8px rgba(56, 189, 248, 0.4); }
+.trophy-epic { border-color: rgba(192, 132, 252, 0.55); box-shadow: 0 0 22px -8px rgba(168, 85, 247, 0.5); }
+.trophy-legendary { border-color: rgba(244, 63, 94, 0.65); box-shadow: 0 0 24px -6px rgba(244, 63, 94, 0.55); }
+.trophy-mythic { border-color: rgba(232, 121, 249, 0.8); box-shadow: 0 0 28px -6px rgba(217, 70, 239, 0.65); }
+
+/* Guaranteed Smooth Scroll Containers (Chat, WatchParty Chat, Mojave Live Feed) */
+#chat-messages,
+#wp-chat-messages,
+#mojave-live-feed,
+#notif-messages {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  min-height: 0 !important;
+}
+
+/* Profile Top-3 Rarest Trophy Pedestal Cards */
+.trophy-showcase-card {
+  position: relative;
+  border-radius: 12px;
+  padding: 0.85rem 0.55rem;
+  background: linear-gradient(160deg, rgba(24, 15, 42, 0.92), rgba(9, 6, 16, 0.96));
+  border-width: 1px;
+  border-style: solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.trophy-showcase-card:hover {
+  transform: translateY(-3px);
 }

@@ -660,6 +660,136 @@ body[data-theme="cyberpunk-edgerunners"] {
 }
 body[data-theme="cyberpunk-edgerunners"] .kf-surface { border-top: 3px solid #facc15; border-bottom: 2px solid rgba(56, 189, 248, 0.5); }
 
+/* 15. Hotline Miami: 1989 Synthwave */
+body[data-theme="hotline-miami"] {
+  --bg-void: #090314; --bg-surface: rgba(24, 9, 38, 0.88); --bg-glass: rgba(14, 5, 24, 0.92);
+  --border-subtle: rgba(236, 72, 153, 0.30); --border-strong: rgba(34, 211, 238, 0.6);
+  --accent: #ec4899; --accent-bright: #22d3ee; --accent-glow: rgba(236, 72, 153, 0.55);
+  --text-primary: #fdf2f8; --text-secondary: #a5f3fc;
+}
+body[data-theme="hotline-miami"] .kf-surface {
+  border-top: 3px solid #ec4899;
+  border-bottom: 2px solid rgba(34, 211, 238, 0.55);
+  box-shadow: 0 12px 34px rgba(236, 72, 153, 0.16);
+}
+
+/* 16. Drive: Midnight Scorpion */
+body[data-theme="drive-scorpion"] {
+  --bg-void: #08050b; --bg-surface: rgba(22, 14, 24, 0.9); --bg-glass: rgba(13, 8, 16, 0.92);
+  --border-subtle: rgba(244, 114, 182, 0.25); --border-strong: rgba(250, 204, 21, 0.55);
+  --accent: #f43f5e; --accent-bright: #facc15; --accent-glow: rgba(244, 63, 94, 0.48);
+  --text-primary: #fff1f2; --text-secondary: #fde68a;
+}
+body[data-theme="drive-scorpion"] .kf-surface {
+  border-top: 3px solid #facc15;
+  border-bottom: 2px solid rgba(244, 63, 94, 0.45);
+}
+
+/* 17. Twin Peaks: The Black Lodge */
+body[data-theme="black-lodge"] {
+  --bg-void: #0a0203; --bg-surface: rgba(28, 5, 8, 0.9); --bg-glass: rgba(16, 3, 5, 0.93);
+  --border-subtle: rgba(220, 38, 38, 0.30); --border-strong: rgba(245, 245, 244, 0.52);
+  --accent: #b91c1c; --accent-bright: #ef4444; --accent-glow: rgba(185, 28, 28, 0.55);
+  --text-primary: #fafaf9; --text-secondary: #fca5a5;
+}
+body[data-theme="black-lodge"] .kf-surface {
+  border-top: 3px solid #dc2626;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+}
+
+/* 18. Bloodborne: Yharnam Blood Moon */
+body[data-theme="bloodborne-yharnam"] {
+  --bg-void: #080205; --bg-surface: rgba(24, 6, 14, 0.9); --bg-glass: rgba(14, 3, 8, 0.93);
+  --border-subtle: rgba(190, 18, 60, 0.32); --border-strong: rgba(244, 63, 94, 0.6);
+  --accent: #9f1239; --accent-bright: #f43f5e; --accent-glow: rgba(190, 18, 60, 0.6);
+  --text-primary: #fff1f2; --text-secondary: #fda4af;
+}
+body[data-theme="bloodborne-yharnam"] .kf-surface {
+  border-top: 3px solid #be123c;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 14px 36px rgba(136, 19, 55, 0.32);
+}
+
+/* 19. Silent Hill: Otherworld Fog */
+body[data-theme="silent-hill-fog"] {
+  --bg-void: #0b0b0c; --bg-surface: rgba(24, 21, 20, 0.88); --bg-glass: rgba(16, 14, 14, 0.92);
+  --border-subtle: rgba(180, 83, 9, 0.28); --border-strong: rgba(212, 212, 216, 0.42);
+  --accent: #b45309; --accent-bright: #f97316; --accent-glow: rgba(180, 83, 9, 0.45);
+  --text-primary: #e7e5e4; --text-secondary: #a8a29e;
+}
+body[data-theme="silent-hill-fog"] .kf-surface {
+  border-top: 3px solid #9a3412;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.72);
+}
+
+/* 20. The Matrix: Source Code */
+body[data-theme="matrix-zion"] {
+  --bg-void: #020804; --bg-surface: rgba(5, 22, 10, 0.88); --bg-glass: rgba(2, 12, 6, 0.92);
+  --border-subtle: rgba(34, 197, 94, 0.28); --border-strong: rgba(74, 222, 128, 0.58);
+  --accent: #16a34a; --accent-bright: #4ade80; --accent-glow: rgba(34, 197, 94, 0.55);
+  --text-primary: #dcfce7; --text-secondary: #86efac;
+  font-family: 'JetBrains Mono', monospace;
+}
+body[data-theme="matrix-zion"] .kf-surface {
+  border-top: 2px solid #22c55e;
+  box-shadow: 0 0 26px rgba(34, 197, 94, 0.14);
+}
+
+/* 21. Spider-Verse: Multiverse Glitch */
+body[data-theme="spider-verse"] {
+  --bg-void: #070312; --bg-surface: rgba(20, 8, 36, 0.88); --bg-glass: rgba(12, 4, 24, 0.92);
+  --border-subtle: rgba(236, 72, 153, 0.30); --border-strong: rgba(56, 189, 248, 0.62);
+  --accent: #e11d48; --accent-bright: #38bdf8; --accent-glow: rgba(236, 72, 153, 0.55);
+  --text-primary: #fdf4ff; --text-secondary: #7dd3fc;
+}
+body[data-theme="spider-verse"] .kf-surface {
+  border-top: 3px solid #ec4899;
+  border-bottom: 2px solid #38bdf8;
+  box-shadow: 4px 4px 0 rgba(168, 85, 247, 0.32);
+}
+
+/* ==========================================================================
+   4 NEW 1M FACTION CAPSTONE EXCLUSIVE THEMES (DUNE, SAMURAI, COSMIC, MGS)
+   ========================================================================== */
+
+/* 9. Kwisatz Haderach (Dune: Arrakis) */
+body[data-theme="cap-dune-theme"] {
+  --bg-void: #0c0703; --bg-surface: rgba(30, 18, 8, 0.88); --bg-glass: rgba(18, 10, 4, 0.92);
+  --border-subtle: rgba(217, 119, 6, 0.30); --border-strong: rgba(56, 189, 248, 0.62);
+  --accent: #d97706; --accent-bright: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.5);
+  --text-primary: #fef3c7; --text-secondary: #bae6fd;
+}
+body[data-theme="cap-dune-theme"] .kf-surface { border-top: 3px solid #38bdf8; border-bottom: 2px solid rgba(217, 119, 6, 0.5); }
+
+/* 10. Musashi (Samurai Sumi-e Ink & Maple) */
+body[data-theme="cap-samurai-theme"] {
+  --bg-void: #090606; --bg-surface: rgba(22, 15, 16, 0.9); --bg-glass: rgba(12, 8, 9, 0.93);
+  --border-subtle: rgba(244, 63, 94, 0.28); --border-strong: rgba(244, 244, 245, 0.55);
+  --accent: #be123c; --accent-bright: #f43f5e; --accent-glow: rgba(225, 29, 72, 0.55);
+  --text-primary: #fafaf9; --text-secondary: #fecdd3;
+}
+body[data-theme="cap-samurai-theme"] .kf-surface { border-top: 3px solid #e11d48; border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+
+/* 11. Gargantua (Cosmic Event Horizon) */
+body[data-theme="cap-cosmic-theme"] {
+  --bg-void: #030309; --bg-surface: rgba(11, 10, 26, 0.88); --bg-glass: rgba(6, 5, 16, 0.92);
+  --border-subtle: rgba(129, 140, 248, 0.28); --border-strong: rgba(251, 146, 60, 0.6);
+  --accent: #6366f1; --accent-bright: #a5b4fc; --accent-glow: rgba(99, 102, 241, 0.55);
+  --text-primary: #eef2ff; --text-secondary: #fed7aa;
+}
+body[data-theme="cap-cosmic-theme"] .kf-surface { border-top: 3px solid #818cf8; border-bottom: 2px solid rgba(251, 146, 60, 0.45); }
+
+/* 12. Big Boss (Metal Gear Solid Codec Tactical) */
+body[data-theme="cap-mgs-theme"] {
+  --bg-void: #030a0a; --bg-surface: rgba(8, 22, 22, 0.9); --bg-glass: rgba(4, 14, 14, 0.93);
+  --border-subtle: rgba(45, 212, 191, 0.28); --border-strong: rgba(52, 211, 153, 0.58);
+  --accent: #0d9488; --accent-bright: #2dd4bf; --accent-glow: rgba(45, 212, 191, 0.52);
+  --text-primary: #ccfbf1; --text-secondary: #5eead4;
+  font-family: 'JetBrains Mono', monospace;
+}
+body[data-theme="cap-mgs-theme"] .kf-surface { border-top: 2px solid #2dd4bf; box-shadow: inset 0 0 22px rgba(13, 148, 136, 0.14); }
+
 /* ==========================================================================
    TOP 3 LEADERBOARD BARONLAR PRESTIGE THEMES
    ========================================================================== */
@@ -735,4 +865,32 @@ body[data-theme="top3-prince-theme"] .kf-surface { border-top: 3px solid #a855f7
     transparent 42px
   );
 }
+
+/* ==========================================================================
+   36. 62/62 PLATİN KADAVRA (%100 TAMAMLAMA ÖDÜL TEMASI)
+   ========================================================================== */
+
+body[data-theme="theme-ach-platinum"] {
+  --bg-void: #050510;
+  --bg-base: #09081b;
+  --bg-surface: rgba(16, 14, 34, 0.88);
+  --bg-elevated: rgba(26, 20, 50, 0.94);
+  --bg-glass: rgba(10, 10, 26, 0.86);
+  --border-subtle: rgba(186, 230, 253, 0.22);
+  --border-strong: rgba(232, 121, 249, 0.55);
+  --accent: #e879f9;
+  --accent-bright: #38bdf8;
+  --accent-glow: rgba(232, 121, 249, 0.52);
+  --text-primary: #f8fafc;
+  --text-secondary: #d8b4fe;
+  --text-muted: #94a3b8;
+}
+
+body[data-theme="theme-ach-platinum"] #body-theme-overlay {
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(56, 189, 248, 0.18), transparent 52%),
+    radial-gradient(ellipse at 82% 22%, rgba(232, 121, 249, 0.2), transparent 54%),
+    radial-gradient(ellipse at 50% 90%, rgba(250, 204, 21, 0.1), transparent 52%);
+}
+
 

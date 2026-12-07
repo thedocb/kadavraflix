@@ -20,6 +20,16 @@ let _playerWakeTimer = null;
 let _activeMovieReviewsRef = null;
 let _loginCanvasAnim = null;
 
+// Wave 8: Live User State, VIP Salon, Gecenin Seansı, Kupa Vitrini & Watch Party
+let _liveUserData = {};
+let _initialAchSynced = false;
+let _movieNightWinnerId = null;
+let _movieNightRoundId = null;
+let _movieNightListenerAttached = false;
+let _activeChatRoom = 'general';
+let _activeChatRef = null;
+let _activeAchCategory = 'all';
+
 /* ==========================================================================
    MODAL HELPERS & KEYBOARD SHORTCUTS
    ========================================================================== */
@@ -71,7 +81,7 @@ document.addEventListener('click', e => {
     if (sr) sr.classList.add('hidden');
   }
   const wrap = document.getElementById('profile-menu-wrap');
-  if (wrap && !e.target.closest('#profile-menu-wrap')) {
+  if (wrap && (!e.target.closest('#profile-menu-wrap') || e.target.closest('.dropdown-item'))) {
     wrap.classList.remove('open');
   }
 });
@@ -114,6 +124,9 @@ document.addEventListener('keydown', e => {
     closeObserverModal();
     closeMemberPeek();
     closeTestStudioModal();
+    closeVipModal();
+    closeAchievementsModal();
+    closeWatchPartyLobby();
     if (chatOpen) toggleChat();
     if (notifOpen) toggleNotif();
   }
@@ -155,7 +168,7 @@ function startLoginAmbientCanvas() {
 
       ctx.beginPath();
       ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-      ctx.fillStyle = a.red ? 'rgba(229, 9, 20, 0.55)' : 'rgba(255, 255, 255, 0.25)';
+      ctx.fillStyle = a.red ? 'rgba(217, 27, 92, 0.62)' : 'rgba(192, 132, 252, 0.42)';
       ctx.fill();
 
       for (let j = i + 1; j < dots.length; j++) {
@@ -165,7 +178,7 @@ function startLoginAmbientCanvas() {
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(229, 9, 20, ${(1 - dist / 130) * 0.14})`;
+          ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - dist / 130) * 0.18})`;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -198,13 +211,13 @@ function toggleAuth(mode) {
   if (mode === 'register') {
     refWrap.classList.remove('hidden');
     btn.textContent = 'KAYIT OL VE GİR';
-    tabRegister.className = 'py-2.5 rounded font-display text-xl tracking-widest transition-all bg-red-600 text-white';
-    tabLogin.className = 'py-2.5 rounded font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white';
+    tabRegister.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-rose-600 to-purple-600 text-white';
+    tabLogin.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white';
   } else {
     refWrap.classList.add('hidden');
     btn.textContent = 'MEKANA GİR';
-    tabLogin.className = 'py-2.5 rounded font-display text-xl tracking-widest transition-all bg-red-600 text-white';
-    tabRegister.className = 'py-2.5 rounded font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white';
+    tabLogin.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-rose-600 to-purple-600 text-white';
+    tabRegister.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white';
   }
 }
 
@@ -277,9 +290,13 @@ function autoLoginCheck() {
 function syncAdminUI(user) {
   const isAdm = isAdminUser(user);
   const navAdminBtn = document.getElementById('nav-admin-btn');
+  const navTestBtn = document.getElementById('nav-test-studio-btn');
   const adminBox = document.getElementById('admin-announcement-box');
+  const mnAdminBtn = document.getElementById('movie-night-admin-btn');
   if (navAdminBtn) navAdminBtn.classList.toggle('hidden', !isAdm);
+  if (navTestBtn) navTestBtn.classList.toggle('hidden', !isAdm);
   if (adminBox) adminBox.classList.toggle('hidden', !isAdm);
+  if (mnAdminBtn) mnAdminBtn.classList.toggle('hidden', !isAdm);
 }
 
 function girisBasarili(user, pass, isAuto = false) {
@@ -295,17 +312,34 @@ function girisBasarili(user, pass, isAuto = false) {
   // Live sync user header badge, avatar, karma & theme
   database.ref('kullanicilar/' + safeNick).on('value', snap => {
     const d = snap.val() || {};
+    _liveUserData = d;
+    const vip = getVipStatus(d, user);
     const badge = document.getElementById('profile-badge');
     const nameEl = document.getElementById('dropdown-user-name');
     const karmaEl = document.getElementById('dropdown-user-karma');
-    if (nameEl) nameEl.textContent = user.toUpperCase();
-    if (karmaEl) karmaEl.textContent = `${formatKarma(d.karma, d.infiniteKarma)} KARMA`;
+    if (nameEl) nameEl.textContent = (vip.isVip ? '💎 ' : '') + user.toUpperCase();
+    if (karmaEl) karmaEl.textContent = `${formatKarma(d.karma, d.infiniteKarma)} KARMA${vip.isVip ? ' · +%20 VIP' : ''}`;
     if (badge) {
       if (d.pp) {
-        badge.innerHTML = `<img src="${escapeAttr(d.pp)}" alt="${escapeAttr(user)}" class="w-full h-full object-cover" />`;
+        badge.innerHTML = `<img src="${escapeAttr(d.pp)}" onerror="this.src='${getAvatar(user)}'" alt="${escapeAttr(user)}" class="w-full h-full object-cover" />`;
       } else {
         badge.textContent = user.charAt(0).toUpperCase();
       }
+    }
+    const mnHint = document.getElementById('movie-night-vip-hint');
+    if (mnHint) {
+      mnHint.textContent = vip.isVip ? '💎 VIP AKTİF · OYUN 2X SAYILIR' : '💎 VIP OYU = 2X';
+    }
+    // Live-sync active Click/Tap VFX & Ready Dots (Zula / Günlük Bonus)
+    setActiveClickVfx((d.marketAktif || {}).clickFx || null);
+    const kasaReady = (Date.now() - (d.lastKasaTime || 0)) >= (12 * 60 * 60 * 1000);
+    const dailyReady = !!(d.dailyData && (!d.dailyData.loginBonusClaimed || d.dailyData.hasStreakKasa));
+    document.getElementById('kasa-ready-pill')?.classList.toggle('hidden', !kasaReady);
+    document.getElementById('daily-ready-dot')?.classList.toggle('hidden', !dailyReady);
+    document.getElementById('profile-ready-dot')?.classList.toggle('hidden', !(kasaReady || dailyReady));
+    if (!_initialAchSynced) {
+      _initialAchSynced = true;
+      evaluateAndUnlockAchievements(d, user, true);
     }
     if ((d.karma || 0) >= 500 && !d.yol) {
       openFactionModal();
@@ -343,6 +377,7 @@ function girisBasarili(user, pass, isAuto = false) {
   listenEntrances();
   listenTayfa();
   listenChat();
+  listenMovieNight();
   listenNotifications();
   listenAnnouncements();
   checkDailyStatus();
@@ -355,6 +390,8 @@ function logoutUser() {
     localStorage.removeItem('kadavra_vip_user');
     localStorage.removeItem('kadavra_vip_pass');
     localStorage.removeItem('kadavra_my_theme');
+    localStorage.removeItem('kadavra_my_clickfx');
+    setActiveClickVfx(null, false);
     showToast('FİŞ ÇEKİLDİ. SİSTEMDEN ÇIKILIYOR...', true);
     setTimeout(() => location.reload(), 900);
   }
@@ -411,6 +448,13 @@ function listenEntrances() {
 
 async function handleDeepLinkOpen() {
   const params = new URLSearchParams(window.location.search);
+  const roomParam = (params.get('room') || '').trim().toUpperCase();
+  if (roomParam) {
+    const cleanUrl = window.location.pathname;
+    window.history.replaceState({}, '', cleanUrl);
+    enterWatchPartyRoom(roomParam);
+    return;
+  }
   const openParam = params.get('open');
   if (!openParam || !openParam.includes(':')) return;
   const [type, id] = openParam.split(':');
@@ -432,6 +476,7 @@ async function init() {
     loadHistory();
     loadWatchlist();
     loadMembersShowcase();
+    loadPersonalizedRecommendations();
     await Promise.all([loadHero('all'), loadTrending(), loadMovies(), loadSeries()]);
     setupSliders();
   } catch (e) {
@@ -496,15 +541,19 @@ function _buildMemberCard(m, compact = false) {
       : 'background:linear-gradient(135deg,#1f070a,#0c0c12);';
   const recentlyOnline = d.sonGiris && (Date.now() - d.sonGiris < 1000 * 60 * 60 * 24);
   const hasMusic = !!(d.musicUrl && d.musicUrl.trim());
+  const auraCls = getNameAuraClass((d.marketAktif || {}).nameEffects);
+  const isVip = getVipStatus(d, m.nick).isVip;
+  const badgeHtml = renderUserBadgeHtml((d.marketAktif || {}).badges, isVip ? (d.vipCustomTag || '') : '');
 
   const card = document.createElement('div');
-  card.className = `${compact ? 'w-[248px] flex-shrink-0 scroll-snap-align-start' : 'w-full'} kf-surface overflow-hidden flex flex-col hover:border-red-500/60 group cursor-pointer transition-all hover:-translate-y-1`;
+  card.className = `${compact ? 'w-[248px] flex-shrink-0 scroll-snap-align-start' : 'w-full'} kf-surface overflow-hidden flex flex-col hover:border-purple-400/60 group cursor-pointer transition-all hover:-translate-y-1`;
   card.onclick = () => openProfilePage(m.nick);
 
   card.innerHTML = `
     <div class="h-20 relative overflow-hidden" style="${bannerStyle}">
-      <div class="absolute inset-0 bg-gradient-to-t from-[#111117] via-black/35 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#110c1b] via-black/35 to-transparent"></div>
       <div class="absolute top-2 right-2 flex items-center gap-1.5">
+        ${isVip ? '<span title="Kadavra VIP Üyesi" class="px-1.5 py-0.5 rounded bg-fuchsia-950/90 border border-fuchsia-400/60 text-[10px] text-fuchsia-200 font-mono font-bold">💎</span>' : ''}
         ${hasMusic ? '<span title="Profil Müziği Var" class="px-1.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px]">🎵</span>' : ''}
         ${themeMeta ? `<span title="${escapeAttr(themeMeta.name)}" class="px-1.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px]">${themeMeta.icon}</span>` : ''}
       </div>
@@ -512,12 +561,15 @@ function _buildMemberCard(m, compact = false) {
     <div class="px-4 pb-4 -mt-7 relative z-10 flex-1 flex flex-col">
       <div class="flex items-end justify-between gap-2 mb-2.5">
         <div class="relative">
-          <img src="${escapeAttr(pp)}" onerror="this.src='${getAvatar(m.nick)}'" alt="${escapeAttr(m.nick)}" class="w-14 h-14 rounded-lg object-cover border-2 border-[#111117] bg-zinc-900 shadow-lg" />
-          ${recentlyOnline ? '<span title="Son 24 saatte aktif" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#111117]"></span>' : ''}
+          <img src="${escapeAttr(pp)}" onerror="this.src='${getAvatar(m.nick)}'" alt="${escapeAttr(m.nick)}" class="w-14 h-14 rounded-lg object-cover border-2 border-[#110c1b] bg-zinc-900 shadow-lg" />
+          ${recentlyOnline ? '<span title="Son 24 saatte aktif" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#110c1b]"></span>' : ''}
         </div>
-        <span class="font-mono text-[11px] font-bold text-amber-400 bg-black/60 border border-amber-500/30 px-2 py-0.5 rounded">⚡ ${formatKarma(d.karma, d.infiniteKarma)}</span>
+        <span class="font-mono text-[11px] font-bold text-purple-300 bg-black/60 border border-purple-500/35 px-2 py-0.5 rounded">⚡ ${formatKarma(d.karma, d.infiniteKarma)}</span>
       </div>
-      <h3 class="font-display text-2xl text-white tracking-wider truncate leading-none group-hover:text-red-400 transition-colors">${escapeHtml(m.nick)}</h3>
+      <div class="flex items-center gap-1.5 min-w-0">
+        <h3 class="font-display text-2xl text-white tracking-wider truncate leading-none group-hover:text-fuchsia-300 transition-colors ${auraCls}">${escapeHtml(m.nick)}</h3>
+        ${badgeHtml}
+      </div>
       <p class="font-mono text-[10px] text-red-400/90 uppercase tracking-wider truncate mt-1">${escapeHtml(rank)}</p>
       <p class="text-xs text-zinc-400 line-clamp-2 mt-2 flex-1 leading-relaxed">${escapeHtml(d.statusText || d.bio || 'Yeraltı Sinema Kulübü üyesi.')}</p>
       <div class="flex items-center gap-2 mt-3.5 pt-3 border-t border-white/5">
@@ -567,6 +619,10 @@ function openMemberPeek(nick) {
     : themeMeta ? `background:${themeMeta.previewGradient};` : 'background:linear-gradient(135deg,#2a080c,#09090d);';
   const histCount = d.history ? Object.keys(d.history).length : 0;
   const favs = String(d.favMovies || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
+  const auraCls = getNameAuraClass((d.marketAktif || {}).nameEffects);
+  const isVip = getVipStatus(d, found.nick).isVip;
+  const badgeHtml = renderUserBadgeHtml((d.marketAktif || {}).badges, isVip ? (d.vipCustomTag || '') : '');
+  const rProg = getNextRankProgress(d.karma, d.yol, d.infiniteKarma);
 
   const card = document.getElementById('member-peek-card');
   card.innerHTML = `
@@ -579,8 +635,18 @@ function openMemberPeek(nick) {
         <img src="${escapeAttr(pp)}" onerror="this.src='${getAvatar(found.nick)}'" class="w-20 h-20 rounded-xl object-cover border-2 border-[#0c0c11] bg-zinc-900 shadow-xl" />
         ${themeMeta ? `<span class="font-mono text-[10px] px-2.5 py-1 rounded bg-white/5 border border-white/15 text-zinc-200">${themeMeta.icon} ${escapeHtml(themeMeta.name)}</span>` : ''}
       </div>
-      <h3 class="font-display text-4xl text-white tracking-wider leading-none">${escapeHtml(found.nick)}</h3>
-      <p class="font-mono text-xs text-red-400 font-bold tracking-wider uppercase mt-1">${escapeHtml(rank)} · 📍 ${escapeHtml(d.loc || 'Yeraltı')}</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 class="font-display text-4xl text-white tracking-wider leading-none ${auraCls}">${escapeHtml(found.nick)}</h3>
+        ${badgeHtml}
+      </div>
+      <p class="font-mono text-xs text-fuchsia-400 font-bold tracking-wider uppercase mt-1">${escapeHtml(rank)} · 📍 ${escapeHtml(d.loc || 'Yeraltı')}</p>
+      <div class="mt-2.5">
+        <div class="flex justify-between font-mono text-[9px] text-zinc-400 mb-1">
+          <span>${rProg.isMax ? '👑 ZİRVE RÜTBE' : `SONRAKİ: ${escapeHtml(rProg.nextRank)}`}</span>
+          <span class="text-purple-300 font-bold">${rProg.pct}%</span>
+        </div>
+        <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-purple-600 to-rose-500" style="width:${rProg.pct}%;"></div></div>
+      </div>
       ${d.statusText ? `<p class="text-xs text-zinc-300 italic mt-2">"${escapeHtml(d.statusText)}"</p>` : ''}
       <p class="text-sm text-zinc-400 mt-3 leading-relaxed">${escapeHtml(d.bio || 'Henüz biyografi eklenmemiş.')}</p>
       ${favs.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${favs.map(f => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-zinc-300">🎬 ${escapeHtml(f)}</span>`).join('')}</div>` : ''}
@@ -632,8 +698,8 @@ function renderHeroDots() {
   heroItems.forEach((item, idx) => {
     const btn = document.createElement('button');
     btn.className = idx === heroIndex
-      ? 'h-1.5 w-8 rounded-full bg-red-600 transition-all'
-      : 'h-1.5 w-2.5 rounded-full bg-white/25 hover:bg-white/60 transition-all';
+      ? 'h-1.5 w-9 rounded-full bg-gradient-to-r from-rose-500 to-purple-500 shadow-[0_0_12px_rgba(168,85,247,0.75)] transition-all'
+      : 'h-1.5 w-2.5 rounded-full bg-white/25 hover:bg-purple-400/70 transition-all';
     btn.title = item.title || item.name || '';
     btn.onclick = () => {
       heroIndex = idx;
@@ -675,10 +741,20 @@ async function renderHero(item) {
   const year = (item.release_date || item.first_air_date || '').slice(0, 4);
   const rating = item.vote_average ? item.vote_average.toFixed(1) : '–';
   metaEl.innerHTML = `
-    <span class="inline-flex items-center gap-1 bg-amber-500/15 border border-amber-500/40 text-amber-400 px-2.5 py-0.5 rounded font-bold">★ ${rating}</span>
+    <span class="inline-flex items-center gap-1 bg-purple-500/20 border border-purple-400/50 text-purple-200 px-2.5 py-0.5 rounded-full font-bold">★ ${rating}</span>
     ${year ? `<span class="text-zinc-300">${year}</span>` : ''}
-    <span class="px-2 py-0.5 rounded bg-red-600/20 border border-red-500/40 text-red-400">${type === 'tv' ? 'DİZİ' : 'FİLM'}</span>
+    <span class="px-2.5 py-0.5 rounded-full bg-rose-600/25 border border-rose-500/45 text-rose-300">${type === 'tv' ? 'DİZİ' : 'FİLM'}</span>
   `;
+
+  // Sync Right-Hand 35mm Poster Showcase Card
+  const hpImg = document.getElementById('hero-poster-img');
+  const hpTitle = document.getElementById('hero-poster-title');
+  const hpRating = document.getElementById('hero-poster-rating');
+  const hpYear = document.getElementById('hero-poster-year');
+  if (hpImg && item.poster_path) hpImg.src = `${IMG_BASE}w342${item.poster_path}`;
+  if (hpTitle) hpTitle.textContent = item.title || item.name || '';
+  if (hpRating) hpRating.textContent = `★ ${rating}`;
+  if (hpYear) hpYear.textContent = year || (type === 'tv' ? 'DİZİ' : 'FİLM');
 
   document.getElementById('hero-play').onclick = () => {
     currentItem = { ...item, media_type: type };
@@ -948,6 +1024,7 @@ function toggleWatchlist() {
       });
       showToast('HEDEFE EKLENDİ');
       progressTask('t6');
+      setTimeout(() => evaluateAndUnlockAchievements(_liveUserData, user, false), 500);
     }
     checkWatchlistStatus(currentItem.id);
   });
@@ -1006,8 +1083,61 @@ function handleOverlayClick(event) {
   }
 }
 
+async function loadPersonalizedRecommendations() {
+  const user = getCurrentUser();
+  const section = document.getElementById('recommended-section');
+  const row = document.getElementById('recommended-row');
+  const reasonEl = document.getElementById('recommended-reason');
+  if (!user || !section || !row) return;
+
+  try {
+    const snap = await database.ref(`kullanicilar/${toSafeNick(user)}`).once('value');
+    if (!snap.exists()) return;
+    const d = snap.val() || {};
+    const hist = d.history ? Object.values(d.history).filter(x => x && x.id) : [];
+    const watch = d.watchlist ? Object.values(d.watchlist).filter(x => x && x.id) : [];
+    hist.sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
+    watch.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+
+    const seeds = [...hist.slice(0, 2), ...watch.slice(0, 1)].filter((v, idx, arr) => arr.findIndex(x => String(x.id) === String(v.id)) === idx);
+    if (!seeds.length) { section.classList.add('hidden'); return; }
+
+    const excludeIds = new Set([...hist, ...watch].map(x => `${x.media_type || 'movie'}:${x.id}`));
+    const responses = await Promise.all(
+      seeds.map(s => tmdb(`/${s.media_type || 'movie'}/${s.id}/recommendations`).catch(() => ({ results: [] })))
+    );
+
+    const scoredMap = new Map();
+    responses.forEach((res, sIdx) => {
+      const fallbackType = seeds[sIdx].media_type || 'movie';
+      (res.results || []).forEach(it => {
+        if (!it.poster_path) return;
+        const mType = it.media_type || fallbackType;
+        const key = `${mType}:${it.id}`;
+        if (excludeIds.has(key)) return;
+        const prev = scoredMap.get(key);
+        const baseScore = ((it.vote_average || 0) * 6) + Math.min(40, (it.popularity || 0) * 0.25);
+        if (prev) prev._score += 42;
+        else scoredMap.set(key, { ...it, _resolvedType: mType, _score: baseScore });
+      });
+    });
+
+    const ranked = Array.from(scoredMap.values()).sort((a, b) => b._score - a._score).slice(0, 16);
+    if (!ranked.length) { section.classList.add('hidden'); return; }
+
+    section.classList.remove('hidden');
+    if (reasonEl) {
+      const names = seeds.slice(0, 2).map(s => s.title || s.name).filter(Boolean).join(' · ');
+      reasonEl.textContent = names ? `BAZ ALINAN: ${names}` : 'SİNEFİL ALGORİTMASI';
+    }
+    renderRow('recommended-row', ranked, it => it._resolvedType || 'movie');
+    setupSliders();
+  } catch (e) {}
+}
+
 async function openModal(item, type) {
   currentItem = { ...item, media_type: type };
+  const reqId = item.id;
   const overlay = document.getElementById('modal-overlay');
   document.getElementById('modal-box').scrollTop = 0;
 
@@ -1015,6 +1145,9 @@ async function openModal(item, type) {
   document.getElementById('modal-desc').textContent = item.overview || 'Konu detayı bulunamadı...';
   document.getElementById('modal-bg-img').src = item.backdrop_path ? `${IMG_BASE}original${item.backdrop_path}` : '';
   document.getElementById('modal-poster').src = item.poster_path ? `${IMG_BASE}w500${item.poster_path}` : '';
+
+  const playLbl = document.getElementById('modal-play-label');
+  if (playLbl) playLbl.textContent = 'OYNAT';
 
   const year = (item.release_date || item.first_air_date || '').slice(0, 4);
   const rating = item.vote_average ? item.vote_average.toFixed(1) : '–';
@@ -1033,15 +1166,35 @@ async function openModal(item, type) {
   loadMovieReviews(item.id);
 
   document.getElementById('modal-seasons-wrap').classList.add('hidden');
+  document.getElementById('modal-similar-wrap')?.classList.add('hidden');
   document.getElementById('modal-cast').textContent = 'Taranıyor...';
   const trailerBtn = document.getElementById('modal-trailer-btn');
   trailerBtn.classList.add('hidden');
 
+  // Dynamic "DEVAM ET · Sx By" smart label for TV series
+  if (type === 'tv') {
+    const me = getCurrentUser();
+    if (me && playLbl) {
+      const safeNick = toSafeNick(me);
+      database.ref(`kullanicilar/${safeNick}/history/tmdb_${item.id}`).once('value').then(hSnap => {
+        if (!currentItem || currentItem.id !== reqId || !hSnap.exists() || !hSnap.val().lastSeason) return;
+        const s = hSnap.val().lastSeason;
+        let e = hSnap.val().lastEpisode || 1;
+        database.ref(`kullanicilar/${safeNick}/watchedEpisodes/${item.id}/S${s}E${e}`).once('value').then(wSnap => {
+          if (!currentItem || currentItem.id !== reqId) return;
+          if (wSnap.exists()) e += 1;
+          playLbl.textContent = `DEVAM ET · S${s} B${e}`;
+        });
+      });
+    }
+  }
+
   try {
     const details = await tmdb(`/${type}/${item.id}`, {
-      append_to_response: 'external_ids,credits,videos,images',
+      append_to_response: 'external_ids,credits,videos,images,recommendations',
       include_image_language: 'en,tr,null'
     });
+    if (!currentItem || currentItem.id !== reqId) return;
     currentItem.imdb_id = details.imdb_id || (details.external_ids && details.external_ids.imdb_id);
 
     // Enrich metadata with runtime & genres
@@ -1080,8 +1233,19 @@ async function openModal(item, type) {
         renderSeasonTabs(item.id);
       }
     }
+
+    // Algorithmic "BENZER DOSYALAR" quick-jump strip inside detail modal
+    const simWrap = document.getElementById('modal-similar-wrap');
+    const simItems = ((details.recommendations && details.recommendations.results) || []).filter(r => r.poster_path).slice(0, 12);
+    if (simWrap && simItems.length) {
+      simWrap.classList.remove('hidden');
+      renderRow('modal-similar-row', simItems, r => r.media_type || type);
+      setupSliders();
+    }
   } catch (e) {
-    document.getElementById('modal-cast').textContent = 'Bilinmiyor';
+    if (currentItem && currentItem.id === reqId) {
+      document.getElementById('modal-cast').textContent = 'Bilinmiyor';
+    }
   }
 }
 
@@ -1128,6 +1292,7 @@ async function loadEpisodes(showId, seasonNum) {
 
   try {
     const data = await tmdb(`/tv/${showId}/season/${seasonNum}`);
+    if (!currentItem || String(currentItem.id) !== String(showId)) return;
     list.innerHTML = '';
     (data.episodes || []).forEach(ep => {
       const epKey = `S${seasonNum}E${ep.episode_number}`;
@@ -1173,7 +1338,7 @@ window.toggleEpisodeWatched = function(showId, epKey) {
   const ref = database.ref(`kullanicilar/${safeNick}/watchedEpisodes/${showId}/${epKey}`);
   ref.once('value').then(snap => {
     if (snap.exists()) { ref.remove(); showToast('İZLENMEDİ OLARAK İŞARETLENDİ'); }
-    else { ref.set(Date.now()); showToast('İZLENDİ İŞARETLENDİ'); }
+    else { ref.set(Date.now()); showToast('İZLENDİ İŞARETLENDİ'); setTimeout(() => evaluateAndUnlockAchievements(_liveUserData, user, false), 500); }
     const activeTab = document.querySelector('.season-tab.active');
     if (activeTab && activeTab.dataset.season) {
       loadEpisodes(showId, parseInt(activeTab.dataset.season, 10));
@@ -1320,6 +1485,7 @@ function openPlayer(item, episode) {
   overlay.classList.add('flex', 'controls-awake');
   document.body.style.overflow = 'hidden';
   document.body.classList.add('watching-movie');
+  stopAmbientThemeCanvas();
 
   // Keep top-left exit button brightly visible for 4s on entry so it's immediately clear
   if (_playerWakeTimer) clearTimeout(_playerWakeTimer);
@@ -1381,6 +1547,9 @@ function openPlayer(item, episode) {
 
   const user = getCurrentUser();
   if (user) {
+    const hr = new Date().getHours();
+    if (hr >= 0 && hr < 5) incrementUserStat('midnightWatch', 1);
+    setTimeout(() => evaluateAndUnlockAchievements(_liveUserData, user, false), 1200);
     const safeNick = toSafeNick(user);
     watchTicksSession = 0;
     isAFK = false;
@@ -1416,10 +1585,13 @@ function openPlayer(item, episode) {
       }
       database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
         if (snap.exists() && !snap.val().infiniteKarma) {
-          const gain = Math.min(300, 10 + ((snap.val().watchTicks || 0) * 2));
+          const u = snap.val();
+          const isMovieNight = !!(_movieNightWinnerId && String(item.id) === String(_movieNightWinnerId));
+          const baseGain = Math.min(300, 10 + ((u.watchTicks || 0) * 2));
+          const gain = Math.round(baseGain * getKarmaMultiplier(u, user, isMovieNight));
           database.ref(`kullanicilar/${safeNick}`).update({
-            karma: (snap.val().karma || 0) + gain,
-            watchTicks: (snap.val().watchTicks || 0) + 1
+            karma: (u.karma || 0) + gain,
+            watchTicks: (u.watchTicks || 0) + 1
           });
         }
       });
@@ -1438,6 +1610,9 @@ function closePlayer() {
   const modalOpen = document.getElementById('modal-overlay')?.classList.contains('open');
   if (!modalOpen) document.body.style.overflow = '';
   document.body.classList.remove('watching-movie');
+  if (document.body.dataset.theme && !document.getElementById('theme-ambient-canvas')) {
+    startAmbientThemeCanvas(document.body.dataset.theme);
+  }
 
   clearInterval(karmaTimer);
   if (window.episodeWatchInterval) clearInterval(window.episodeWatchInterval);
@@ -1522,6 +1697,7 @@ async function doSearch(q) {
     box.classList.add('hidden');
     document.getElementById('search-input').value = '';
     triggerEasterEgg(safeQ);
+    incrementUserStat('easterEggs', 1);
     return;
   }
 
@@ -1586,7 +1762,7 @@ function renderQuickSearchDropdown() {
     users.slice(0, _quickSearchFilter === 'user' ? 8 : 3).forEach(u => {
       bodyHtml += `
         <div class="flex items-center gap-3 p-3 hover:bg-white/5 cursor-pointer transition-colors border-b border-white/5" onclick="openProfilePage('${escapeAttr(u.nick)}')">
-          <img src="${escapeAttr(u.pp)}" class="w-9 h-9 rounded object-cover border border-white/15 shrink-0" />
+          <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-9 h-9 rounded object-cover border border-white/15 shrink-0" />
           <div class="min-w-0 flex-1">
             <p class="font-display text-lg tracking-wider text-red-400 truncate leading-none">${escapeHtml(u.nick)}</p>
             <p class="text-[10px] font-mono text-zinc-500 mt-0.5">Üye Profili · ⚡ ${formatKarma(u.karma, u.infiniteKarma)}</p>
@@ -1659,6 +1835,7 @@ async function openFullSearchView(rawQuery) {
     document.getElementById('search-results').classList.add('hidden');
     document.getElementById('search-input').value = '';
     triggerEasterEgg(safeQ);
+    incrementUserStat('easterEggs', 1);
     return;
   }
 
@@ -1724,7 +1901,7 @@ function renderFullSearchResults() {
     _fullSearchCache.users.forEach(u => {
       html += `
         <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-surface p-4 flex items-center gap-4 hover:border-red-500/60 cursor-pointer">
-          <img src="${escapeAttr(u.pp)}" class="w-16 h-16 rounded-lg object-cover border border-white/15 shrink-0" />
+          <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-16 h-16 rounded-lg object-cover border border-white/15 shrink-0" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="font-display text-2xl text-white tracking-wider truncate">${escapeHtml(u.nick)}</span>
@@ -1806,6 +1983,7 @@ async function playRandom() {
     if (items.length > 0) {
       openModal(items[Math.floor(Math.random() * items.length)], 'movie');
       progressTask('t5');
+      incrementUserStat('randomRolls', 1);
     } else {
       showToast('Uygun film bulunamadı.');
     }
@@ -1898,6 +2076,7 @@ function giveSuku(targetUserKey, targetUserName) {
       snap.ref.set(true);
       showToast('ŞUKU VERİLDİ');
       progressTask('t4');
+      incrementUserStat('sukusGiven', 1);
       if (targetUserName) {
         sendNotification(targetUserName, 'like', `<strong>${escapeHtml(myUser)}</strong> izlediğin dosyayı şukuladı.`);
       }
@@ -1950,36 +2129,99 @@ function submitMovieReview() {
 
   const safeNick = toSafeNick(user);
   const movieId = currentItem.id;
-  const reviewData = {
-    author: user,
-    authorSafe: safeNick,
-    movieId,
-    movieTitle: currentItem.title || currentItem.name || 'Gizli Kayıt',
-    moviePoster: currentItem.poster_path || '',
-    mediaType: currentItem.media_type || 'movie',
-    score,
-    text,
-    likes: 0,
-    timestamp: Date.now()
-  };
+  const revRef = database.ref(`yeralti_incelemeler/${movieId}/${safeNick}`);
 
-  database.ref(`yeralti_incelemeler/${movieId}/${safeNick}`).set(reviewData).then(() => {
-    showToast('NOTUN YERALTINA KAZINDI! (+500 KARMA)', true);
-    document.getElementById('review-text-input').value = '';
-    setReviewScore(0);
-    updateReviewCounter();
+  revRef.once('value').then(existingSnap => {
+    const alreadyExists = existingSnap.exists();
+    const prevVal = existingSnap.val() || {};
+    const reviewData = {
+      author: user,
+      authorSafe: safeNick,
+      movieId,
+      movieTitle: currentItem.title || currentItem.name || 'Gizli Kayıt',
+      moviePoster: currentItem.poster_path || '',
+      mediaType: currentItem.media_type || 'movie',
+      score,
+      text,
+      voters: prevVal.voters || null,
+      rewardedVoters: prevVal.rewardedVoters || null,
+      timestamp: Date.now()
+    };
 
-    database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
-      const u = snap.val() || {};
-      if (!u.infiniteKarma) {
-        database.ref(`kullanicilar/${safeNick}`).update({ karma: (u.karma || 0) + 500 });
-        showMojaveFloatingKarma(500);
-        logKarmaEvent('yorum', 500, `Not: ${reviewData.movieTitle}`);
+    revRef.set(reviewData).then(() => {
+      document.getElementById('review-text-input').value = '';
+      setReviewScore(0);
+      updateReviewCounter();
+
+      if (alreadyExists) {
+        showToast('NOTUN GÜNCELLENDİ!', true);
+        return;
       }
+
+      database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
+        const u = snap.val() || {};
+        const reward = Math.round(150 * getKarmaMultiplier(u, user));
+        const vipNote = reward > 150 ? ' (💎 VIP +%20)' : '';
+        showToast(`NOTUN YERALTINA KAZINDI! (+${reward} KARMA${vipNote})`, true);
+        if (!u.infiniteKarma) {
+          database.ref(`kullanicilar/${safeNick}`).update({ karma: (u.karma || 0) + reward });
+          showMojaveFloatingKarma(reward);
+          logKarmaEvent('yorum', reward, `Not: ${reviewData.movieTitle}`);
+        }
+        incrementUserStat('reviewCount', 1);
+        if (words.length >= 50) incrementUserStat('longReviews', 1);
+      });
+      progressTask('t3');
     });
-    progressTask('t3');
   });
 }
+
+window.toggleReviewVote = function(movieId, reviewKey, authorNick, authorSafe) {
+  const me = getCurrentUser();
+  if (!me) { showToast('Şukulamak için giriş yapmalısın.'); return; }
+  const mySafe = toSafeNick(me);
+  if (mySafe === authorSafe) { showToast('Kendi incelemeni şukulayamazsın.'); return; }
+
+  const revRef = database.ref(`yeralti_incelemeler/${movieId}/${reviewKey}`);
+  revRef.once('value').then(snap => {
+    if (!snap.exists()) return;
+    const rev = snap.val() || {};
+    const hasVoted = !!(rev.voters && rev.voters[mySafe]);
+    const alreadyRewarded = !!(rev.rewardedVoters && rev.rewardedVoters[mySafe]);
+
+    if (hasVoted) {
+      revRef.child(`voters/${mySafe}`).remove().then(() => {
+        showToast('İnceleme şukusu geri alındı.');
+        if (!document.getElementById('view-reviews')?.classList.contains('hidden')) loadGlobalReviews();
+      });
+      return;
+    }
+
+    const voteUpdates = { [`voters/${mySafe}`]: true };
+    if (!alreadyRewarded) voteUpdates[`rewardedVoters/${mySafe}`] = true;
+
+    revRef.update(voteUpdates).then(() => {
+      playSfx('coin');
+      if (!alreadyRewarded) {
+        database.ref(`kullanicilar/${authorSafe}`).once('value').then(aSnap => {
+          const ad = aSnap.val() || {};
+          const bonus = Math.round(75 * getKarmaMultiplier(ad, authorNick));
+          if (!ad.infiniteKarma) {
+            database.ref(`kullanicilar/${authorSafe}`).update({ karma: (ad.karma || 0) + bonus });
+            logKarmaEvent('suku', bonus, `İnceleme Şukusu (${me})`, authorNick);
+          }
+          incrementUserStat('reviewLikesReceived', 1, null, authorNick);
+          incrementUserStat('sukusGiven', 1);
+          sendNotification(authorNick, 'like', `<strong>${escapeHtml(me)}</strong> incelemeni faydalı buldu! (+${bonus} Karma)`);
+          showToast(`ŞUKU VERİLDİ! YAZARA +${bonus} KARMA`, true);
+        });
+      } else {
+        showToast('İNCELEME ŞUKULANDI!');
+      }
+      if (!document.getElementById('view-reviews')?.classList.contains('hidden')) loadGlobalReviews();
+    });
+  });
+};
 
 function loadMovieReviews(movieId) {
   const listDiv = document.getElementById('movie-reviews-list');
@@ -1999,6 +2241,7 @@ function loadMovieReviews(movieId) {
     reviews.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
     const currentUser = getCurrentUser();
+    const mySafe = toSafeNick(currentUser);
     const isAdm = isAdminUser(currentUser);
 
     reviews.forEach(rev => {
@@ -2008,6 +2251,8 @@ function loadMovieReviews(movieId) {
       }
       const date = new Date(rev.timestamp).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
       const canDelete = (rev.author === currentUser) || isAdm;
+      const voters = rev.voters ? Object.keys(rev.voters) : [];
+      const votedByMe = !!(mySafe && rev.voters && rev.voters[mySafe]);
       const delBtn = canDelete
         ? `<button onclick="deleteMovieReview('${movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.authorSafe)}')" class="text-zinc-500 hover:text-red-500 font-mono text-xs px-2 py-0.5 rounded border border-transparent hover:border-red-900 transition-colors" title="Sil">SİL</button>`
         : '';
@@ -2025,7 +2270,14 @@ function loadMovieReviews(movieId) {
             </div>
           </div>
           <p class="text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(rev.text)}</p>
-          <p class="text-[10px] text-zinc-500 font-mono mt-3">${date}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-white/5">
+            <p class="text-[10px] text-zinc-500 font-mono">${date}</p>
+            <button type="button" onclick="toggleReviewVote('${movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors ${
+              votedByMe
+                ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200 font-bold'
+                : 'bg-white/[0.03] border-white/15 text-zinc-300 hover:border-purple-400/60 hover:text-white'
+            }">👍 ŞUKU ${voters.length > 0 ? `[${voters.length}]` : '(+75)'}</button>
+          </div>
         </div>
       `;
       listDiv.appendChild(card);
@@ -2041,14 +2293,20 @@ function loadMovieReviews(movieId) {
 }
 
 function deleteMovieReview(movieId, reviewKey, targetSafeNick) {
-  if (!confirm('Bu incelemeyi silersen yazardan 500 Karma geri alınır. Emin misin?')) return;
+  if (!confirm('Bu incelemeyi silersen yazardan 150 Karma geri alınır. Emin misin?')) return;
   database.ref(`yeralti_incelemeler/${movieId}/${reviewKey}`).remove().then(() => {
     showToast('NOT SİLİNDİ. KARMA İADE ALINDI.', true);
     database.ref(`kullanicilar/${targetSafeNick}`).once('value').then(snap => {
-      if (snap.exists() && !snap.val().infiniteKarma) {
-        const newKarma = Math.max(0, (snap.val().karma || 0) - 500);
-        database.ref(`kullanicilar/${targetSafeNick}`).update({ karma: newKarma });
-        if (toSafeNick(getCurrentUser()) === targetSafeNick) showMojaveFloatingKarma(-500);
+      if (snap.exists()) {
+        const u = snap.val() || {};
+        const updates = {};
+        if (!u.infiniteKarma) {
+          updates.karma = Math.max(0, (u.karma || 0) - 150);
+          if (toSafeNick(getCurrentUser()) === targetSafeNick) showMojaveFloatingKarma(-150);
+        }
+        const prevRevCount = Number((u.stats || {}).reviewCount) || 0;
+        if (prevRevCount > 0) updates['stats/reviewCount'] = prevRevCount - 1;
+        if (Object.keys(updates).length) database.ref(`kullanicilar/${targetSafeNick}`).update(updates);
       }
     });
   });
@@ -2072,15 +2330,19 @@ function loadGlobalReviews() {
     all.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     grid.innerHTML = '';
 
+    const mySafe = toSafeNick(getCurrentUser());
+
     all.slice(0, 36).forEach(rev => {
       let stars = '';
       for (let i = 0; i < 5; i++) stars += i < rev.score ? '<span class="text-red-500">★</span>' : '<span class="text-zinc-700">★</span>';
       const date = new Date(rev.timestamp).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
       const posterSrc = rev.moviePoster ? `${IMG_BASE}w185${rev.moviePoster}` : '';
       const mType = rev.mediaType || 'movie';
+      const voters = rev.voters ? Object.keys(rev.voters) : [];
+      const votedByMe = !!(mySafe && rev.voters && rev.voters[mySafe]);
 
       const card = document.createElement('div');
-      card.className = 'kf-surface p-4 flex gap-4 hover:border-red-500/50 cursor-pointer group';
+      card.className = 'kf-surface p-4 flex gap-4 hover:border-purple-400/55 cursor-pointer group';
       card.onclick = () => searchSelect(rev.movieId, mType);
       card.innerHTML = `
         <div class="w-20 h-28 rounded overflow-hidden bg-zinc-900 border border-white/10 shrink-0">
@@ -2088,12 +2350,19 @@ function loadGlobalReviews() {
         </div>
         <div class="flex-1 min-w-0 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <button onclick="event.stopPropagation(); openProfilePage('${escapeAttr(rev.author)}')" class="font-display text-lg text-white hover:text-red-400 tracking-wider uppercase truncate">${escapeHtml(rev.author)}</button>
+            <button onclick="event.stopPropagation(); openProfilePage('${escapeAttr(rev.author)}')" class="font-display text-lg text-white hover:text-fuchsia-300 tracking-wider uppercase truncate">${escapeHtml(rev.author)}</button>
             <div class="text-xs shrink-0">${stars}</div>
           </div>
-          <p class="text-[11px] text-red-400 font-mono font-semibold truncate mb-1.5">${escapeHtml(rev.movieTitle || 'Gizli Dosya')}</p>
+          <p class="text-[11px] text-rose-400 font-mono font-semibold truncate mb-1.5">${escapeHtml(rev.movieTitle || 'Gizli Dosya')}</p>
           <p class="text-zinc-400 text-xs leading-relaxed line-clamp-3 flex-1">${escapeHtml(rev.text)}</p>
-          <span class="text-[10px] text-zinc-500 font-mono mt-2 text-right">${date}</span>
+          <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-white/5">
+            <button type="button" onclick="event.stopPropagation(); toggleReviewVote('${rev.movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${
+              votedByMe
+                ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200 font-bold'
+                : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-purple-400/50'
+            }">👍 ${voters.length > 0 ? voters.length : 'ŞUKU'}</button>
+            <span class="text-[10px] text-zinc-500 font-mono">${date}</span>
+          </div>
         </div>
       `;
       grid.appendChild(card);
@@ -2110,6 +2379,20 @@ let chatFirstLoad = true;
 let notifOpen = false;
 let lastUnreadCount = 0;
 
+function _scrollBoxToBottom(box, force = true) {
+  if (!box) return;
+  const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 140;
+  if (!force && !nearBottom) return;
+  const snap = () => {
+    try { box.scrollTop = box.scrollHeight; } catch (e) {}
+  };
+  snap();
+  requestAnimationFrame(() => {
+    snap();
+    setTimeout(snap, 70);
+  });
+}
+
 function toggleChat() {
   if (!chatOpen && notifOpen) toggleNotif();
   chatOpen = !chatOpen;
@@ -2117,8 +2400,10 @@ function toggleChat() {
   if (chatOpen) {
     sidebar.classList.remove('translate-x-full');
     document.getElementById('chat-notif')?.classList.add('hidden');
-    const box = document.getElementById('chat-messages');
-    if (box) box.scrollTop = box.scrollHeight;
+    _scrollBoxToBottom(document.getElementById('chat-messages'), true);
+    if (window.innerWidth >= 768) {
+      setTimeout(() => document.getElementById('chat-input')?.focus(), 180);
+    }
   } else {
     sidebar.classList.add('translate-x-full');
   }
@@ -2136,8 +2421,39 @@ function toggleNotif() {
   }
 }
 
+function _getChatDbPath() {
+  return _activeChatRoom === 'vip' ? 'yeralti_vip_sohbet' : 'yeralti_sohbet';
+}
+
+window.switchChatRoom = function(room) {
+  const user = getCurrentUser();
+  if (room === 'vip') {
+    const vip = getVipStatus(_liveUserData, user);
+    if (!vip.isVip) {
+      showToast('💎 VIP SALONU YALNIZCA KADAVRA VIP ÜYELERİNE AÇIKTIR!', true);
+      if (chatOpen) toggleChat();
+      openVipModal();
+      return;
+    }
+  }
+  _activeChatRoom = room === 'vip' ? 'vip' : 'general';
+  const genBtn = document.getElementById('chat-room-general');
+  const vipBtn = document.getElementById('chat-room-vip');
+  if (genBtn && vipBtn) {
+    genBtn.className = _activeChatRoom === 'general'
+      ? 'py-1.5 rounded font-mono text-[11px] font-bold bg-purple-600/30 border border-purple-400/60 text-white'
+      : 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-zinc-400 hover:text-white';
+    vipBtn.className = _activeChatRoom === 'vip'
+      ? 'py-1.5 rounded font-mono text-[11px] font-bold bg-fuchsia-600/35 border border-fuchsia-400/75 text-white shadow-[0_0_16px_rgba(217,70,239,0.35)]'
+      : 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-fuchsia-300/80 hover:text-white';
+  }
+  chatFirstLoad = true;
+  listenChat();
+};
+
 function sendChatMessage() {
   const input = document.getElementById('chat-input');
+  if (!input) return;
   const text = input.value.trim();
   if (!text) return;
 
@@ -2152,24 +2468,50 @@ function sendChatMessage() {
   }
 
   const user = getCurrentUser() || 'Anonim';
-  const safeNick = toSafeNick(user);
-
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    let vipPrefix = '', vipColor = '', isVip = false, themeId = null, themeColor = null, themePrefix = null;
-    if (snap.exists()) {
-      const d = snap.val();
-      if (d.infiniteKarma) { isVip = true; vipPrefix = d.vipPrefix || '💎'; vipColor = d.vipColor || 'text-amber-400'; }
-      const aktifTema = (d.marketAktif || {}).themes || null;
-      if (aktifTema) {
-        const tData = findMarketItemById('themes', aktifTema);
-        if (tData) { themeId = aktifTema; themeColor = tData.chatColor; themePrefix = tData.chatPrefix; }
-      }
+  const d = _liveUserData || {};
+  const vipState = getVipStatus(d, user);
+  const isVip = !!vipState.isVip;
+  const vipPrefix = isVip ? String(d.vipPrefix || '💎') : '';
+  const vipColor = isVip ? String(d.vipColor || 'text-fuchsia-300') : '';
+  const vipCustomTag = isVip ? String(d.vipCustomTag || '') : '';
+  const aktifTema = (d.marketAktif && d.marketAktif.themes) ? d.marketAktif.themes : null;
+  const nameAura = (d.marketAktif && d.marketAktif.nameEffects) ? d.marketAktif.nameEffects : null;
+  const userBadge = (d.marketAktif && d.marketAktif.badges) ? d.marketAktif.badges : null;
+  const chatBubble = (d.marketAktif && d.marketAktif.chatBubbles) ? d.marketAktif.chatBubbles : null;
+  let themeId = null, themeColor = null, themePrefix = null;
+  if (aktifTema) {
+    const tData = findMarketItemById('themes', aktifTema);
+    if (tData) {
+      themeId = aktifTema;
+      themeColor = tData.chatColor || null;
+      themePrefix = tData.chatPrefix || null;
     }
-    database.ref('yeralti_sohbet').push({
-      user, text, timestamp: Date.now(), isVip, vipPrefix, vipColor, themeId, themeColor, themePrefix
-    });
-    input.value = '';
+  }
+
+  input.value = '';
+  const payload = {
+    user: String(user),
+    text: String(text),
+    timestamp: Date.now(),
+    isVip,
+    vipPrefix,
+    vipColor,
+    themeId,
+    themeColor,
+    themePrefix,
+    nameAura,
+    userBadge,
+    chatBubble,
+    vipCustomTag
+  };
+
+  database.ref(_getChatDbPath()).push(payload).then(() => {
+    _scrollBoxToBottom(document.getElementById('chat-messages'), true);
     progressTask('t2');
+    incrementUserStat('chatCount', 1);
+  }).catch(err => {
+    console.error('Chat send error:', err);
+    showToast('Mesaj gönderilemedi. Bağlantıyı kontrol et.', true);
   });
 }
 
@@ -2177,14 +2519,14 @@ function likeChatMessage(msgKey) {
   const myUser = getCurrentUser();
   if (!myUser) return;
   const safeMe = myUser.replace(/[.#$\[\]]/g, '_');
-  database.ref(`yeralti_sohbet/${msgKey}/likes/${safeMe}`).once('value').then(snap => {
+  database.ref(`${_getChatDbPath()}/${msgKey}/likes/${safeMe}`).once('value').then(snap => {
     if (snap.exists()) snap.ref.remove();
     else snap.ref.set(true);
   });
 }
 
 function deleteChatMessage(msgKey) {
-  if (confirm('Mesajı kayıttan sil?')) database.ref(`yeralti_sohbet/${msgKey}`).remove();
+  if (confirm('Mesajı kayıttan sil?')) database.ref(`${_getChatDbPath()}/${msgKey}`).remove();
 }
 
 function listenChat() {
@@ -2192,62 +2534,95 @@ function listenChat() {
   const currentUser = getCurrentUser();
   const isAdm = isAdminUser(currentUser);
 
-  database.ref('yeralti_sohbet').limitToLast(60).on('value', snap => {
+  if (_activeChatRef) _activeChatRef.off('value');
+  _activeChatRef = database.ref(_getChatDbPath()).limitToLast(60);
+
+  _activeChatRef.on('value', snap => {
     const box = document.getElementById('chat-messages');
-    if (!box) return;
-    box.innerHTML = '';
+    const listEl = document.getElementById('chat-messages-list') || box;
+    if (!box || !listEl) return;
 
+    const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 160;
     const msgs = [];
-    snap.forEach(c => msgs.push({ ...c.val(), _key: c.key }));
-    msgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (snap.exists()) {
+      snap.forEach(c => {
+        const v = c.val();
+        if (v && typeof v === 'object') msgs.push({ ...v, _key: c.key });
+      });
+    }
+    msgs.sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
 
+    if (!msgs.length) {
+      listEl.innerHTML = `<p class="text-center font-mono text-xs text-zinc-500 py-8">${_activeChatRoom === 'vip' ? '💎 VIP Salonu sessiz. İlk fısıltıyı sen bırak.' : 'Terminal sessiz. İlk mesajı sen gönder.'}</p>`;
+      chatFirstLoad = false;
+      return;
+    }
+
+    const parts = [];
     msgs.forEach(msg => {
-      const isMe = msg.user === currentUser;
-      const msgIsAdmin = isAdminUser(msg.user);
-      const canDelete = isMe || isAdm;
-      const date = new Date(msg.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      const likers = msg.likes ? Object.keys(msg.likes) : [];
-      const likeCount = likers.length;
+      try {
+        const msgUser = String(msg.user || 'Anonim');
+        const isMe = msgUser === currentUser;
+        const msgIsAdmin = isAdminUser(msgUser);
+        const canDelete = isMe || isAdm;
+        const ts = Number(msg.timestamp) || Date.now();
+        const date = new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const likers = (msg.likes && typeof msg.likes === 'object') ? Object.keys(msg.likes) : [];
+        const likeCount = likers.length;
 
-      let prefix = msg.vipPrefix || msg.themePrefix || '';
-      if (prefix.includes('🔪')) prefix = `<span style="display:inline-block;animation:butcherChop 0.7s infinite ease-in-out;margin-right:3px;">🔪</span>`;
-      else if (prefix.includes('💍')) prefix = `<span style="display:inline-block;animation:ringPulse 1.5s infinite;margin-right:3px;">💍</span>`;
-      else if (prefix) prefix = escapeHtml(prefix) + ' ';
+        let prefix = String(msg.vipPrefix || msg.themePrefix || '');
+        if (prefix.includes('🔪')) prefix = `<span style="display:inline-block;animation:butcherChop 0.7s infinite ease-in-out;margin-right:3px;">🔪</span>`;
+        else if (prefix.includes('💍')) prefix = `<span style="display:inline-block;animation:ringPulse 1.5s infinite;margin-right:3px;">💍</span>`;
+        else if (prefix) prefix = escapeHtml(prefix) + ' ';
 
-      let authorHtml = '';
-      if (msgIsAdmin) {
-        authorHtml = `<button onclick="openProfilePage('${escapeAttr(msg.user)}')" class="font-display text-base tracking-wider text-red-500 hover:underline">👑 ${escapeHtml(msg.user)}</button>`;
-      } else if (msg.themeColor) {
-        authorHtml = `<button onclick="openProfilePage('${escapeAttr(msg.user)}')" class="font-display text-base tracking-wider hover:underline" style="color:${escapeAttr(msg.themeColor)};">${prefix}${escapeHtml(msg.user)}</button>`;
-      } else if (msg.isVip) {
-        authorHtml = `<button onclick="openProfilePage('${escapeAttr(msg.user)}')" class="font-display text-base tracking-wider text-amber-400 hover:underline">${prefix}${escapeHtml(msg.user)}</button>`;
-      } else {
-        authorHtml = `<button onclick="openProfilePage('${escapeAttr(msg.user)}')" class="font-display text-base tracking-wider text-zinc-300 hover:text-red-400 hover:underline">${escapeHtml(msg.user)}</button>`;
-      }
+        const auraCls = getNameAuraClass(msg.nameAura);
+        const badgeHtml = renderUserBadgeHtml(msg.userBadge, msg.vipCustomTag || '');
+        const bubbleCls = getChatBubbleClass(msg.chatBubble);
+        let authorHtml = '';
+        if (msgIsAdmin) {
+          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-rose-400 hover:underline ${auraCls}">👑 ${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
+        } else if (msg.themeColor) {
+          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider hover:underline ${auraCls}" style="color:${escapeAttr(msg.themeColor)};">${prefix}${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
+        } else if (msg.isVip) {
+          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-fuchsia-300 hover:underline ${auraCls}">${prefix}${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
+        } else {
+          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-zinc-200 hover:text-purple-300 hover:underline ${auraCls}">${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
+        }
 
-      const div = document.createElement('div');
-      div.className = `p-3 rounded-lg border group max-w-[88%] ${
-        isMe ? 'bg-red-950/20 border-red-900/40 self-end' : 'bg-white/[0.03] border-white/10 self-start'
-      }`;
-      div.innerHTML = `
-        <div class="flex items-center justify-between gap-3 mb-1">
-          ${authorHtml}
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-mono text-zinc-500">${date}</span>
-            ${canDelete ? `<button onclick="deleteChatMessage('${escapeAttr(msg._key)}')" class="text-zinc-600 hover:text-red-500 text-xs font-mono">✕</button>` : ''}
+        const baseBg = bubbleCls
+          ? bubbleCls
+          : (isMe ? 'bg-purple-950/35 border-purple-500/40' : 'bg-white/[0.03] border-white/10');
+        parts.push(`
+          <div class="shrink-0 p-3 rounded-lg border group max-w-[88%] ${baseBg} ${isMe ? 'self-end' : 'self-start'}">
+            <div class="flex items-center justify-between gap-3 mb-1">
+              ${authorHtml}
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-mono text-zinc-400">${date}</span>
+                ${canDelete ? `<button onclick="deleteChatMessage('${escapeAttr(msg._key)}')" class="text-zinc-500 hover:text-red-500 text-xs font-mono">✕</button>` : ''}
+              </div>
+            </div>
+            <p class="text-sm text-zinc-100 break-words leading-snug">${escapeHtml(msg.text || '')}</p>
+            <div class="mt-2 flex items-center justify-end gap-2">
+              <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 hover:border-purple-400/70 transition-colors ${likeCount > 0 ? 'text-fuchsia-300' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
+            </div>
           </div>
-        </div>
-        <p class="text-sm text-zinc-200 break-words leading-snug">${escapeHtml(msg.text)}</p>
-        <div class="mt-2 flex items-center justify-end gap-2">
-          <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/10 hover:border-red-500/60 transition-colors ${likeCount > 0 ? 'text-red-400' : 'text-zinc-500 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
-        </div>
-      `;
-      box.appendChild(div);
+        `);
+      } catch (e) {
+        console.warn('Chat message render skip:', e);
+      }
     });
 
-    if (chatOpen) box.scrollTop = box.scrollHeight;
-    else if (!chatFirstLoad && msgs.length > 0) document.getElementById('chat-notif')?.classList.remove('hidden');
+    listEl.innerHTML = parts.join('');
+    if (chatOpen) {
+      _scrollBoxToBottom(box, chatFirstLoad || wasNearBottom);
+    } else if (!chatFirstLoad && msgs.length > 0) {
+      document.getElementById('chat-notif')?.classList.remove('hidden');
+    }
     chatFirstLoad = false;
+  }, err => {
+    console.error('Chat listener error:', err);
+    const listEl = document.getElementById('chat-messages-list');
+    if (listEl) listEl.innerHTML = '<p class="text-center font-mono text-xs text-red-400 py-8">Sohbet akışına bağlanılamadı.</p>';
   });
 }
 
@@ -2337,10 +2712,15 @@ function openSettings() {
     document.getElementById('rank-pref-input').value = d['rütbeTercihi'] || 'auto';
 
     const vipBox = document.getElementById('vip-settings-container');
-    if (d.infiniteKarma) {
+    const isVip = getVipStatus(d, user).isVip;
+    if (isVip) {
       vipBox.classList.remove('hidden');
       document.getElementById('vip-prefix-input').value = d.vipPrefix || '';
       document.getElementById('vip-color-input').value = d.vipColor || '';
+      const tagInp = document.getElementById('vip-custom-tag-input');
+      if (tagInp) tagInp.value = d.vipCustomTag || '';
+      const dualInp = document.getElementById('vip-dual-layer-input');
+      if (dualInp) dualInp.checked = !!d.vipDualLayer;
     } else {
       vipBox.classList.add('hidden');
     }
@@ -2371,9 +2751,13 @@ function updateProfileSettings() {
   if (!document.getElementById('vip-settings-container').classList.contains('hidden')) {
     updates.vipPrefix = document.getElementById('vip-prefix-input').value.trim();
     updates.vipColor = document.getElementById('vip-color-input').value.trim();
+    const tagRaw = (document.getElementById('vip-custom-tag-input')?.value || '').trim().split(/\s+/)[0] || '';
+    updates.vipCustomTag = tagRaw.slice(0, 16).toUpperCase();
+    updates.vipDualLayer = !!document.getElementById('vip-dual-layer-input')?.checked;
   }
   database.ref('kullanicilar/' + safeNick).update(updates).then(() => {
     showToast('Profil ayarları güncellendi.');
+    if (updates.musicUrl) setTimeout(() => evaluateAndUnlockAchievements({ ..._liveUserData, ...updates }, user, false), 300);
     closeSettings();
   });
 }
@@ -2408,7 +2792,11 @@ const FACTION_CARDS = [
   { id: 'got', title: 'DEMİR TAHT', sub: 'Game of Thrones', color: '#38bdf8', img: 'https://static0.gamerantimages.com/wordpress/wp-content/uploads/2022/06/game-of-thrones-jon-snow.jpg?w=900&fit=crop' },
   { id: 'mafia', title: 'CASA NOSTRA', sub: 'Mafya', color: '#f97316', img: 'https://plus.unsplash.com/premium_photo-1694781584571-0cdfad3172af?q=80&w=735&auto=format&fit=crop' },
   { id: 'jojo', title: 'TUHAF MACERA', sub: 'JoJo', color: '#a855f7', img: 'https://cdn-images.dzcdn.net/images/cover/36fa1ce70eafb199da323aa101feb4e8/0x1900-000000-80-0-0.jpg' },
-  { id: 'lejyon', title: 'ROMA LEJYONU', sub: 'Lejyon', color: '#dc2626', img: 'https://images.unsplash.com/photo-1599839619722-39751411ea63?q=80&w=900&auto=format&fit=crop' }
+  { id: 'lejyon', title: 'ROMA LEJYONU', sub: 'Lejyon', color: '#dc2626', img: 'https://images.unsplash.com/photo-1599839619722-39751411ea63?q=80&w=900&auto=format&fit=crop' },
+  { id: 'dune', title: 'ARRAKİS KUMULLARI', sub: 'Dune · 1M: Kwisatz Haderach', color: '#f59e0b', img: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?q=80&w=900&auto=format&fit=crop' },
+  { id: 'samurai', title: 'RONİNİN KILICI', sub: 'Samurai · 1M: Musashi', color: '#fb7185', img: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?q=80&w=900&auto=format&fit=crop' },
+  { id: 'cosmic', title: 'KOZMİK HİÇLİK', sub: 'Interstellar · 1M: Gargantua', color: '#818cf8', img: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=900&auto=format&fit=crop' },
+  { id: 'metalgear', title: 'GÖLGE OPERASYON', sub: 'Metal Gear · 1M: Big Boss', color: '#2dd4bf', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=900&auto=format&fit=crop' }
 ];
 
 function openFactionModal() {
@@ -2434,6 +2822,7 @@ function chooseFaction(yol) {
   database.ref('kullanicilar/' + toSafeNick(user)).update({ yol }).then(() => {
     closeBackdropModal('faction-modal');
     showToast('Yolunu seçtin lejyoner!', true);
+    setTimeout(() => evaluateAndUnlockAchievements({ ..._liveUserData, yol }, user, false), 350);
   });
 }
 
@@ -2449,7 +2838,11 @@ function openRanksModal() {
       got: ['DEMİR TAHT', '#38bdf8'],
       mafia: ['CASA NOSTRA', '#fb923c'],
       jojo: ['TUHAF MACERA', '#c084fc'],
-      lejyon: ['ROMA LEJYONU', '#f87171']
+      lejyon: ['ROMA LEJYONU', '#f87171'],
+      dune: ['ARRAKİS KUMULLARI', '#f59e0b'],
+      samurai: ['RONİNİN KILICI', '#fb7185'],
+      cosmic: ['KOZMİK HİÇLİK', '#818cf8'],
+      metalgear: ['GÖLGE OPERASYON', '#2dd4bf']
     };
     const labels = { 0: '0', 500: '500', 1000: '1K', 5000: '5K', 25000: '25K', 100000: '100K', 250000: '250K', 500000: '500K', 1000000: '1M' };
     grid.innerHTML = Object.entries(titles).map(([key, [name, color]]) => {
@@ -2557,33 +2950,45 @@ function addToCollection(colId) {
    ========================================================================== */
 
 let currentMarketTab = 'themes';
+let marketFilterMode = 'all';
 let marketUserData = {};
 let marketUserRank = 999;
+
+function setMarketFilter(mode) {
+  marketFilterMode = mode || 'all';
+  document.querySelectorAll('.mf-filter-btn').forEach(btn => {
+    const active = btn.id === 'mf-btn-' + marketFilterMode;
+    btn.className = `mf-filter-btn px-2.5 py-1 rounded font-mono text-[10px] transition-colors ${active ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}`;
+  });
+  renderMarketItems(currentMarketTab);
+}
 
 function openKarmaMarket(initialTab = 'themes') {
   const user = getCurrentUser();
   if (!user) { showToast('Giriş yap!'); return; }
   const safeNick = toSafeNick(user);
-  Promise.all([
-    database.ref('kullanicilar/' + safeNick).once('value'),
-    _allMembersCache.length ? Promise.resolve(null) : database.ref('kullanicilar').once('value')
-  ]).then(([snap, allSnap]) => {
-    marketUserData = snap.exists() ? snap.val() : {};
-    if (_allMembersCache.length) {
-      const idx = _allMembersCache.findIndex(m => m.safeKey === safeNick);
-      marketUserRank = idx >= 0 ? idx + 1 : 999;
-    } else if (allSnap && allSnap.exists()) {
+  database.ref('kullanicilar').once('value').then(allSnap => {
+    if (allSnap.exists()) {
       const ranked = [];
       allSnap.forEach(c => {
         const u = c.val() || {};
+        if (c.key === safeNick) marketUserData = u;
         ranked.push({ key: c.key, score: u.infiniteKarma ? 999999999 : (Number(u.karma) || 0) });
       });
       ranked.sort((a, b) => b.score - a.score);
       const idx = ranked.findIndex(u => u.key === safeNick);
       marketUserRank = idx >= 0 ? idx + 1 : 999;
     } else {
+      marketUserData = {};
       marketUserRank = 999;
     }
+    const searchInp = document.getElementById('market-search-input');
+    if (searchInp) searchInp.value = '';
+    marketFilterMode = 'all';
+    document.querySelectorAll('.mf-filter-btn').forEach(btn => {
+      const active = btn.id === 'mf-btn-all';
+      btn.className = `mf-filter-btn px-2.5 py-1 rounded font-mono text-[10px] transition-colors ${active ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}`;
+    });
     document.getElementById('market-karma-display').textContent = formatKarma(marketUserData.karma, marketUserData.infiniteKarma);
     switchMarketTab(initialTab || 'themes');
     openBackdropModal('karma-market-modal');
@@ -2597,15 +3002,44 @@ function switchMarketTab(tab) {
   document.querySelectorAll('.market-tab').forEach(b => {
     const active = b.id === 'market-tab-' + tab;
     const isTop3Btn = b.id === 'market-tab-top3';
+    const isAuraBtn = b.id === 'market-tab-nameEffects';
+    const isClickBtn = b.id === 'market-tab-clickFx';
+    const isBadgeBtn = b.id === 'market-tab-badges';
+    const isBubbleBtn = b.id === 'market-tab-chatBubbles';
+    const base = 'market-tab kf-btn px-3 sm:px-4 py-2 text-sm sm:text-base border';
     if (isTop3Btn) {
-      b.className = `market-tab kf-btn px-5 py-2 text-lg border shrink-0 ${
+      b.className = `${base} col-span-2 sm:col-span-1 ${
         active
-          ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-[0_0_22px_rgba(245,158,11,0.28)]'
-          : 'bg-amber-950/15 border-amber-500/30 text-amber-300/80 hover:text-amber-200 hover:border-amber-400/55'
+          ? 'bg-fuchsia-500/20 border-fuchsia-400 text-fuchsia-200 shadow-[0_0_20px_rgba(217,70,239,0.3)]'
+          : 'bg-fuchsia-950/15 border-fuchsia-500/30 text-fuchsia-300/80 hover:text-fuchsia-200 hover:border-fuchsia-400/55'
+      }`;
+    } else if (isAuraBtn) {
+      b.className = `${base} ${
+        active
+          ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-[0_0_18px_rgba(56,189,248,0.25)]'
+          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-sky-300'
+      }`;
+    } else if (isClickBtn) {
+      b.className = `${base} ${
+        active
+          ? 'bg-rose-500/20 border-rose-400 text-rose-200 shadow-[0_0_18px_rgba(244,63,94,0.25)]'
+          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-rose-300'
+      }`;
+    } else if (isBadgeBtn) {
+      b.className = `${base} ${
+        active
+          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.25)]'
+          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-emerald-300'
+      }`;
+    } else if (isBubbleBtn) {
+      b.className = `${base} ${
+        active
+          ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200 shadow-[0_0_18px_rgba(129,140,248,0.3)]'
+          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-indigo-300'
       }`;
     } else {
-      b.className = `market-tab kf-btn px-5 py-2 text-lg border shrink-0 ${
-        active ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-white'
+      b.className = `${base} ${
+        active ? 'bg-purple-600/25 border-purple-400 text-white shadow-[0_0_18px_rgba(147,51,234,0.28)]' : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-white'
       }`;
     }
   });
@@ -2614,10 +3048,22 @@ function switchMarketTab(tab) {
 
 function renderMarketItems(tab) {
   const content = document.getElementById('market-content');
+  if (!content) return;
+  const searchQuery = (document.getElementById('market-search-input')?.value || '').trim().toLowerCase();
+  const matchesSearch = (item) => {
+    if (!searchQuery) return true;
+    return (item.name || '').toLowerCase().includes(searchQuery)
+      || (item.desc || '').toLowerCase().includes(searchQuery)
+      || (item.tag || '').toLowerCase().includes(searchQuery);
+  };
 
   /* --- DEDICATED TOP 3 BARONLAR PRESTIGE CATEGORY --- */
   if (tab === 'top3') {
-    const items = karmaMarketItems.top3 || [];
+    const items = (karmaMarketItems.top3 || []).filter(item => {
+      if (!matchesSearch(item)) return false;
+      if (marketFilterMode === 'owned') return isTop3Unlocked(item, marketUserRank);
+      return true;
+    });
     const activeMap = marketUserData.marketAktif || {};
     const rankStr = marketUserRank < 999 ? `#${marketUserRank}` : '—';
     const isBaron = marketUserRank <= 3;
@@ -2722,6 +3168,7 @@ function renderMarketItems(tab) {
 
     tiers.forEach(tier => {
       const tierItems = items.filter(i => i.exclusiveTopRank === tier.rank);
+      if (!tierItems.length) return;
       const tierUnlocked = marketUserRank > 0 && marketUserRank <= tier.rank;
       topHtml += `
         <div class="mb-8 pb-7 border-b border-white/10 last:border-b-0 last:mb-0 last:pb-0">
@@ -2739,7 +3186,7 @@ function renderMarketItems(tab) {
         </div>`;
     });
 
-    content.innerHTML = topHtml;
+    content.innerHTML = items.length ? topHtml : '<p class="text-center font-mono text-xs text-zinc-500 py-10">Bu filtreye uyan Top 3 ürünü yok.</p>';
     if (window.gsap) {
       gsap.from(content.querySelectorAll('.kf-surface'), {
         y: 16, opacity: 0, duration: 0.34, stagger: 0.035, ease: 'power2.out', clearProps: 'transform,opacity'
@@ -2748,17 +3195,38 @@ function renderMarketItems(tab) {
     return;
   }
 
-  const items = karmaMarketItems[tab] || [];
   const purchases = (marketUserData.marketSatinAlimlar || {})[tab] || {};
   const activeItem = (marketUserData.marketAktif || {})[tab] || null;
+  const demoUserNick = escapeHtml((getCurrentUser() || 'LEJYONER').toUpperCase());
 
-  const standardItems = items.filter(i => !i.exclusiveFaction);
+  const filterItem = (item) => {
+    if (!matchesSearch(item)) return false;
+    const isFactionExcl = !!item.exclusiveFaction;
+    const isMilestoneExcl = !!item.milestoneReq;
+    const isExclusive = isFactionExcl || isMilestoneExcl;
+    const owned = isFactionExcl
+      ? isCapstoneUnlocked(item, marketUserData)
+      : isMilestoneExcl
+        ? isMilestoneCosmeticUnlocked(item, marketUserData)
+        : !!purchases[item.id];
+    const canAfford = !isExclusive && (marketUserData.infiniteKarma || (marketUserData.karma || 0) >= item.price);
+    if (marketFilterMode === 'owned') return owned;
+    if (marketFilterMode === 'affordable') return !owned && canAfford;
+    return true;
+  };
+
+  const items = (karmaMarketItems[tab] || []).filter(filterItem);
+  const standardItems = items.filter(i => !i.exclusiveFaction && !i.milestoneReq);
+  const milestoneItems = items.filter(i => !!i.milestoneReq);
   const capstoneItems = items.filter(i => !!i.exclusiveFaction);
 
   const buildCard = (item) => {
-    const isExclusive = !!item.exclusiveFaction;
-    const capstoneOpen = isExclusive && isCapstoneUnlocked(item, marketUserData);
-    const owned = isExclusive ? capstoneOpen : !!purchases[item.id];
+    const isFactionExcl = !!item.exclusiveFaction;
+    const isMilestoneExcl = !!item.milestoneReq;
+    const isExclusive = isFactionExcl || isMilestoneExcl;
+    const capstoneOpen = isFactionExcl && isCapstoneUnlocked(item, marketUserData);
+    const milestoneOpen = isMilestoneExcl && isMilestoneCosmeticUnlocked(item, marketUserData);
+    const owned = isFactionExcl ? capstoneOpen : isMilestoneExcl ? milestoneOpen : !!purchases[item.id];
     const isActive = activeItem === item.id;
     const canAfford = !isExclusive && (marketUserData.infiniteKarma || (marketUserData.karma || 0) >= item.price);
 
@@ -2776,12 +3244,47 @@ function renderMarketItems(tab) {
           </div>
         </div>`;
     } else if (tab === 'frames') {
-      // REAL LIVE MINI-AVATAR FRAME PREVIEW!
       previewHtml = `
         <div class="h-36 rounded-md bg-[#08080c] border border-white/10 mb-4 flex items-center justify-center relative overflow-hidden">
           <div class="relative w-20 h-20 rounded-lg bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.76);">
             <svg class="w-10 h-10 text-zinc-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
             <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
+          </div>
+        </div>`;
+    } else if (tab === 'nameEffects') {
+      // REAL LIVE ANIMATED NAMEPLATE PREVIEW WITH USER'S OWN NICK!
+      previewHtml = `
+        <div class="h-28 rounded-md bg-[#06060b] border border-white/10 mb-4 px-4 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden">
+          <span class="font-mono text-[9px] text-zinc-500 tracking-[0.28em] uppercase">CANLI NİCK ÖNİZLEME</span>
+          <span class="font-display text-4xl tracking-[0.12em] leading-none ${item.cssClass}">${demoUserNick}</span>
+        </div>`;
+    } else if (tab === 'clickFx') {
+      // INTERACTIVE TAP/CLICK LIVE VFX STAGE!
+      previewHtml = `
+        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="h-28 rounded-md bg-[#07070d] border border-white/10 hover:border-white/30 mb-4 flex flex-col items-center justify-center gap-2 relative overflow-hidden cursor-pointer select-none transition-colors">
+          <span class="text-3xl">${item.icon}</span>
+          <span class="font-mono text-[10px] tracking-widest px-3 py-1 rounded bg-white/10 text-white border border-white/15">▶ BURAYA DOKUN & TEST ET</span>
+        </div>`;
+    } else if (tab === 'badges') {
+      // LIVE PROFILE & CHAT BADGE SEAL PREVIEW!
+      previewHtml = `
+        <div class="h-28 rounded-md bg-[#07050e] border border-purple-500/20 mb-4 px-4 flex flex-col items-center justify-center gap-2.5 relative overflow-hidden">
+          <span class="font-mono text-[9px] text-zinc-500 tracking-[0.26em] uppercase">PROFİL & SOHBET MÜHRÜ</span>
+          <div class="flex items-center gap-2">
+            <span class="font-display text-2xl text-white tracking-wider">${demoUserNick}</span>
+            ${renderUserBadgeHtml(item.id)}
+          </div>
+        </div>`;
+    } else if (tab === 'chatBubbles') {
+      // LIVE CHAT MESSAGE BUBBLE SKIN PREVIEW!
+      previewHtml = `
+        <div class="h-28 rounded-md bg-[#06040b] border border-white/10 mb-4 p-3 flex items-center justify-center relative overflow-hidden">
+          <div class="w-full p-2.5 rounded-lg ${item.cssClass}">
+            <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+              <span class="font-bold text-white">${item.icon} ${demoUserNick}</span>
+              <span class="text-zinc-400">23:59</span>
+            </div>
+            <p class="text-[11px] text-zinc-100 truncate">Gece seansına hazır mıyız tayfa?</p>
           </div>
         </div>`;
     } else {
@@ -2793,7 +3296,15 @@ function renderMarketItems(tab) {
     }
 
     let actionBtn = '';
-    if (isExclusive) {
+    if (isMilestoneExcl) {
+      if (milestoneOpen) {
+        actionBtn = isActive
+          ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-lg">SÖK</button>`
+          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-lg bg-fuchsia-500 text-white hover:bg-fuchsia-400">🏆 KUŞAN (KUPA ÖDÜLÜ)</button>`;
+      } else {
+        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[11px] font-mono tracking-wider !border-fuchsia-500/40 !text-fuchsia-300/85">🔒 ${escapeHtml(item.exclusiveMilestoneLabel)} · SATIN ALINAMAZ</button>`;
+      }
+    } else if (isFactionExcl) {
       if (capstoneOpen) {
         actionBtn = isActive
           ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-lg">SÖK</button>`
@@ -2812,14 +3323,16 @@ function renderMarketItems(tab) {
     let badge = '';
     if (isActive) {
       badge = '<span class="absolute top-3 right-3 z-20 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500 text-black">AKTİF</span>';
-    } else if (isExclusive) {
+    } else if (isMilestoneExcl) {
+      badge = `<span class="absolute top-3 right-3 z-20 text-[9px] font-mono font-bold px-2 py-0.5 rounded ${milestoneOpen ? 'bg-fuchsia-400 text-black' : 'bg-black/85 border border-fuchsia-500/50 text-fuchsia-300'}">${milestoneOpen ? '🏆 KİLİT AÇIK' : escapeHtml(item.exclusiveMilestoneLabel)}</span>`;
+    } else if (isFactionExcl) {
       badge = `<span class="absolute top-3 right-3 z-20 text-[9px] font-mono font-bold px-2 py-0.5 rounded ${capstoneOpen ? 'bg-amber-400 text-black' : 'bg-black/85 border border-amber-500/50 text-amber-400'}">${capstoneOpen ? '👑 KİLİT AÇIK' : escapeHtml(item.exclusiveRankLabel)}</span>`;
     } else if (owned) {
       badge = '<span class="absolute top-3 right-3 z-20 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-500 text-white">SAHİPSİN</span>';
     }
 
     return `
-      <div class="kf-surface p-4 flex flex-col relative ${isActive ? '!border-emerald-500/60' : isExclusive ? '!border-amber-600/40 bg-amber-950/10' : owned ? '!border-purple-500/40' : ''}">
+      <div class="kf-surface p-4 flex flex-col relative ${isActive ? '!border-emerald-500/60' : isMilestoneExcl ? '!border-fuchsia-500/45 bg-fuchsia-950/15' : isFactionExcl ? '!border-amber-600/40 bg-amber-950/10' : owned ? '!border-purple-500/40' : ''}">
         ${badge}
         ${previewHtml}
         <h3 class="font-display text-2xl text-white tracking-wider mb-1">${escapeHtml(item.name)}</h3>
@@ -2829,7 +3342,23 @@ function renderMarketItems(tab) {
     `;
   };
 
-  let html = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${standardItems.map(buildCard).join('')}</div>`;
+  let html = standardItems.length
+    ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${standardItems.map(buildCard).join('')}</div>`
+    : ((!capstoneItems.length && !milestoneItems.length) ? '<p class="text-center font-mono text-xs text-zinc-500 py-10 kf-surface">Bu arama / filtreyle eşleşen ürün bulunamadı.</p>' : '');
+
+  if (milestoneItems.length) {
+    html += `
+      <div class="mt-9 pt-7 border-t border-fuchsia-500/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="font-display text-3xl text-fuchsia-300 tracking-widest leading-none">🏆 KUPA VİTRİNİ BAŞARIM ÖDÜLLERİ</h3>
+            <p class="font-mono text-[11px] text-zinc-400 mt-1">SATIN ALINAMAZ — KUPA VİTRİNİNDE İLGİLİ BAŞARIM EŞİĞİNE ULAŞANLARA ÜCRETSİZ AÇILIR</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${milestoneItems.map(buildCard).join('')}</div>
+      </div>
+    `;
+  }
 
   if (capstoneItems.length) {
     html += `
@@ -2909,12 +3438,18 @@ function activateMarketItem(tab, itemId, overrideSlot = null) {
     showToast(`KİLİTLİ: ${item.exclusiveRankLabel} (İlk ${item.exclusiveTopRank} sıraya gir!)`, true);
     return;
   }
+  if (item && item.milestoneReq && !isMilestoneCosmeticUnlocked(item, marketUserData)) {
+    showToast(`KİLİTLİ: ${item.exclusiveMilestoneLabel} (Kupa Vitrini'nde ${item.milestoneReq} başarım aç!)`, true);
+    return;
+  }
   const safeNick = toSafeNick(user);
   const updates = { [`marketAktif/${targetSlot}`]: itemId };
   database.ref('kullanicilar/' + safeNick).update(updates).then(() => {
     if (!marketUserData.marketAktif) marketUserData.marketAktif = {};
     marketUserData.marketAktif[targetSlot] = itemId;
     if (targetSlot === 'themes') applyBodyTheme(itemId);
+    if (targetSlot === 'clickFx') setActiveClickVfx(itemId);
+    evaluateAndUnlockAchievements(marketUserData, user, false);
     showToast('KUŞANILDI.');
     renderMarketItems(currentMarketTab);
   });
@@ -2928,6 +3463,7 @@ function unequipMarketItem(tab, overrideSlot = null) {
   database.ref('kullanicilar/' + safeNick).update({ [`marketAktif/${targetSlot}`]: null }).then(() => {
     if (marketUserData.marketAktif) marketUserData.marketAktif[targetSlot] = null;
     if (targetSlot === 'themes') applyBodyTheme(null);
+    if (targetSlot === 'clickFx') setActiveClickVfx(null);
     showToast('SÖKÜLDÜ.');
     renderMarketItems(currentMarketTab);
   });
@@ -3124,17 +3660,21 @@ function kasaAc() {
         database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
           if (!snap.exists()) return;
           const u = snap.val();
+          const finalAmount = Math.round(won.amount * getKarmaMultiplier(u, user));
           const updates = {};
-          if (!u.infiniteKarma) updates.karma = (u.karma || 0) + won.amount;
+          if (!u.infiniteKarma) updates.karma = (u.karma || 0) + finalAmount;
           if (activeKasaMode === 'streak') {
             updates['dailyData/hasStreakKasa'] = false;
-            logKarmaEvent('kasa', won.amount, `7. Gün Zula: ${won.name}`);
+            logKarmaEvent('kasa', finalAmount, `7. Gün Zula: ${won.name}`);
           } else {
             updates.lastKasaTime = Date.now();
-            logKarmaEvent('kasa', won.amount, `Yeraltı Zulası: ${won.name}`);
+            logKarmaEvent('kasa', finalAmount, `Yeraltı Zulası: ${won.name}`);
           }
           database.ref(`kullanicilar/${safeNick}`).update(updates).then(() => {
-            showToast(`ZULADAN +${won.amount.toLocaleString('tr-TR')} KARMA KAZANDIN!`, true);
+            incrementUserStat('kasaOpens', 1);
+            incrementUserStat('kasaMaxWin', 0, won.amount);
+            const vipTxt = finalAmount > won.amount ? ' (💎 VIP +%20)' : '';
+            showToast(`ZULADAN +${finalAmount.toLocaleString('tr-TR')} KARMA KAZANDIN!${vipTxt}`, true);
             setTimeout(() => {
               if (winBanner) winBanner.classList.add('hidden');
               if (activeKasaMode === 'streak') { closeKasaModal(); openDailyModal(); }
@@ -3183,11 +3723,22 @@ async function checkDailyStatus() {
       if (dailyData.lastLoginDate === yestStr) {
         dailyData.streak = (dailyData.streak || 0) + 1;
         if (dailyData.streak > 7) dailyData.streak = 1;
+        dailyData.totalStreak = (dailyData.totalStreak || Math.max(1, (dailyData.streak || 1) - 1)) + 1;
       } else {
         dailyData.streak = 1;
+        dailyData.totalStreak = 1;
       }
       dailyData.lastLoginDate = todayStr;
       dailyData.loginBonusClaimed = false;
+      const prevMax = Number((userData.stats || {}).maxStreak) || 0;
+      const nextMax = Math.max(prevMax, dailyData.totalStreak || dailyData.streak || 1);
+      await database.ref(`kullanicilar/${safeNick}/stats/maxStreak`).set(nextMax);
+    } else if (!dailyData.totalStreak && dailyData.streak) {
+      dailyData.totalStreak = dailyData.streak;
+      const prevMax = Number((userData.stats || {}).maxStreak) || 0;
+      if (dailyData.totalStreak > prevMax) {
+        await database.ref(`kullanicilar/${safeNick}/stats/maxStreak`).set(dailyData.totalStreak);
+      }
     }
 
     if (isNewDay || needsTasks) {
@@ -3286,12 +3837,13 @@ function claimDailyBonus(event, currentStreak) {
 
   database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
     const u = snap.val() || {};
+    const finalReward = Math.round(reward * getKarmaMultiplier(u, user));
     const updates = { 'dailyData/loginBonusClaimed': true };
-    if (!u.infiniteKarma) updates.karma = (u.karma || 0) + reward;
+    if (!u.infiniteKarma) updates.karma = (u.karma || 0) + finalReward;
     if (currentStreak === 7) updates['dailyData/hasStreakKasa'] = true;
 
     database.ref(`kullanicilar/${safeNick}`).update(updates).then(() => {
-      logKarmaEvent('admin', reward, `${currentStreak}. Gün Giriş Bonusu`);
+      logKarmaEvent('admin', finalReward, `${currentStreak}. Gün Giriş Bonusu`);
       playSfx(currentStreak === 7 ? 'chest_open' : 'coin');
       spawnConfettiBurst(
         rect.left + rect.width / 2,
@@ -3303,9 +3855,9 @@ function claimDailyBonus(event, currentStreak) {
         gsap.fromTo(btn, { scale: 1.35 }, { scale: 1, duration: 0.45, ease: 'elastic.out(1.2, 0.5)' });
       }
       btn.innerHTML = '<span class="font-mono text-xs font-black">✓</span><span class="font-mono text-[9px] font-bold">ALINDI</span>';
-      showMojaveFloatingKarma(reward);
+      showMojaveFloatingKarma(finalReward);
       if (currentStreak === 7) showToast('7 GÜNLÜK SERİ! ÖZEL ZULA KAZANDIN!', true);
-      else showToast(`GÜNLÜK RACON ALINDI: +${reward} KARMA!`);
+      else showToast(`GÜNLÜK RACON ALINDI: +${finalReward} KARMA!`);
       setTimeout(() => openDailyModal(), 950);
     });
   });
@@ -3320,11 +3872,22 @@ let isRouletteSpinning = false;
 let isDiceRolling = false;
 let isRusRolling = false;
 let pvpListener = null;
+let _casinoFeedRef = null;
+let _mojaveTimers = [];
+
+function _clearMojaveTimers() {
+  _mojaveTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  _mojaveTimers = [];
+  isRouletteSpinning = false;
+  isDiceRolling = false;
+  isRusRolling = false;
+}
 
 function openMojaveCasino() {
   const user = getCurrentUser();
   if (!user) { showToast('Giriş yap!'); return; }
   const safeNick = toSafeNick(user);
+  _clearMojaveTimers();
   database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
     const d = snap.exists() ? snap.val() : {};
     document.getElementById('mojave-karma-display').textContent = formatKarma(d.karma, d.infiniteKarma);
@@ -3336,7 +3899,11 @@ function openMojaveCasino() {
 
 function closeMojaveCasino() {
   closeBackdropModal('mojave-modal');
-  database.ref('yeralti_kumarhane/live_feed').off('value');
+  _clearMojaveTimers();
+  if (_casinoFeedRef) {
+    _casinoFeedRef.off('value');
+    _casinoFeedRef = null;
+  }
   if (pvpListener) {
     database.ref('yeralti_kumarhane/duellolar').off('value', pvpListener);
     pvpListener = null;
@@ -3373,10 +3940,11 @@ function renderQuickBetChips(inputId) {
 }
 
 function switchCasinoGame(game) {
+  _clearMojaveTimers();
   document.querySelectorAll('.casino-tab').forEach(b => {
     const active = b.id === 'casino-tab-' + game;
     const isRed = game === 'rus' || game === 'pvp';
-    b.className = `casino-tab kf-btn px-4 py-2 text-lg border ${
+    b.className = `casino-tab kf-btn px-3 sm:px-4 py-2 text-sm sm:text-lg border ${
       active
         ? (isRed ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-amber-600/20 border-amber-500 text-amber-400')
         : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-white'
@@ -3460,7 +4028,8 @@ function switchCasinoGame(game) {
 
 function createRouletteItem(type) {
   const div = document.createElement('div');
-  div.className = `w-[84px] h-24 flex-shrink-0 flex justify-center items-center font-display text-3xl border-r border-black/50 ${
+  div.style.cssText = 'width:84px;min-width:84px;flex-shrink:0;';
+  div.className = `h-24 flex justify-center items-center font-display text-3xl border-r border-black/50 ${
     type === 'red' ? 'bg-red-700 text-white' : (type === 'black' ? 'bg-zinc-900 text-zinc-200' : 'bg-emerald-600 text-white')
   }`;
   div.textContent = type === 'green' ? '★' : (type === 'red' ? '♦' : '♠');
@@ -3523,19 +4092,21 @@ function playLucky38(color) {
     }
 
     const itemW = 84;
-    const cW = track.parentElement.offsetWidth;
+    const cW = track.parentElement ? (track.parentElement.offsetWidth || 520) : 520;
     const offset = Math.floor(Math.random() * 48) - 24;
     const finalX = -((winIdx * itemW) + (itemW / 2) - (cW / 2) + offset);
 
     track.style.transition = 'none';
     track.style.transform = 'translateX(0px)';
+    void track.offsetWidth;
 
-    setTimeout(() => {
+    _mojaveTimers.push(setTimeout(() => {
+      if (!document.body.contains(track)) { isRouletteSpinning = false; return; }
       track.style.transition = 'transform 4s cubic-bezier(0.15, 0.9, 0.15, 1)';
       track.style.transform = `translateX(${finalX}px)`;
-      [120, 250, 410, 610, 860, 1180, 1580, 2080, 2700, 3420].forEach(ms => setTimeout(() => playSfx('tick', 0.45), ms));
+      [120, 250, 410, 610, 860, 1180, 1580, 2080, 2700, 3420].forEach(ms => _mojaveTimers.push(setTimeout(() => playSfx('tick', 0.45), ms)));
 
-      setTimeout(() => {
+      _mojaveTimers.push(setTimeout(() => {
         isRouletteSpinning = false;
         const mult = color === winningColor ? (winningColor === 'green' ? 14 : 2) : 0;
         if (mult > 0) {
@@ -3545,19 +4116,23 @@ function playLucky38(color) {
             database.ref(`kullanicilar/${safeNick}`).once('value').then(ws => {
               const next = (ws.val()?.karma || 0) + win;
               database.ref(`kullanicilar/${safeNick}`).update({ karma: next });
-              document.getElementById('mojave-karma-display').textContent = next.toLocaleString('tr-TR');
+              const disp = document.getElementById('mojave-karma-display');
+              if (disp) disp.textContent = next.toLocaleString('tr-TR');
             });
           }
           showMojaveFloatingKarma(win);
           playSfx(winningColor === 'green' ? 'chest_open' : 'win');
-          const rRect = track.parentElement.getBoundingClientRect();
-          spawnConfettiBurst(
-            rRect.left + rRect.width / 2,
-            rRect.top + rRect.height / 2,
-            winningColor === 'green' ? ['#4ade80', '#facc15', '#ffffff'] : ['#facc15', '#ef4444', '#ffffff'],
-            winningColor === 'green' ? 110 : 60
-          );
+          if (track.parentElement && document.body.contains(track)) {
+            const rRect = track.parentElement.getBoundingClientRect();
+            spawnConfettiBurst(
+              rRect.left + rRect.width / 2,
+              rRect.top + rRect.height / 2,
+              winningColor === 'green' ? ['#4ade80', '#facc15', '#ffffff'] : ['#facc15', '#ef4444', '#ffffff'],
+              winningColor === 'green' ? 110 : 60
+            );
+          }
           showToast(`VURGUN! +${win.toLocaleString('tr-TR')} KARMA`, true);
+          if (winningColor === 'green') incrementUserStat('luckyGreenWins', 1);
           broadcastCasinoLiveFeed(`💰 ${user}, Lucky 38'den +${win.toLocaleString('tr-TR')} Karma vurdu!`);
         } else {
           mojaveStreak = mojaveStreak < 0 ? mojaveStreak - 1 : -1;
@@ -3565,8 +4140,8 @@ function playLucky38(color) {
           showToast(`Çark ${winningColor.toUpperCase()} geldi. Kasa kazandı.`);
           broadcastCasinoLiveFeed(`💀 ${user}, masada ${amount.toLocaleString('tr-TR')} Karma bıraktı.`);
         }
-      }, 4150);
-    }, 50);
+      }, 4150));
+    }, 50));
   });
 }
 
@@ -3601,12 +4176,15 @@ function playDevilDice(prediction) {
     d2.style.animation = 'diceShake 0.14s linear infinite reverse';
 
     const iv = setInterval(() => {
+      if (!document.body.contains(d1)) { clearInterval(iv); return; }
       d1.textContent = faces[Math.floor(Math.random() * 6)];
       d2.textContent = faces[Math.floor(Math.random() * 6)];
     }, 75);
+    _mojaveTimers.push(iv);
 
-    setTimeout(() => {
+    _mojaveTimers.push(setTimeout(() => {
       clearInterval(iv);
+      if (!document.body.contains(d1)) { isDiceRolling = false; return; }
       d1.style.animation = 'none';
       d2.style.animation = 'none';
       const r1 = Math.floor(Math.random() * 6) + 1;
@@ -3638,6 +4216,7 @@ function playDevilDice(prediction) {
           });
         }
         showMojaveFloatingKarma(win);
+        if (prediction === 'yedi' && total === 7) incrementUserStat('diceSevenWins', 1);
         broadcastCasinoLiveFeed(`🔥 ${user}, Şeytanın Zarından +${win.toLocaleString('tr-TR')} Karma aldı! (Zar: ${total})`);
       } else {
         playSfx('lose');
@@ -3646,7 +4225,7 @@ function playDevilDice(prediction) {
         broadcastCasinoLiveFeed(`💀 ${user}, Şeytanın Zarında ${amount.toLocaleString('tr-TR')} Karma kaybetti.`);
       }
       isDiceRolling = false;
-    }, 2200);
+    }, 2200));
   });
 }
 
@@ -3663,7 +4242,7 @@ function playRussianRoulette(currentKarma, isInfinite = false) {
   const survived = Math.random() < 0.75;
 
   // Authentic Revolver Cylinder Spin Physics with Decelerating Clicks!
-  [0, 120, 260, 440, 660, 930, 1260].forEach(ms => setTimeout(() => playSfx('tick', 0.65), ms));
+  [0, 120, 260, 440, 660, 930, 1260].forEach(ms => _mojaveTimers.push(setTimeout(() => playSfx('tick', 0.65), ms)));
   if (window.gsap && svg) {
     const finalAngle = survived ? (1080 + 60 * (1 + Math.floor(Math.random() * 5))) : 1080;
     gsap.fromTo(svg, { rotation: 0 }, { rotation: finalAngle, duration: 1.85, ease: 'power3.out' });
@@ -3671,8 +4250,9 @@ function playRussianRoulette(currentKarma, isInfinite = false) {
     icon.style.animation = 'diceShake 0.1s infinite';
   }
 
-  setTimeout(() => {
+  _mojaveTimers.push(setTimeout(() => {
     const area = document.getElementById('mojave-game-area');
+    if (!area || !document.getElementById('mojave-modal')?.classList.contains('open')) { isRusRolling = false; return; }
     if (survived) {
       playSfx('click_chamber');
       const profit = Math.max(100, Math.floor(currentKarma * 0.3));
@@ -3694,6 +4274,7 @@ function playRussianRoulette(currentKarma, isInfinite = false) {
             <button onclick="switchCasinoGame('rus')" class="kf-btn kf-btn-ghost px-7 py-3 text-xl">TEKRAR DENE</button>
           </div>`;
         broadcastCasinoLiveFeed(`🍀 ${user}, Rus Ruletinden sağ çıktı ve servetini %30 büyüttü!`);
+        incrementUserStat('rusSurvives', 1);
         isRusRolling = false;
       }, 360);
     } else {
@@ -3715,33 +4296,45 @@ function playRussianRoulette(currentKarma, isInfinite = false) {
       broadcastCasinoLiveFeed(`☠️ ${user} Rus Ruletinde tüm servetini (${currentKarma.toLocaleString('tr-TR')}) kaybetti!`);
       isRusRolling = false;
     }
-  }, 2050);
+  }, 2050));
 }
 
 function broadcastCasinoLiveFeed(msg) {
-  database.ref('yeralti_kumarhane/live_feed').push({ text: msg, timestamp: Date.now() });
+  database.ref('yeralti_kumarhane/live_feed').push({ text: String(msg || ''), timestamp: Date.now() }).catch(() => {});
 }
 
 function listenCasinoLiveFeed() {
-  database.ref('yeralti_kumarhane/live_feed').off('value');
-  database.ref('yeralti_kumarhane/live_feed').orderByChild('timestamp').limitToLast(16).on('value', snap => {
+  if (_casinoFeedRef) _casinoFeedRef.off('value');
+  _casinoFeedRef = database.ref('yeralti_kumarhane/live_feed').limitToLast(24);
+  _casinoFeedRef.on('value', snap => {
     const box = document.getElementById('mojave-live-feed');
     if (!box) return;
-    box.innerHTML = '';
     if (!snap.exists()) {
       box.innerHTML = '<p class="text-zinc-500 text-center py-6">Masa sessiz...</p>';
       return;
     }
     const msgs = [];
-    snap.forEach(c => msgs.push(c.val()));
-    msgs.reverse();
-    msgs.forEach(m => {
-      const time = new Date(m.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      box.innerHTML += `
-        <div class="border-b border-amber-900/25 pb-2 text-zinc-300 leading-relaxed">
+    snap.forEach(c => {
+      const v = c.val();
+      if (v && typeof v === 'object' && v.text) msgs.push(v);
+    });
+    msgs.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+    if (!msgs.length) {
+      box.innerHTML = '<p class="text-zinc-500 text-center py-6">Masa sessiz...</p>';
+      return;
+    }
+    box.innerHTML = msgs.map(m => {
+      const time = new Date(Number(m.timestamp) || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      return `
+        <div class="border-b border-amber-900/25 pb-2 text-zinc-300 leading-relaxed break-words">
           <span class="text-amber-500 font-bold mr-1">[${time}]</span> ${escapeHtml(m.text)}
         </div>`;
-    });
+    }).join('');
+    box.scrollTop = 0;
+  }, err => {
+    console.error('Casino live feed error:', err);
+    const box = document.getElementById('mojave-live-feed');
+    if (box) box.innerHTML = '<p class="text-red-400 text-center py-6">Canlı akış yüklenemedi.</p>';
   });
 }
 
@@ -3887,6 +4480,7 @@ function joinPvPMatch(key, hostNick, amount, hostSide) {
     database.ref(`yeralti_kumarhane/duellolar/${key}`).update({
       status: 'finished', challenger: chal, winner: winnerNick, loser: loserNick, finishedAt: Date.now()
     });
+    incrementUserStat('pvpWins', 1, null, winnerNick);
     broadcastCasinoLiveFeed(`🔥 DÜELLO: ${winnerNick}, ${loserNick}'i yendi (+${winAmount.toLocaleString('tr-TR')} Karma)!`);
     playCoinFlipShow(hostNick, chal, hostSide, isHostWinner, winAmount, false);
   });
@@ -4029,7 +4623,10 @@ function openLeaderboard() {
         nick: c.key.replace(/_/g, '.'),
         karma: u.infiniteKarma ? 999999999 : (u.karma || 0),
         displayKarma: formatKarma(u.karma, u.infiniteKarma),
-        pp: u.pp || getAvatar(c.key)
+        pp: u.pp || getAvatar(c.key),
+        nameAura: (u.marketAktif || {}).nameEffects || null,
+        userBadge: (u.marketAktif || {}).badges || null,
+        vipCustomTag: getVipStatus(u, c.key.replace(/_/g, '.')).isVip ? (u.vipCustomTag || '') : ''
       });
     });
     users.sort((a, b) => b.karma - a.karma);
@@ -4038,18 +4635,23 @@ function openLeaderboard() {
     list.innerHTML = '';
     users.slice(0, 10).forEach((u, i) => {
       const rank = i + 1;
-      const color = rank === 1 ? 'text-amber-400' : rank === 2 ? 'text-zinc-200' : rank === 3 ? 'text-orange-400' : 'text-zinc-500';
+      const color = rank === 1 ? 'text-fuchsia-300' : rank === 2 ? 'text-purple-300' : rank === 3 ? 'text-rose-400' : 'text-zinc-500';
+      const auraCls = getNameAuraClass(u.nameAura);
+      const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
       list.innerHTML += `
-        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-surface p-3.5 flex items-center justify-between hover:border-amber-500/50 cursor-pointer">
+        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-surface p-3.5 flex items-center justify-between hover:border-purple-400/55 cursor-pointer">
           <div class="flex items-center gap-3.5 min-w-0">
             <span class="font-display text-3xl w-9 text-center ${color}">#${rank}</span>
-            <img src="${escapeAttr(u.pp)}" class="w-11 h-11 rounded-md object-cover border border-white/15 shrink-0" />
+            <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-11 h-11 rounded-md object-cover border border-white/15 shrink-0" />
             <div class="min-w-0">
-              <p class="font-display text-2xl text-white tracking-wider truncate leading-none">${escapeHtml(u.nick)}</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="font-display text-2xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
+                ${badgeHtml}
+              </div>
               <p class="font-mono text-[10px] ${color} mt-0.5">${titles[rank] || 'ELİT LEJYONER'}</p>
             </div>
           </div>
-          <span class="font-display text-2xl text-amber-400 shrink-0">${u.displayKarma}</span>
+          <span class="font-display text-2xl text-purple-300 shrink-0">${u.displayKarma}</span>
         </div>
       `;
     });
@@ -4181,11 +4783,13 @@ function openAdminPanel() {
       const u = child.val() || {};
       const nick = child.key.replace(/_/g, '.');
       const date = u.sonGiris ? new Date(u.sonGiris).toLocaleString('tr-TR') : 'Bilinmiyor';
+      const vipBadge = getVipStatus(u, nick).isVip ? '<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200">💎 VIP</span>' : '';
+      const achCount = Object.keys(u.achievements || {}).length;
       html += `
         <div class="kf-surface p-3.5">
           <div class="flex justify-between items-center cursor-pointer" onclick="document.getElementById('admin-detay-${escapeAttr(child.key)}').classList.toggle('hidden'); document.getElementById('admin-target-nick').value='${escapeAttr(nick)}';">
-            <span class="font-display text-xl text-white tracking-wider">${escapeHtml(nick)} ▾</span>
-            <span class="font-mono text-xs text-amber-400 font-bold">⚡ ${formatKarma(u.karma, u.infiniteKarma)}</span>
+            <span class="font-display text-xl text-white tracking-wider">${escapeHtml(nick)} ▾${vipBadge}</span>
+            <span class="font-mono text-xs text-amber-400 font-bold">🏆 ${achCount} · ⚡ ${formatKarma(u.karma, u.infiniteKarma)}</span>
           </div>
           <p class="font-mono text-[10px] text-zinc-500 mt-1">Son giriş: ${date}</p>
           <div id="admin-detay-${escapeAttr(child.key)}" class="hidden mt-3 pt-3 border-t border-white/10 space-y-1 text-xs font-mono text-zinc-400">
@@ -4221,6 +4825,18 @@ function openAdminPanel() {
     document.getElementById('admin-ref-list').innerHTML = rHtml;
   });
 
+  // Populate Admin Trophy Grant/Revoke Selector (Kurucu Mirası & Özel başarımlar en üstte)
+  const achSelect = document.getElementById('admin-ach-select');
+  if (achSelect && Array.isArray(ACHIEVEMENTS_CATALOG)) {
+    const prevVal = achSelect.value;
+    const tierTr = { common: 'Sıradan', rare: 'Nadir', epic: 'Epik', legendary: 'Efsanevi', mythic: 'Mitik' };
+    const sortedAchs = [...ACHIEVEMENTS_CATALOG].sort((a, b) => (b.adminOnly ? 1 : 0) - (a.adminOnly ? 1 : 0));
+    achSelect.innerHTML = sortedAchs.map(a =>
+      `<option value="${escapeAttr(a.id)}">${a.adminOnly ? '[ADMİN] ' : ''}${a.icon} ${escapeHtml(a.name)} (${tierTr[a.tier] || a.tier})</option>`
+    ).join('');
+    if (prevVal) achSelect.value = prevVal;
+  }
+
   refreshAdminListUI();
   openBackdropModal('admin-modal');
 }
@@ -4254,6 +4870,20 @@ function adminSetInfiniteKarma() {
   });
 }
 
+window.adminToggleVipGrant = function(grant) {
+  const nick = document.getElementById('admin-target-nick').value.trim();
+  if (!nick) { showToast('Önce hedef kod adını seç.'); return; }
+  const safeNick = toSafeNick(nick);
+  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
+    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
+    database.ref('kullanicilar/' + safeNick).update({ vipGranted: !!grant }).then(() => {
+      showToast(grant ? `💎 ${nick} artık KADAVRA VIP!` : `${nick} admin VIP yetkisi kaldırıldı.`, true);
+      if (grant) sendNotification(nick, 'like', '<strong>İstihbarat Merkezi</strong> sana 💎 <strong>KADAVRA VIP</strong> statüsü tanımladı!');
+      openAdminPanel();
+    });
+  });
+};
+
 function adminSetCustomRole() {
   const nick = document.getElementById('admin-target-nick').value.trim();
   const role = document.getElementById('admin-custom-role').value.trim();
@@ -4275,6 +4905,106 @@ function adminClearCustomRole() {
   showToast('Özel unvan kaldırıldı.');
   openAdminPanel();
 }
+
+window.adminGrantAchievement = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  const nick = document.getElementById('admin-target-nick').value.trim();
+  const achId = document.getElementById('admin-ach-select')?.value;
+  if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
+  if (!achId) { showToast('Verilecek başarımı seç.'); return; }
+  const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
+  if (!ach) return;
+  const safeNick = toSafeNick(nick);
+  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
+    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
+    database.ref(`kullanicilar/${safeNick}/achievements/${achId}`).set({
+      unlockedAt: Date.now(),
+      grantedByAdmin: true
+    }).then(() => {
+      sendNotification(nick, 'like', `<strong>İstihbarat Merkezi</strong> sana <strong>${ach.icon} ${escapeHtml(ach.name)}</strong> başarımını takdim etti!`);
+      showToast(`🏆 "${ach.name}" başarımı ${nick} dosyasına verildi!`, true);
+      openAdminPanel();
+    });
+  });
+};
+
+window.adminRevokeAchievement = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  const nick = document.getElementById('admin-target-nick').value.trim();
+  const achId = document.getElementById('admin-ach-select')?.value;
+  if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
+  if (!achId) return;
+  const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
+  const safeNick = toSafeNick(nick);
+  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
+    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
+    database.ref(`kullanicilar/${safeNick}/achievements/${achId}`).remove().then(() => {
+      showToast(`"${ach ? ach.name : achId}" başarımı ${nick} dosyasından alındı.`);
+      openAdminPanel();
+    });
+  });
+};
+
+window.adminGrantFounderToAll = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  if (!confirm('Kulüpteki tüm mevcut üyelere "🏛️ Sezon 1 Kurucu Mirası" başarımı verilsin mi?')) return;
+  database.ref('kullanicilar').once('value').then(snap => {
+    if (!snap.exists()) return;
+    const updates = {};
+    let count = 0;
+    const now = Date.now();
+    snap.forEach(c => {
+      updates[`${c.key}/achievements/ach_season1`] = { unlockedAt: now, grantedByAdmin: true };
+      count++;
+    });
+    database.ref('kullanicilar').update(updates).then(() => {
+      showToast(`🏛️ Sezon 1 Kurucu Mirası ${count} üyeye geri verildi!`, true);
+      openAdminPanel();
+    });
+  });
+};
+
+window.adminResetUserAchievements = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  const nick = document.getElementById('admin-target-nick').value.trim();
+  if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
+  if (!confirm(`"${nick}" kullanıcısının TÜM başarımları, kupa eşiği ödül kayıtları, istatistik sayaçları ve seans oy sayacı sıfırlanacak. Emin misin?`)) return;
+  const safeNick = toSafeNick(nick);
+  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
+    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
+    database.ref('kullanicilar/' + safeNick).update({
+      achievements: null,
+      milestoneClaims: null,
+      stats: null,
+      votedMovieRounds: null
+    }).then(() => {
+      if (safeNick === toSafeNick(getCurrentUser())) _initialAchSynced = true;
+      showToast(`🏆 ${nick} başarımları ve sayaçları sıfırlandı!`, true);
+      openAdminPanel();
+    });
+  });
+};
+
+window.adminResetAllAchievements = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  if (!confirm('DİKKAT: Kulüpteki TÜM üyelerin başarımları, kupa eşiği kayıtları ve sayaçları sıfırlanacak! Devam etmek istiyor musun?')) return;
+  if (!confirm('SON ONAY: Tüm üyelerin kupa vitrini temizlensin mi?')) return;
+  database.ref('kullanicilar').once('value').then(snap => {
+    if (!snap.exists()) return;
+    const updates = {};
+    snap.forEach(c => {
+      updates[`${c.key}/achievements`] = null;
+      updates[`${c.key}/milestoneClaims`] = null;
+      updates[`${c.key}/stats`] = null;
+      updates[`${c.key}/votedMovieRounds`] = null;
+    });
+    database.ref('kullanicilar').update(updates).then(() => {
+      _initialAchSynced = true;
+      showToast('⚠️ TÜM KULÜBÜN BAŞARIMLARI SIFIRLANDI!', true);
+      openAdminPanel();
+    });
+  });
+};
 
 function adminAddRefCode() {
   const code = document.getElementById('admin-new-ref').value.trim();
@@ -4327,23 +5057,34 @@ function refreshAdminListUI() {
    ========================================================================== */
 
 window.openTestStudioModal = function() {
+  if (!isAdminUser(getCurrentUser())) {
+    showToast('VFX TEST STÜDYOSU SADECE ADMİNLERE AÇIKTIR.', true);
+    return;
+  }
   const body = document.getElementById('test-studio-body');
   if (!body) return;
 
   const systemTests = [
     { icon: '🧰', title: 'Yeraltı Zulası Sandığı', code: '/test zula', desc: 'Hidrolik kilit açılışı, hologram çark ve ödül patlaması', fn: 'runDemoKasaTest()', cls: 'border-emerald-500/40 hover:border-emerald-400 bg-emerald-950/15' },
     { icon: '📅', title: 'Günlük Görev & 7. Gün', code: '/test gorev', desc: '7. gün altın konfeti şelalesi, damga ve görev dolumu', fn: 'runDemoDailyTest()', cls: 'border-sky-500/40 hover:border-sky-400 bg-sky-950/15' },
-    { icon: '🪙', title: '3D Yazı Tura Düellosu', code: '/test yazitura', desc: 'Kabartmalı altın NCR / Lucky 38 3D para atışı ve konfeti', fn: 'runDemoCoinFlipTest()', cls: 'border-amber-500/40 hover:border-amber-400 bg-amber-950/15' },
-    { icon: '🎞️', title: '35mm Film Açılış Perdesi', code: '/test film', desc: 'Sinema projektörü geri sayım radarı ve ikiz perde açılışı', fn: 'runDemoFilmIntroTest()', cls: 'border-red-500/40 hover:border-red-400 bg-red-950/15' }
+    { icon: '🪙', title: '3D Yazı Tura Düellosu', code: '/test yazitura', desc: 'Kabartmalı altın NCR / Lucky 38 3D para atışı ve konfeti', fn: 'runDemoCoinFlipTest()', cls: 'border-purple-500/40 hover:border-purple-400 bg-purple-950/15' },
+    { icon: '🎞️', title: '35mm Film Açılış Perdesi', code: '/test film', desc: 'Sinema projektörü geri sayım radarı ve ikiz perde açılışı', fn: 'runDemoFilmIntroTest()', cls: 'border-rose-500/40 hover:border-rose-400 bg-rose-950/15' }
   ];
 
   const newAndTopEntrances = [
+    ['🩸 Bloodborne', 'bloodborne', '#f43f5e'],
+    ['⏱️ ZA WARUDO', 'dio', '#facc15'],
+    ['🕷️ Spider-Verse', 'spider', '#38bdf8'],
+    ['🌫️ Silent Hill', 'silenthill', '#ea580c'],
+    ['🌴 Hotline Miami', 'hotline', '#ec4899'],
+    ['⚠️ Evangelion NERV', 'eva', '#f97316'],
     ['🎭 MF DOOM', 'doom', '#4ade80'],
     ['🏍️ Akira Slide', 'akira', '#ef4444'],
     ['⚡ Sandevistan', 'sandevistan', '#facc15'],
     ['👑 #1 One-Eyed King', 'top1', '#f43f5e'],
     ['🪽 #2 Honorable One', 'top2', '#c084fc'],
-    ['🦇 #3 Prince of Dark', 'top3', '#a855f7']
+    ['🦇 #3 Prince of Dark', 'top3', '#a855f7'],
+    ['🏆 Platin Plaket (%100)', 'platin', '#e879f9']
   ];
 
   const classicEntrances = [
@@ -4366,7 +5107,11 @@ window.openTestStudioModal = function() {
     ['🐉 Ice & Fire (1M)', 'got'],
     ['🌹 Godfather (1M)', 'mafia'],
     ['🏹 Requiem GER (1M)', 'ger'],
-    ['🏛️ Ave Caesar (1M)', 'caesar']
+    ['🏛️ Ave Caesar (1M)', 'caesar'],
+    ['🏜️ Shai-Hulud Dune (1M)', 'dune'],
+    ['⚔️ Musashi Ronin (1M)', 'samurai'],
+    ['🕳️ Gargantua Void (1M)', 'cosmic'],
+    ['🐍 Big Boss Codec (1M)', 'mgs']
   ];
 
   body.innerHTML = `
@@ -4401,6 +5146,18 @@ window.openTestStudioModal = function() {
     </div>
 
     <div>
+      <p class="font-mono text-[10px] tracking-[0.3em] text-rose-400 uppercase mb-3">💥 YENİ DOKUNMA / TIKLAMA VFX TESTLERİ (TIKLA & PATLAT)</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        ${(karmaMarketItems.clickFx || []).map(fx => `
+          <button type="button" onclick="triggerClickVfxAt(event.clientX, event.clientY, '${fx.id}')" class="kf-surface p-2.5 text-center hover:border-white/40 transition-all">
+            <span class="text-xl block">${fx.icon}</span>
+            <span class="font-mono text-[10px] text-zinc-200 block truncate mt-1">${escapeHtml(fx.name)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div>
       <p class="font-mono text-[10px] tracking-[0.3em] text-zinc-400 uppercase mb-3">TÜM KARA BORSA & 1M SON SEVİYE GİRİŞLERİ</p>
       <div class="flex flex-wrap gap-2">
         ${classicEntrances.map(([label, code]) => `
@@ -4420,6 +5177,7 @@ window.closeTestStudioModal = function() {
 };
 
 window.runDemoKasaTest = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   closeTestStudioModal();
   _clearKasaDemoTimers();
   clearInterval(kasaInterval);
@@ -4545,6 +5303,7 @@ window.runDemoKasaTest = function() {
 };
 
 window.runDemoDailyTest = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   closeTestStudioModal();
   openBackdropModal('daily-modal');
 
@@ -4636,12 +5395,13 @@ window.triggerDemoDay7Claim = function(btn) {
 };
 
 window.runDemoCoinFlipTest = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   closeTestStudioModal();
   const user = getCurrentUser() || 'LEJYONER';
   openBackdropModal('mojave-modal');
   document.querySelectorAll('.casino-tab').forEach(b => {
     const active = b.id === 'casino-tab-pvp';
-    b.className = `casino-tab kf-btn px-4 py-2 text-lg border ${
+    b.className = `casino-tab kf-btn px-3 sm:px-4 py-2 text-sm sm:text-lg border ${
       active ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-white'
     }`;
   });
@@ -4650,6 +5410,7 @@ window.runDemoCoinFlipTest = function() {
 };
 
 window.runDemoFilmIntroTest = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   closeTestStudioModal();
   _isDemoFilmIntro = true;
   const overlay = document.getElementById('player-overlay');
@@ -4720,6 +5481,1358 @@ function setupHeroTouchSwipe() {
 }
 
 /* ==========================================================================
+   🎬 GECENİN SEANSI — CANLI KULÜP OYLAMASI (2X KARMA + VIP 2X OY)
+   ========================================================================== */
+
+let _movieNightSeeding = false;
+
+async function _seedDefaultMovieNightRound() {
+  if (_movieNightSeeding) return;
+  _movieNightSeeding = true;
+  try {
+    const ids = [550, 335984, 670]; // Fight Club, Blade Runner 2049, Oldboy
+    const movies = await Promise.all(ids.map(id => tmdb(`/movie/${id}`).catch(() => null)));
+    const candidates = movies.filter(m => m && m.id && m.poster_path).map(m => ({
+      id: m.id,
+      title: m.title || m.original_title || 'Kült Film',
+      poster_path: m.poster_path || '',
+      backdrop_path: m.backdrop_path || '',
+      vote_average: m.vote_average || 8.0,
+      year: (m.release_date || '').slice(0, 4) || ''
+    }));
+    if (candidates.length >= 2) {
+      await database.ref('gecenin_seansi').set({
+        roundId: 'round_' + Date.now(),
+        createdAt: Date.now(),
+        candidates,
+        votes: {}
+      });
+    }
+  } catch (e) {
+  } finally {
+    _movieNightSeeding = false;
+  }
+}
+
+function listenMovieNight() {
+  if (_movieNightListenerAttached) return;
+  _movieNightListenerAttached = true;
+
+  database.ref('gecenin_seansi').on('value', snap => {
+    const grid = document.getElementById('movie-night-grid');
+    if (!grid) return;
+    if (!snap.exists() || !snap.val().candidates || !snap.val().candidates.length) {
+      _seedDefaultMovieNightRound();
+      return;
+    }
+
+    const data = snap.val();
+    const candidates = Array.isArray(data.candidates) ? data.candidates : Object.values(data.candidates);
+    const votesMap = data.votes || {};
+    _movieNightRoundId = data.roundId || 'round_default';
+
+    const me = getCurrentUser();
+    const mySafe = me ? toSafeNick(me) : '';
+    const myVote = mySafe && votesMap[mySafe] ? votesMap[mySafe] : null;
+
+    const scores = {};
+    let totalWeight = 0;
+    candidates.forEach(c => { scores[String(c.id)] = 0; });
+    Object.values(votesMap).forEach(v => {
+      if (!v || !v.movieId) return;
+      const w = Number(v.weight) || 1;
+      const key = String(v.movieId);
+      if (scores[key] !== undefined) {
+        scores[key] += w;
+        totalWeight += w;
+      }
+    });
+
+    let leaderId = candidates[0] ? String(candidates[0].id) : null;
+    let maxScore = -1;
+    candidates.forEach(c => {
+      const sc = scores[String(c.id)] || 0;
+      if (sc > maxScore) { maxScore = sc; leaderId = String(c.id); }
+    });
+    _movieNightWinnerId = leaderId;
+
+    const isVip = getVipStatus(_liveUserData, me).isVip;
+
+    grid.innerHTML = candidates.map(c => {
+      const cid = String(c.id);
+      const sc = scores[cid] || 0;
+      const pct = totalWeight > 0 ? Math.round((sc / totalWeight) * 100) : 0;
+      const isLeader = cid === leaderId && totalWeight > 0;
+      const isMyPick = myVote && String(myVote.movieId) === cid;
+      const poster = c.poster_path ? `${IMG_BASE}w342${c.poster_path}` : '';
+
+      return `
+        <div class="relative rounded-xl overflow-hidden border transition-all p-3.5 flex gap-3.5 ${
+          isLeader
+            ? 'border-fuchsia-400/70 bg-gradient-to-br from-purple-950/60 via-[#120920] to-rose-950/40 shadow-[0_0_26px_rgba(192,38,211,0.22)]'
+            : 'border-white/10 bg-black/45 hover:border-purple-400/45'
+        }">
+          <div onclick="searchSelect(${c.id}, 'movie')" class="w-20 sm:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 border border-white/15 shrink-0 cursor-pointer group relative">
+            ${poster ? `<img src="${poster}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />` : ''}
+            ${isLeader ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-fuchsia-600 text-white font-mono text-[8px] font-bold shadow">2X KARMA</span>' : ''}
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="font-mono text-[10px] ${isLeader ? 'text-fuchsia-300 font-bold' : 'text-zinc-400'}">${isLeader ? '🔥 GECENİN LİDERİ' : (c.year || 'KÜLT SEÇKİ')}</span>
+                <span class="font-mono text-[10px] text-amber-400 font-bold">★ ${c.vote_average ? Number(c.vote_average).toFixed(1) : '8.0'}</span>
+              </div>
+              <h3 onclick="searchSelect(${c.id}, 'movie')" class="font-display text-2xl text-white tracking-wider leading-tight truncate cursor-pointer hover:text-fuchsia-300 transition-colors">${escapeHtml(c.title)}</h3>
+              <div class="mt-2.5">
+                <div class="flex items-center justify-between font-mono text-[10px] mb-1">
+                  <span class="text-zinc-400">${sc} OY PUANI</span>
+                  <span class="text-purple-300 font-bold">${pct}%</span>
+                </div>
+                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-purple-500 via-fuchsia-500 to-rose-500' : 'bg-purple-500/70'}" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mt-3">
+              <button type="button" onclick="voteMovieNight(${c.id})" class="kf-btn flex-1 py-1.5 text-sm ${
+                isMyPick
+                  ? 'bg-emerald-600/30 border border-emerald-400 text-emerald-200'
+                  : 'kf-btn-primary'
+              }">${isMyPick ? '✓ OYUN BURADA' : (isVip ? '🗳️ OY VER (2X)' : '🗳️ OY VER')}</button>
+              <button type="button" onclick="searchSelect(${c.id}, 'movie')" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-xs">🎬</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  });
+}
+
+window.voteMovieNight = function(movieId) {
+  const user = getCurrentUser();
+  if (!user) { showToast('Oy vermek için giriş yapmalısın.'); return; }
+  const safeNick = toSafeNick(user);
+  const roundId = _movieNightRoundId || 'round_default';
+  const vip = getVipStatus(_liveUserData, user);
+  const weight = vip.isVip ? 2 : 1;
+
+  database.ref(`gecenin_seansi/votes/${safeNick}`).set({
+    user,
+    movieId: Number(movieId),
+    weight,
+    timestamp: Date.now()
+  }).then(() => {
+    playSfx('coin');
+    showToast(vip.isVip ? '💎 VIP OYUN KAYDEDİLDİ (2X AĞIRLIK)!' : 'GECENİN SEANSI OYUN KAYDEDİLDİ!', true);
+
+    // Count sessionVotes once per unique round so members progress honestly toward 20-vote VIP!
+    const roundFlagRef = database.ref(`kullanicilar/${safeNick}/votedMovieRounds/${roundId}`);
+    roundFlagRef.once('value').then(s => {
+      if (!s.exists()) {
+        roundFlagRef.set(Date.now());
+        incrementUserStat('sessionVotes', 1);
+      }
+    });
+  });
+};
+
+window.adminStartNewMovieNightRound = async function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER YENİ TUR BAŞLATABİLİR.', true); return; }
+  showToast('Yeni kült film üçlüsü seçiliyor...');
+  try {
+    const page = Math.floor(Math.random() * 8) + 1;
+    const data = await tmdb('/movie/top_rated', { page });
+    const pool = (data.results || []).filter(m => m.poster_path && m.backdrop_path && (m.vote_average || 0) >= 7.5);
+    const shuffled = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+    if (shuffled.length < 3) { showToast('Yeterli aday bulunamadı, tekrar dene.'); return; }
+
+    const candidates = shuffled.map(m => ({
+      id: m.id,
+      title: m.title || m.original_title || 'Kült Film',
+      poster_path: m.poster_path || '',
+      backdrop_path: m.backdrop_path || '',
+      vote_average: m.vote_average || 8.0,
+      year: (m.release_date || '').slice(0, 4) || ''
+    }));
+    await database.ref('gecenin_seansi').set({
+      roundId: 'round_' + Date.now(),
+      createdAt: Date.now(),
+      candidates,
+      votes: {}
+    });
+    playSfx('win');
+    showToast('🎬 YENİ GECENİN SEANSI TURU BAŞLATILDI!', true);
+  } catch (e) {
+    showToast('TMDB bağlantısında sorun oluştu.');
+  }
+};
+
+/* ==========================================================================
+   💎 KADAVRA VIP MERKEZİ MODALI (ÜCRETSİZ, EMEĞE DAYALI)
+   ========================================================================== */
+
+window.openVipModal = function() {
+  const user = getCurrentUser();
+  if (!user) { showToast('Önce giriş yapmalısın.'); return; }
+  const body = document.getElementById('vip-modal-body');
+  if (!body) return;
+  body.innerHTML = '<p class="text-center font-mono text-xs text-zinc-400 py-8">VIP durumu kontrol ediliyor...</p>';
+  openBackdropModal('vip-modal');
+
+  database.ref(`kullanicilar/${toSafeNick(user)}`).once('value').then(snap => {
+    const d = snap.val() || {};
+    _liveUserData = d;
+    const vip = getVipStatus(d, user);
+
+    const progressCard = (icon, title, sub, cur, goal, done) => {
+      const pct = Math.min(100, Math.round((cur / goal) * 100));
+      return `
+        <div class="kf-surface p-4 ${done ? '!border-emerald-400/60 bg-emerald-950/15' : '!border-purple-500/25'}">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-display text-xl text-white tracking-wider">${icon} ${title}</span>
+            <span class="font-mono text-xs font-bold ${done ? 'text-emerald-300' : 'text-fuchsia-300'}">${done ? '✓ TAMAM' : `${cur} / ${goal}`}</span>
+          </div>
+          <p class="font-mono text-[10px] text-zinc-400 mb-2.5">${sub}</p>
+          <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-700 ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-rose-500'}" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    };
+
+    const unlockReason = vip.allThreeDone
+      ? '3/3 Tüm Sadakat Şartları Tamamlanarak Kazanıldı (20 İnceleme + 30 Gün Seri + 20 Seans Oyu)'
+      : 'İstihbarat Merkezi / Kurucu Yetkisiyle Aktif';
+    const overallPct = Math.round((vip.completedCount / 3) * 100);
+
+    body.innerHTML = `
+      <div class="rounded-xl p-5 border ${vip.isVip ? 'border-fuchsia-400/65 bg-gradient-to-r from-purple-950/75 via-fuchsia-950/45 to-rose-950/55 shadow-[0_0_32px_rgba(217,70,239,0.28)]' : 'border-purple-500/30 bg-black/50'}">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[220px]">
+            <span class="font-mono text-[10px] tracking-[0.3em] uppercase ${vip.isVip ? 'text-emerald-300' : 'text-fuchsia-300'}">${vip.isVip ? '✓ STATÜN AKTİF' : `🔒 ${vip.completedCount} / 3 GÖREV TAMAMLANDI`}</span>
+            <h3 class="font-display text-3xl text-white tracking-widest mt-0.5">${vip.isVip ? 'KADAVRA VIP ÜYESİSİN' : 'ÜÇ GÖREVİ BİRDEN TAMAMLA'}</h3>
+            <p class="text-xs text-zinc-300 mt-1">${vip.isVip ? unlockReason : 'Kadavra VIP kesinlikle para ile satılmaz. Aşağıdaki 3 şartın ÜÇÜNÜ BİRDEN tamamladığında anında ve ücretsiz açılır!'}</p>
+            ${!vip.isVip ? `
+              <div class="mt-3">
+                <div class="flex justify-between font-mono text-[10px] text-purple-200 mb-1">
+                  <span>GENEL VIP İLERLEMESİ</span>
+                  <span>${vip.completedCount} / 3 (${overallPct}%)</span>
+                </div>
+                <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-emerald-400 transition-all duration-700" style="width:${overallPct}%;"></div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+          ${vip.isVip ? `
+            <div class="flex flex-wrap gap-2">
+              <button onclick="closeVipModal(); if(!chatOpen) toggleChat(); switchChatRoom('vip');" class="kf-btn kf-btn-primary px-4 py-2 text-base">💎 VIP SALONU</button>
+              <button onclick="closeVipModal(); openSettings();" class="kf-btn kf-btn-ghost px-4 py-2 text-base">⚙️ VIP AYARLARI</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+
+      <div>
+        <p class="font-mono text-[10px] tracking-[0.28em] text-zinc-400 uppercase mb-3">AÇILMA ŞARTLARI (ÜÇÜNÜN DE TAMAMLANMASI GEREKLİ)</p>
+        <div class="space-y-3">
+          ${progressCard('✍️', '20 FİLM / DİZİ İNCELEMESİ', 'Onaylı ya da şukulu olmasına gerek yok — Yeraltından Notlar\'a 20 inceleme bırak.', vip.reviews, vip.reviewsGoal, vip.byReviews)}
+          ${progressCard('🔥', '30 GÜNLÜK GİRİŞ SERİSİ', 'Üst üste 30 gün kulübe giriş yaparak demir sadakatini kanıtla.', vip.streak, vip.streakGoal, vip.byStreak)}
+          ${progressCard('🗳️', '20 GECENİN FİLMİ OYLAMASI', 'Ana sayfadaki Gecenin Seansı oylamalarına 20 farklı turda katıl.', vip.votes, vip.votesGoal, vip.byVotes)}
+        </div>
+      </div>
+
+      <div>
+        <p class="font-mono text-[10px] tracking-[0.28em] text-fuchsia-300 uppercase mb-3">💎 KADAVRA VIP AYRICALIKLARI</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">💬 Gizli VIP Salonu</strong><span class="text-zinc-400">Kulüp sohbetinde yalnızca VIP üyelere açık gizli sohbet odası.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">⚡ +%20 Karma Çarpanı</strong><span class="text-zinc-400">İzleme, inceleme, şuku, günlük bonus ve zulada kalıcı +%20 ekstra Karma.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🗳️ 2X Seans Oyu</strong><span class="text-zinc-400">Gecenin Seansı oylamalarında oyun 2 puan değerinde sayılır.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🖼️ Çift Kozmetik Katman</strong><span class="text-zinc-400">Mega Tema arka planı üstüne ayrı Avatar Çerçevesini birlikte tak.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🏷️ Özel 1 Kelimelik VIP Mühür</strong><span class="text-zinc-400">Ayarlardan kendine özel elmas mühür kelimesi yaz (sohbet & profilde parlar).</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🎵 VIP Karşılama & Spektrum</strong><span class="text-zinc-400">Profiline girenlere VIP şeridi açılır ve müzik çalarda canlı spektrum dans eder.</span></div>
+        </div>
+      </div>
+    `;
+  });
+};
+
+window.closeVipModal = function() { closeBackdropModal('vip-modal'); };
+
+/* ==========================================================================
+   🏆 62-TROPHY KUPA VİTRİNİ MODALI (KARMA SIFIRLANSA BİLE KALICI!)
+   ========================================================================== */
+
+window.openAchievementsModal = function() {
+  const user = getCurrentUser();
+  if (!user) { showToast('Önce giriş yapmalısın.'); return; }
+  openBackdropModal('achievements-modal');
+
+  database.ref(`kullanicilar/${toSafeNick(user)}`).once('value').then(snap => {
+    const d = snap.val() || {};
+    _liveUserData = d;
+    evaluateAndUnlockAchievements(d, user, true);
+    // Re-read slightly merged state so newly unlocked appear immediately
+    const unlockedMap = { ...(d.achievements || {}) };
+    const ctx = buildAchievementContext(d, user);
+    ACHIEVEMENTS_CATALOG.forEach(a => {
+      if (!unlockedMap[a.id] && !a.adminOnly && a.check(ctx)) unlockedMap[a.id] = { unlockedAt: Date.now() };
+    });
+    _liveUserData = { ...d, achievements: unlockedMap };
+    _activeAchCategory = 'all';
+    renderAchievementsModalUI();
+  });
+};
+
+window.closeAchievementsModal = function() { closeBackdropModal('achievements-modal'); };
+
+window.setAchCategory = function(catId) {
+  _activeAchCategory = catId || 'all';
+  renderAchievementsModalUI();
+};
+
+window.claimAchievementMilestone = function(msId) {
+  const user = getCurrentUser();
+  if (!user) return;
+  const ms = ACHIEVEMENT_MILESTONES.find(m => m.id === msId);
+  if (!ms) return;
+  const safeNick = toSafeNick(user);
+
+  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
+    const d = snap.val() || {};
+    const unlockedCount = Object.keys(d.achievements || {}).length;
+    const claims = d.milestoneClaims || {};
+    if (claims[msId]) {
+      showToast('Bu eşik ödülünü zaten aldın.');
+      return;
+    }
+    if (unlockedCount < ms.count) {
+      showToast(`Bu ödül için ${ms.count} başarım gerekli (Şu an: ${unlockedCount}).`, true);
+      return;
+    }
+
+    const updates = { [`milestoneClaims/${msId}`]: Date.now() };
+    if (!d.infiniteKarma && ms.karma > 0) {
+      updates.karma = (Number(d.karma) || 0) + ms.karma;
+    }
+    (ms.cosmetics || []).forEach(c => {
+      updates[`marketSatinAlimlar/${c.slot}/${c.id}`] = true;
+    });
+
+    database.ref('kullanicilar/' + safeNick).update(updates).then(() => {
+      if (!d.infiniteKarma && ms.karma > 0) {
+        logKarmaEvent('milestone', ms.karma, `Kupa Eşiği (${ms.count}): ${ms.title}`);
+      }
+      playSfx('chest_open');
+      const isPlatinum = ms.count >= 62;
+      spawnConfettiBurst(
+        window.innerWidth / 2,
+        window.innerHeight / 2,
+        isPlatinum ? ['#e879f9', '#facc15', '#38bdf8', '#ffffff', '#f43f5e'] : ['#c084fc', '#facc15', '#ffffff', '#34d399'],
+        isPlatinum ? 160 : 85
+      );
+      if (isPlatinum) {
+        playEntranceShow('ent-ach-platinum', user);
+      }
+      showToast(`🏆 ${ms.title} ÖDÜLÜ ALINDI! +${ms.karma.toLocaleString('tr-TR')} KARMA + ÖZEL KOZMETİK!`, true);
+
+      // Update local state immediately and re-render
+      const nextClaims = { ...claims, [msId]: Date.now() };
+      const nextPurchased = { ...(d.marketSatinAlimlar || {}) };
+      (ms.cosmetics || []).forEach(c => {
+        nextPurchased[c.slot] = { ...(nextPurchased[c.slot] || {}), [c.id]: true };
+      });
+      _liveUserData = {
+        ...d,
+        karma: d.infiniteKarma ? d.karma : ((Number(d.karma) || 0) + ms.karma),
+        milestoneClaims: nextClaims,
+        marketSatinAlimlar: nextPurchased
+      };
+      renderAchievementsModalUI();
+    });
+  });
+};
+
+function renderAchievementsModalUI() {
+  const msBar = document.getElementById('ach-milestones-bar');
+  const bar = document.getElementById('ach-filter-bar');
+  const grid = document.getElementById('achievements-grid');
+  const countEl = document.getElementById('ach-count-display');
+  if (!bar || !grid) return;
+
+  const unlockedMap = (_liveUserData && _liveUserData.achievements) ? _liveUserData.achievements : {};
+  const claimsMap = (_liveUserData && _liveUserData.milestoneClaims) ? _liveUserData.milestoneClaims : {};
+  const totalCount = ACHIEVEMENTS_CATALOG.length;
+  const unlockedTotal = ACHIEVEMENTS_CATALOG.filter(a => !!unlockedMap[a.id]).length;
+  if (countEl) countEl.textContent = `${unlockedTotal} / ${totalCount}`;
+
+  // Render Milestone Reward Track (10, 20, 25, 30, 45, 62/62 %100 Platin)
+  if (msBar && Array.isArray(ACHIEVEMENT_MILESTONES)) {
+    msBar.innerHTML = `
+      <div class="rounded-xl p-3 sm:p-3.5 bg-gradient-to-r from-purple-950/55 via-[#130a24] to-fuchsia-950/40 border border-fuchsia-500/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <p class="font-mono text-[10px] tracking-[0.22em] text-fuchsia-300 font-bold uppercase">🎁 KUPA EŞİĞİ ÖDÜLLERİ (KUPA AÇTIKÇA TOPLA)</p>
+          <p class="font-mono text-[9px] text-zinc-400">Kupa Başı Anlık Karma: Sıradan +250 · Nadir +750 · Epik +2.000 · Efsanevi +5.000 · Mitik +12.000 ⚡</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          ${ACHIEVEMENT_MILESTONES.map(ms => {
+            const reached = unlockedTotal >= ms.count;
+            const claimed = !!claimsMap[ms.id];
+            const pct = Math.min(100, Math.round((unlockedTotal / ms.count) * 100));
+            const cosText = (ms.cosmetics || []).map(c => c.label).join(' + ');
+            const isPlat = ms.count >= 62;
+            let btnHtml = '';
+            if (claimed) {
+              btnHtml = '<span class="block text-center font-mono text-[9px] font-bold py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✓ ÖDÜL ALINDI</span>';
+            } else if (reached) {
+              btnHtml = `<button type="button" onclick="claimAchievementMilestone('${ms.id}')" class="w-full py-1.5 rounded font-mono text-[10px] font-bold bg-fuchsia-500 hover:bg-fuchsia-400 text-white shadow-[0_0_18px_rgba(217,70,239,0.55)] animate-pulse cursor-pointer">🎁 ÖDÜLÜ AL</button>`;
+            } else {
+              btnHtml = `
+                <div class="space-y-1">
+                  <div class="flex justify-between font-mono text-[9px] text-zinc-400">
+                    <span>🔒 ${unlockedTotal}/${ms.count}</span>
+                    <span>%${pct}</span>
+                  </div>
+                  <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full ${isPlat ? 'bg-gradient-to-r from-fuchsia-400 via-amber-300 to-sky-400' : 'bg-purple-500'}" style="width:${pct}%;"></div>
+                  </div>
+                </div>`;
+            }
+            return `
+              <div class="rounded-lg p-2.5 border flex flex-col justify-between gap-2 ${
+                claimed
+                  ? 'bg-emerald-950/20 border-emerald-500/40'
+                  : reached
+                    ? 'bg-fuchsia-950/35 border-fuchsia-400/75 shadow-[0_0_20px_rgba(217,70,239,0.22)]'
+                    : isPlat
+                      ? 'bg-black/55 border-amber-400/35'
+                      : 'bg-black/45 border-white/10'
+              }">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-base leading-none">${ms.icon}</span>
+                    <span class="font-mono text-[10px] font-bold ${isPlat ? 'text-amber-300' : 'text-fuchsia-300'}">${ms.count} KUPA</span>
+                  </div>
+                  <p class="font-display text-sm text-white tracking-wider leading-tight mt-1 truncate" title="${escapeAttr(ms.title)}">${escapeHtml(ms.title)}</p>
+                  <p class="font-mono text-[9px] text-amber-300 font-bold mt-0.5">+${ms.karma.toLocaleString('tr-TR')} ⚡</p>
+                  <p class="text-[9px] text-zinc-400 leading-tight mt-0.5 line-clamp-2" title="${escapeAttr(cosText)}">${escapeHtml(cosText)}</p>
+                </div>
+                ${btnHtml}
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  bar.innerHTML = ACHIEVEMENT_CATEGORIES.map(c => {
+    const active = _activeAchCategory === c.id;
+    const catList = c.id === 'all' ? ACHIEVEMENTS_CATALOG : ACHIEVEMENTS_CATALOG.filter(a => a.cat === c.id);
+    const catUnlocked = catList.filter(a => !!unlockedMap[a.id]).length;
+    return `
+      <button type="button" onclick="setAchCategory('${c.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] sm:text-[11px] border transition-colors ${
+        active
+          ? 'bg-purple-600/35 border-purple-400 text-white font-bold shadow-[0_0_16px_rgba(147,51,234,0.3)]'
+          : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'
+      }">${c.label} <span class="opacity-75">(${catUnlocked}/${catList.length})</span></button>
+    `;
+  }).join('');
+
+  const tierLabels = {
+    common: ['SIRADAN', 'text-zinc-300'],
+    rare: ['NADİR', 'text-sky-300'],
+    epic: ['EPİK', 'text-purple-300'],
+    legendary: ['EFSANEVİ', 'text-amber-300'],
+    mythic: ['MİTİK', 'text-fuchsia-300']
+  };
+
+  const list = (_activeAchCategory === 'all' ? [...ACHIEVEMENTS_CATALOG] : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _activeAchCategory));
+  list.sort((a, b) => (unlockedMap[b.id] ? 1 : 0) - (unlockedMap[a.id] ? 1 : 0));
+
+  grid.innerHTML = list.map(a => {
+    const info = unlockedMap[a.id];
+    const isUnlocked = !!info;
+    const [tLabel, tCol] = tierLabels[a.tier] || tierLabels.common;
+    const karmaVal = (typeof TROPHY_KARMA_REWARDS !== 'undefined' && TROPHY_KARMA_REWARDS[a.tier]) ? TROPHY_KARMA_REWARDS[a.tier] : 250;
+    const dt = (isUnlocked && info.unlockedAt)
+      ? new Date(info.unlockedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
+      : 'KİLİTLİ';
+    return `
+      <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
+        isUnlocked
+          ? `bg-[#120b1f] trophy-${a.tier}`
+          : 'bg-black/40 border-white/10 opacity-55 grayscale-[0.45]'
+      }">
+        <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${isUnlocked ? a.icon : '🔒'}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(a.name)}</h4>
+            <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLabel}</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-snug mt-1">${escapeHtml(a.desc)}</p>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <p class="font-mono text-[9px] ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (a.adminOnly ? '🏛️ ADMİN / SEZON MİRASI' : 'HENÜZ KAZANILMADI')}</p>
+            <span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">+${karmaVal.toLocaleString('tr-TR')} ⚡</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==========================================================================
+   🍿 BİRLİKTE İZLE (KADAVRAFLIX SYNC EKLENTİSİ + SİNEMA ODASI + CANLI SOHBET)
+   ========================================================================== */
+
+let _wpLobbyRef = null;
+let _wpActiveCode = null;
+let _wpMembersRef = null;
+let _wpSyncRef = null;
+let _wpExtSyncRef = null;
+let _wpChatRef = null;
+let _wpReactRef = null;
+let _wpReactInit = true;
+let _wpClockInterval = null;
+let _wpCountdownInterval = null;
+let _wpKarmaInterval = null;
+let _wpSyncCache = null;
+
+// Kadavraflix Sync Browser Extension Bridge State
+let _wpExtInstalled = false;
+let _wpExtVersion = '';
+let _wpExtVideoReady = false;
+let _wpExtSyncState = null;       // { playing, currentTime, playbackRate, updatedAt, updatedBy, seq }
+let _wpExtLastPushedSeq = 0;
+let _wpExtDriftInterval = null;
+let _wpExtDriftTick = 0;
+let _wpExtMutedToastShown = false;
+let _wpLobbyTutorialUserToggled = false;
+
+function _formatClockHms(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const hh = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+
+function _wpPostToExtension(payload) {
+  try {
+    window.postMessage({ source: 'KDF_PAGE', ...payload }, '*');
+  } catch (e) {}
+}
+
+function _wpUpdateExtensionUI() {
+  const lobbyStatus = document.getElementById('wp-lobby-ext-status');
+  const lobbySteps = document.getElementById('wp-lobby-tutorial-steps');
+  const lobbyBtn = document.getElementById('wp-lobby-tutorial-btn');
+  const roomBtn = document.getElementById('wp-ext-status-btn');
+
+  if (lobbyStatus) {
+    if (_wpExtInstalled) {
+      lobbyStatus.textContent = `✅ EKLENTİ AKTİF (v${_wpExtVersion || '1.0'})`;
+      lobbyStatus.className = 'font-mono text-[10px] font-bold px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+      // Kullanıcı manuel açmadıysa eklenti zaten kurulu olduğu için kurulum adımlarını kompakt kapat
+      if (lobbySteps && !_wpLobbyTutorialUserToggled) {
+        lobbySteps.classList.add('hidden');
+        if (lobbyBtn) lobbyBtn.textContent = '📖 KURULUM ADIMLARI ▸';
+      }
+    } else {
+      lobbyStatus.textContent = '⚠️ KURULU DEĞİL';
+      lobbyStatus.className = 'font-mono text-[10px] font-bold px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200';
+      if (lobbySteps && !_wpLobbyTutorialUserToggled) {
+        lobbySteps.classList.remove('hidden');
+        if (lobbyBtn) lobbyBtn.textContent = '📖 KURULUM ADIMLARI ▾';
+      }
+    }
+  }
+
+  if (roomBtn) {
+    if (_wpExtInstalled && _wpExtVideoReady) {
+      roomBtn.textContent = '⚡ EKLENTİ BAĞLI · TAM SENKRON';
+      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-emerald-600/30 hover:bg-emerald-600 text-emerald-100 border border-emerald-400/60 shadow-[0_0_16px_rgba(16,185,129,0.35)]';
+    } else if (_wpExtInstalled) {
+      roomBtn.textContent = '✅ EKLENTİ HAZIR · VİDEOYU AÇ';
+      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-purple-600/35 hover:bg-purple-600 text-purple-100 border border-purple-400/60';
+    } else {
+      roomBtn.textContent = '🧩 EKLENTİ KUR';
+      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/55';
+    }
+  }
+}
+
+function _wpUpdateExtSyncHud(st) {
+  if (!st) return;
+  const timerEl = document.getElementById('wp-sync-timer');
+  const pillEl = document.getElementById('wp-sync-status-pill');
+  const pauseBtn = document.getElementById('wp-pause-btn');
+
+  const rate = Number(st.playbackRate) || 1;
+  const elapsed = st.playing ? Math.max(0, (Date.now() - (Number(st.updatedAt) || Date.now())) / 1000) * rate : 0;
+  const liveTime = Math.max(0, (Number(st.currentTime) || 0) + elapsed);
+
+  if (timerEl) timerEl.textContent = _formatClockHms(liveTime);
+  if (pillEl) {
+    if (st.playing) {
+      pillEl.textContent = '⚡ EKLENTİ SENKRON';
+      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40';
+    } else {
+      pillEl.textContent = '⏸ DURDURULDU';
+      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+    }
+  }
+  if (pauseBtn) pauseBtn.textContent = st.playing ? '⏸ DURDUR' : '▶ OYNAT';
+}
+
+function _wpSendStateToExtension(st, mode = 'APPLY_SYNC') {
+  if (!st || !_wpExtInstalled || !_wpActiveCode) return;
+  const rate = Number(st.playbackRate) || 1;
+  const elapsed = st.playing ? Math.max(0, (Date.now() - (Number(st.updatedAt) || Date.now())) / 1000) * rate : 0;
+  const targetTime = Math.max(0, (Number(st.currentTime) || 0) + elapsed);
+  _wpPostToExtension({
+    type: mode,
+    playing: !!st.playing,
+    targetTime,
+    playbackRate: rate,
+    updatedBy: st.updatedBy || ''
+  });
+}
+
+function _wpStartExtDriftLoop() {
+  if (_wpExtDriftInterval) clearInterval(_wpExtDriftInterval);
+  _wpExtDriftTick = 0;
+  _wpExtDriftInterval = setInterval(() => {
+    if (!_wpActiveCode || !_wpExtSyncState) return;
+    _wpExtDriftTick++;
+    _wpUpdateExtSyncHud(_wpExtSyncState);
+    if (_wpExtInstalled && _wpExtVideoReady && _wpExtSyncState.playing && (_wpExtDriftTick % 4 === 0)) {
+      _wpSendStateToExtension(_wpExtSyncState, 'DRIFT_CHECK');
+    }
+  }, 1000);
+}
+
+// Listen for messages from the Kadavraflix Sync Browser Extension (bridge.js)
+window.addEventListener('message', (ev) => {
+  if (ev.source !== window) return;
+  const data = ev.data;
+  if (!data || data.source !== 'KDF_EXT') return;
+
+  if (data.type === 'EXT_READY') {
+    _wpExtInstalled = true;
+    _wpExtVersion = String(data.version || '1.0');
+    _wpUpdateExtensionUI();
+    if (_wpActiveCode) {
+      _wpPostToExtension({ type: 'ROOM_STATE', active: true });
+      _wpPostToExtension({ type: 'REQUEST_STATUS' });
+    }
+    return;
+  }
+
+  if (data.type === 'VIDEO_DETECTED' || data.type === 'VIDEO_READY') {
+    _wpExtInstalled = true;
+    _wpExtVideoReady = true;
+    _wpUpdateExtensionUI();
+    // Geç katılan veya oynatıcıyı yeni açan üyeyi anında odanın canlı saniyesine geçir!
+    if (_wpActiveCode && _wpExtSyncState && data.type === 'VIDEO_READY') {
+      _wpSendStateToExtension(_wpExtSyncState, 'APPLY_SYNC');
+    }
+    return;
+  }
+
+  if (data.type === 'AUTOPLAY_MUTED') {
+    if (!_wpExtMutedToastShown) {
+      _wpExtMutedToastShown = true;
+      showToast('🔇 Tarayıcı otomatik oynatmayı sessiz başlattı — oynatıcıdan sesi açabilirsin!', true);
+    }
+    return;
+  }
+
+  if (data.type === 'PLAYER_EVENT' && _wpActiveCode) {
+    _wpExtInstalled = true;
+    _wpExtVideoReady = true;
+    _wpUpdateExtensionUI();
+
+    const user = getCurrentUser() || 'Üye';
+    const seq = Date.now() + Math.floor(Math.random() * 1000);
+    _wpExtLastPushedSeq = seq;
+    const payload = {
+      playing: !!data.playing,
+      currentTime: Math.max(0, Number(data.currentTime) || 0),
+      playbackRate: Number(data.playbackRate) || 1,
+      updatedAt: Date.now(),
+      updatedBy: user,
+      seq
+    };
+    _wpExtSyncState = payload;
+    if (_wpClockInterval) { clearInterval(_wpClockInterval); _wpClockInterval = null; }
+    if (_wpCountdownInterval) { clearInterval(_wpCountdownInterval); _wpCountdownInterval = null; }
+    document.getElementById('wp-countdown-banner')?.classList.add('hidden');
+    _wpUpdateExtSyncHud(payload);
+    database.ref(`watch_rooms/${_wpActiveCode}/extSync`).set(payload).catch(() => {});
+  }
+});
+
+window.wpToggleLobbyTutorial = function() {
+  const steps = document.getElementById('wp-lobby-tutorial-steps');
+  const btn = document.getElementById('wp-lobby-tutorial-btn');
+  if (!steps) return;
+  _wpLobbyTutorialUserToggled = true;
+  steps.classList.toggle('hidden');
+  if (btn) {
+    btn.textContent = steps.classList.contains('hidden') ? '📖 KURULUM ADIMLARI ▸' : '📖 KURULUM ADIMLARI ▾';
+  }
+};
+
+window.wpToggleExtGuide = function() {
+  document.getElementById('wp-ext-guide-bar')?.classList.toggle('hidden');
+};
+
+window.wpCopyExtensionsUrl = function() {
+  const url = 'chrome://extensions';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('📋 chrome://extensions kopyalandı! Yeni sekmede adres çubuğuna yapıştırıp Enter\'a bas.', true);
+    }).catch(() => {
+      showToast('Yeni sekmede adres çubuğuna şunu yaz: chrome://extensions', true);
+    });
+  } else {
+    showToast('Yeni sekmede adres çubuğuna şunu yaz: chrome://extensions', true);
+  }
+};
+
+window.openWatchPartyLobby = function() {
+  if (!getCurrentUser()) { showToast('Önce giriş yapmalısın.'); return; }
+  openBackdropModal('watch-party-lobby-modal');
+  if (document.documentElement.dataset.kdfSyncExt) {
+    _wpExtInstalled = true;
+    _wpExtVersion = document.documentElement.dataset.kdfSyncExt;
+  }
+  _wpPostToExtension({ type: 'PING_EXT' });
+  _wpUpdateExtensionUI();
+
+  const listEl = document.getElementById('wp-active-rooms-list');
+  if (!listEl) return;
+  listEl.innerHTML = '<p class="text-center font-mono text-xs text-zinc-500 py-6">Açık seans odaları taranıyor...</p>';
+
+  if (_wpLobbyRef) _wpLobbyRef.off('value');
+  _wpLobbyRef = database.ref('watch_rooms');
+  _wpLobbyRef.on('value', snap => {
+    const rooms = [];
+    const now = Date.now();
+    if (snap.exists()) {
+      snap.forEach(c => {
+        const r = c.val();
+        if (!r || typeof r !== 'object' || !r.code) {
+          database.ref(`watch_rooms/${c.key}`).remove().catch(() => {});
+          return;
+        }
+        const memberCount = (r.members && typeof r.members === 'object') ? Object.keys(r.members).length : 0;
+        if (memberCount > 0) {
+          rooms.push({ ...r, memberCount });
+        } else if (now - (Number(r.createdAt) || 0) > 12000) {
+          // 0 kişi kalan terk edilmiş odaları Firebase'den otomatik sil!
+          database.ref(`watch_rooms/${c.key}`).remove().catch(() => {});
+        }
+      });
+    }
+    rooms.sort((a, b) => (b.memberCount - a.memberCount) || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+    if (!rooms.length) {
+      listEl.innerHTML = `
+        <div class="kf-surface p-6 text-center space-y-2 border-dashed border-white/15">
+          <p class="text-2xl">🍿</p>
+          <p class="font-display text-2xl text-white tracking-wider">ŞU AN AÇIK SEANS ODASI YOK</p>
+          <p class="font-mono text-[11px] text-zinc-400">Herhangi bir film veya dizi detayına girip <strong class="text-fuchsia-300">🍿 BİRLİKTE İZLE</strong> butonuna tıklayarak anında oda kurabilir, kodunu arkadaşlarına atabilirsin!</p>
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = rooms.map(r => {
+      const poster = r.poster_path ? `${IMG_BASE}w185${r.poster_path}` : '';
+      const epTag = r.media_type === 'tv' && r.season ? ` · S${r.season} B${r.episode || 1}` : '';
+      const isExtSynced = !!(r.extSync && r.extSync.updatedAt);
+      return `
+        <div class="kf-surface p-3.5 flex items-center gap-3.5 hover:border-fuchsia-400/60 transition-colors">
+          <div class="w-12 h-16 rounded overflow-hidden bg-zinc-900 border border-white/15 shrink-0">
+            ${poster ? `<img src="${poster}" class="w-full h-full object-cover" />` : '<div class="w-full h-full flex items-center justify-center text-lg">🎬</div>'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-purple-600/30 border border-purple-400/50 text-fuchsia-200">${escapeHtml(r.code)}</span>
+              <span class="font-mono text-[10px] text-emerald-400">● ${r.memberCount} KİŞİ</span>
+              ${isExtSynced ? '<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">⚡ EKLENTİ SENKRON</span>' : ''}
+            </div>
+            <p class="font-display text-xl text-white tracking-wider truncate mt-1 leading-none">${escapeHtml(r.title || 'Seans')}${escapeHtml(epTag)}</p>
+            <p class="font-mono text-[10px] text-zinc-400 mt-0.5">KURUCU: ${escapeHtml(r.host || 'Anonim')}</p>
+          </div>
+          <button type="button" onclick="enterWatchPartyRoom('${escapeAttr(r.code)}')" class="kf-btn kf-btn-primary px-4 py-2 text-base shrink-0">KATIL →</button>
+        </div>
+      `;
+    }).join('');
+  });
+};
+
+window.closeWatchPartyLobby = function() {
+  closeBackdropModal('watch-party-lobby-modal');
+  if (_wpLobbyRef) {
+    _wpLobbyRef.off('value');
+    _wpLobbyRef = null;
+  }
+};
+
+window.joinWatchPartyByCode = function() {
+  const inp = document.getElementById('wp-join-code-input');
+  if (!inp) return;
+  let code = inp.value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!code) { showToast('Oda kodu gir (Örn: KDF-482).'); return; }
+  if (!code.startsWith('KDF-') && /^\d{3,4}$/.test(code)) code = 'KDF-' + code;
+  inp.value = '';
+  enterWatchPartyRoom(code);
+};
+
+window.createWatchPartyFromModal = async function() {
+  const user = getCurrentUser();
+  if (!user) { showToast('Oda kurmak için giriş yapmalısın.'); return; }
+  if (!currentItem) { showToast('Önce bir film veya dizi seç.'); return; }
+
+  if (!currentItem.imdb_id) {
+    try {
+      const details = await tmdb(`/${currentItem.media_type}/${currentItem.id}`, { append_to_response: 'external_ids' });
+      currentItem.imdb_id = details.imdb_id || (details.external_ids && details.external_ids.imdb_id);
+    } catch (e) {}
+  }
+  if (!currentItem.imdb_id) {
+    showToast('Bu dosya için oynatıcı kodu (IMDb) eksik.');
+    return;
+  }
+
+  let season = 1, episode = 1;
+  if (currentItem.media_type === 'tv') {
+    const activeTab = document.querySelector('.season-tab.active');
+    if (activeTab && activeTab.dataset.season) season = parseInt(activeTab.dataset.season, 10) || 1;
+  }
+
+  const code = 'KDF-' + String(Math.floor(100 + Math.random() * 900));
+  const title = currentItem.title || currentItem.name || 'Yeraltı Seansı';
+  const safeNick = toSafeNick(user);
+
+  await database.ref(`watch_rooms/${code}`).set({
+    code,
+    host: user,
+    createdAt: Date.now(),
+    movieId: currentItem.id,
+    imdb_id: currentItem.imdb_id,
+    media_type: currentItem.media_type || 'movie',
+    season,
+    episode,
+    title,
+    poster_path: currentItem.poster_path || '',
+    members: {
+      [safeNick]: { nick: user, joinedAt: Date.now() }
+    },
+    syncState: {
+      status: 'ready',
+      elapsedSec: 0,
+      startedAt: 0,
+      targetTime: 0,
+      updatedBy: user
+    }
+  });
+
+  await database.ref(`watch_rooms/${code}/chat`).push({
+    system: true,
+    text: `🍿 ${user} odayı açtı! Kadavraflix Sync eklentisi kuruluysa bir kişi oynat/durdur/sar yaptığında herkes anında aynı saniyeye geçer (Kurulum için üstteki "🧩 EKLENTİ KUR" butonuna basın).`,
+    timestamp: Date.now()
+  });
+
+  closeModal();
+  showToast(`SEANS ODASI KURULDU: ${code}`, true);
+  enterWatchPartyRoom(code);
+};
+
+window.enterWatchPartyRoom = function(rawCode) {
+  const user = getCurrentUser();
+  if (!user) { showToast('Önce giriş yapmalısın.'); return; }
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return;
+
+  database.ref(`watch_rooms/${code}`).once('value').then(snap => {
+    if (!snap.exists()) {
+      showToast(`"${code}" kodlu aktif seans odası bulunamadı.`, true);
+      return;
+    }
+    const room = snap.val();
+    closeWatchPartyLobby();
+    closeModal();
+    closePlayer();
+    if (_wpActiveCode) leaveWatchParty(true);
+
+    _wpActiveCode = code;
+    _wpReactInit = true;
+    _wpExtVideoReady = false;
+    _wpExtSyncState = null;
+    _wpExtMutedToastShown = false;
+    document.getElementById('wp-ext-guide-bar')?.classList.add('hidden');
+    if (document.documentElement.dataset.kdfSyncExt) {
+      _wpExtInstalled = true;
+      _wpExtVersion = document.documentElement.dataset.kdfSyncExt;
+    }
+    _wpUpdateExtensionUI();
+    _wpPostToExtension({ type: 'PING_EXT' });
+    _wpPostToExtension({ type: 'ROOM_STATE', active: true });
+
+    const safeNick = toSafeNick(user);
+    const roomRef = database.ref(`watch_rooms/${code}`);
+
+    // Register presence with automatic cleanup on tab close
+    const myMemberRef = database.ref(`watch_rooms/${code}/members/${safeNick}`);
+    myMemberRef.set({ nick: user, joinedAt: Date.now() });
+    try { myMemberRef.onDisconnect().remove(); } catch (e) {}
+
+    // Show fullscreen split Watch Party overlay & pause heavy ambient theme canvas
+    const overlay = document.getElementById('watch-party-overlay');
+    if (overlay) {
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('watching-movie');
+    stopAmbientThemeCanvas();
+
+    const epTag = room.media_type === 'tv' && room.season ? ` · S${room.season} B${room.episode || 1}` : '';
+    const titleEl = document.getElementById('wp-room-title');
+    const codeEl = document.getElementById('wp-room-code');
+    if (titleEl) titleEl.textContent = (room.title || 'SEANS ODASI') + epTag;
+    if (codeEl) codeEl.textContent = code;
+
+    // Load EXACT untouched streamimdb.ru embed URL
+    const frame = document.getElementById('wp-player-frame');
+    if (frame) {
+      const embedUrl = room.media_type === 'tv'
+        ? `https://streamimdb.ru/embed/tv?imdb=${room.imdb_id}&season=${room.season || 1}&episode=${room.episode || 1}`
+        : `https://streamimdb.ru/embed/movie?imdb=${room.imdb_id}`;
+      frame.src = embedUrl;
+    }
+
+    // Track achievement stat & midnight watch
+    incrementUserStat('watchPartyJoined', 1);
+    const hr = new Date().getHours();
+    if (hr >= 0 && hr < 5) incrementUserStat('midnightWatch', 1);
+
+    // Announce join to room chat
+    database.ref(`watch_rooms/${code}/chat`).push({
+      system: true,
+      text: `⚡ ${user} odaya katıldı!`,
+      timestamp: Date.now()
+    });
+
+    // 1. Live Members Listener + Auto-Delete Empty Room on Disconnect!
+    _wpMembersRef = database.ref(`watch_rooms/${code}/members`);
+    _wpMembersRef.on('value', mSnap => {
+      const members = [];
+      const memberKeys = [];
+      if (mSnap.exists()) {
+        mSnap.forEach(c => {
+          if (c.val() && c.val().nick) {
+            members.push(c.val().nick);
+            memberKeys.push(c.key);
+          }
+        });
+      }
+      const cntEl = document.getElementById('wp-member-count');
+      const pillsEl = document.getElementById('wp-members-pills');
+      if (cntEl) cntEl.textContent = `${members.length} KİŞİ`;
+      if (pillsEl) {
+        pillsEl.innerHTML = members.map(nick =>
+          `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-purple-600/25 border border-purple-400/40 text-purple-200 whitespace-nowrap">● ${escapeHtml(nick)}</span>`
+        ).join('');
+      }
+      // If I am the ONLY member in this room, arm whole-room deletion on abrupt tab close!
+      try {
+        if (memberKeys.length === 1 && memberKeys[0] === safeNick) {
+          roomRef.onDisconnect().remove();
+        } else if (memberKeys.length > 1) {
+          roomRef.onDisconnect().cancel().then(() => {
+            myMemberRef.onDisconnect().remove();
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    });
+
+    // 2. Fallback 3-2-1 Sync Clock Listener (for non-extension / mobile viewers)
+    _wpSyncRef = database.ref(`watch_rooms/${code}/syncState`);
+    _wpSyncRef.on('value', sSnap => {
+      const st = sSnap.val() || { status: 'ready', elapsedSec: 0, startedAt: 0, targetTime: 0 };
+      _wpSyncCache = st;
+      if (!_wpExtSyncState) _applyWatchPartySyncUI(st);
+    });
+
+    // 3. Kadavraflix Sync Browser Extension Real-Time Iframe Playback Sync!
+    _wpExtSyncRef = database.ref(`watch_rooms/${code}/extSync`);
+    _wpExtSyncRef.on('value', eSnap => {
+      const st = eSnap.val();
+      if (!st) return;
+      _wpExtSyncState = st;
+      if (_wpClockInterval) { clearInterval(_wpClockInterval); _wpClockInterval = null; }
+      if (_wpCountdownInterval) { clearInterval(_wpCountdownInterval); _wpCountdownInterval = null; }
+      document.getElementById('wp-countdown-banner')?.classList.add('hidden');
+      _wpUpdateExtSyncHud(st);
+      if (st.seq && st.seq === _wpExtLastPushedSeq) return;
+      _wpSendStateToExtension(st, 'APPLY_SYNC');
+    });
+    _wpStartExtDriftLoop();
+
+    // 4. Live Dedicated Room Chat Listener (Fixed Block Scroller + shrink-0 + Fast Join)
+    _wpChatRef = database.ref(`watch_rooms/${code}/chat`).limitToLast(80);
+    _wpChatRef.on('value', cSnap => {
+      const box = document.getElementById('wp-chat-messages');
+      const listEl = document.getElementById('wp-chat-messages-list') || box;
+      if (!box || !listEl) return;
+
+      const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 160;
+      const msgs = [];
+      if (cSnap.exists()) {
+        cSnap.forEach(c => {
+          const v = c.val();
+          if (v && typeof v === 'object') msgs.push(v);
+        });
+      }
+      msgs.sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      const parts = [];
+      msgs.forEach(msg => {
+        try {
+          if (msg.system) {
+            parts.push(`<div class="shrink-0 text-center font-mono text-[10px] text-purple-300/90 bg-purple-950/30 border border-purple-500/20 rounded-md px-2.5 py-1.5">${escapeHtml(msg.text || '')}</div>`);
+            return;
+          }
+          const msgUser = String(msg.user || 'Üye');
+          const isMe = msgUser === user;
+          const dt = new Date(Number(msg.timestamp) || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          const auraCls = getNameAuraClass(msg.nameAura);
+          const badgeHtml = renderUserBadgeHtml(msg.userBadge, msg.vipCustomTag || '');
+          const bubbleCls = getChatBubbleClass(msg.chatBubble);
+          const bgStyle = bubbleCls || (isMe ? 'bg-purple-950/40 border-purple-500/45' : 'bg-white/[0.04] border-white/10');
+          parts.push(`
+            <div class="shrink-0 p-2.5 rounded-lg border max-w-[92%] ${bgStyle} ${isMe ? 'self-end' : 'self-start'}">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <span class="inline-flex items-center gap-1 flex-wrap">
+                  <strong class="font-display text-sm tracking-wider text-fuchsia-200 ${auraCls}">${escapeHtml(msgUser)}</strong>
+                  ${badgeHtml}
+                </span>
+                <span class="font-mono text-[9px] text-zinc-400 shrink-0">${dt}</span>
+              </div>
+              <p class="text-xs text-zinc-100 break-words leading-snug">${escapeHtml(msg.text || '')}</p>
+            </div>`);
+        } catch (e) {}
+      });
+
+      listEl.innerHTML = parts.length
+        ? parts.join('')
+        : '<p class="text-center font-mono text-[11px] text-zinc-500 py-6">Oda sohbeti hazır. İlk mesajı gönder!</p>';
+      _scrollBoxToBottom(box, wasNearBottom || parts.length <= 3);
+    }, err => {
+      console.error('WatchParty chat error:', err);
+    });
+
+    // 5. Live Floating Emoji Reactions Listener
+    _wpReactRef = database.ref(`watch_rooms/${code}/reactions`).limitToLast(1);
+    _wpReactRef.on('child_added', rSnap => {
+      if (_wpReactInit) { _wpReactInit = false; return; }
+      const r = rSnap.val();
+      if (!r || !r.emoji || (Date.now() - (r.timestamp || 0) > 8000)) return;
+      _spawnWatchPartyFloatingEmoji(r.emoji, r.user);
+    });
+
+    // 6. Watch Karma Tick inside Watch Party (with VIP + Gecenin Seansı 2X!)
+    if (_wpKarmaInterval) clearInterval(_wpKarmaInterval);
+    _wpKarmaInterval = setInterval(() => {
+      if (!_wpActiveCode) return;
+      database.ref(`kullanicilar/${safeNick}`).once('value').then(uSnap => {
+        if (uSnap.exists() && !uSnap.val().infiniteKarma) {
+          const u = uSnap.val();
+          const isMovieNight = !!(_movieNightWinnerId && String(room.movieId) === String(_movieNightWinnerId));
+          const baseGain = Math.min(300, 10 + ((u.watchTicks || 0) * 2));
+          const gain = Math.round(baseGain * getKarmaMultiplier(u, user, isMovieNight));
+          database.ref(`kullanicilar/${safeNick}`).update({
+            karma: (u.karma || 0) + gain,
+            watchTicks: (u.watchTicks || 0) + 1
+          });
+        }
+      });
+    }, 300000);
+  });
+};
+
+function _applyWatchPartySyncUI(st) {
+  if (_wpClockInterval) { clearInterval(_wpClockInterval); _wpClockInterval = null; }
+  if (_wpCountdownInterval) { clearInterval(_wpCountdownInterval); _wpCountdownInterval = null; }
+
+  const timerEl = document.getElementById('wp-sync-timer');
+  const pillEl = document.getElementById('wp-sync-status-pill');
+  const pauseBtn = document.getElementById('wp-pause-btn');
+  const banner = document.getElementById('wp-countdown-banner');
+  const digit = document.getElementById('wp-countdown-digit');
+
+  const startLiveClock = (baseSec, startedAt) => {
+    const tick = () => {
+      const elapsed = (Number(baseSec) || 0) + Math.max(0, (Date.now() - startedAt) / 1000);
+      if (timerEl) timerEl.textContent = _formatClockHms(elapsed);
+    };
+    tick();
+    _wpClockInterval = setInterval(tick, 1000);
+    if (pillEl) {
+      pillEl.textContent = '● CANLI SENKRON';
+      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+    }
+    if (pauseBtn) pauseBtn.textContent = '⏸ MOLA';
+  };
+
+  if (st.status === 'countdown' && st.targetTime) {
+    if (st.targetTime - Date.now() <= -2500) {
+      banner?.classList.add('hidden');
+      startLiveClock(st.elapsedSec || 0, st.targetTime);
+      return;
+    }
+    let lastShown = null;
+    const step = () => {
+      const remMs = st.targetTime - Date.now();
+      if (remMs <= 0) {
+        clearInterval(_wpCountdownInterval);
+        _wpCountdownInterval = null;
+        if (digit) digit.textContent = 'BAŞLAT!';
+        playSfx('win', 0.75);
+        setTimeout(() => { banner?.classList.add('hidden'); }, 850);
+        startLiveClock(st.elapsedSec || 0, st.targetTime);
+        return;
+      }
+      const sec = Math.ceil(remMs / 1000);
+      if (banner) banner.classList.remove('hidden');
+      if (digit && sec !== lastShown) {
+        lastShown = sec;
+        digit.textContent = String(sec);
+        playSfx('tick', 0.75);
+      }
+      if (pillEl) {
+        pillEl.textContent = `⏳ GERİ SAYIM (${sec})`;
+        pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-200';
+      }
+    };
+    step();
+    _wpCountdownInterval = setInterval(step, 150);
+  } else if (st.status === 'playing') {
+    banner?.classList.add('hidden');
+    startLiveClock(st.elapsedSec || 0, st.startedAt || Date.now());
+  } else if (st.status === 'paused') {
+    banner?.classList.add('hidden');
+    if (timerEl) timerEl.textContent = _formatClockHms(st.elapsedSec || 0);
+    if (pillEl) {
+      pillEl.textContent = '⏸ MOLADA';
+      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+    }
+    if (pauseBtn) pauseBtn.textContent = '▶ DEVAM';
+  } else {
+    banner?.classList.add('hidden');
+    if (timerEl) timerEl.textContent = '00:00:00';
+    if (pillEl) {
+      pillEl.textContent = 'HAZIR';
+      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-200';
+    }
+    if (pauseBtn) pauseBtn.textContent = '⏸ MOLA';
+  }
+}
+
+window.wpTriggerSyncStart = function() {
+  if (!_wpActiveCode) return;
+  const user = getCurrentUser() || 'Üye';
+  const targetTime = Date.now() + 3300;
+  database.ref(`watch_rooms/${_wpActiveCode}/syncState`).set({
+    status: 'countdown',
+    elapsedSec: 0,
+    startedAt: targetTime,
+    targetTime,
+    updatedBy: user
+  });
+  database.ref(`watch_rooms/${_wpActiveCode}/chat`).push({
+    system: true,
+    text: `🎬 ${user} 3-2-1 senkron geri sayımı başlattı! "BAŞLAT!" yazınca herkes aynı anda oynatsın!`,
+    timestamp: Date.now()
+  });
+};
+
+window.wpToggleSyncPause = function() {
+  if (!_wpActiveCode) return;
+  const user = getCurrentUser() || 'Üye';
+
+  // Eklenti bağlıysa üst bardan direkt iframe videosunu oynat / durdur!
+  if (_wpExtInstalled && _wpExtVideoReady) {
+    _wpPostToExtension({ type: 'TOGGLE_PLAY' });
+    return;
+  }
+
+  const st = _wpSyncCache || { status: 'ready', elapsedSec: 0, startedAt: 0 };
+
+  if (st.status === 'playing' || st.status === 'countdown') {
+    const startRef = st.status === 'countdown' ? (st.targetTime || Date.now()) : (st.startedAt || Date.now());
+    const currentElapsed = (Number(st.elapsedSec) || 0) + Math.max(0, (Date.now() - startRef) / 1000);
+    database.ref(`watch_rooms/${_wpActiveCode}/syncState`).set({
+      status: 'paused',
+      elapsedSec: Math.floor(currentElapsed),
+      startedAt: 0,
+      targetTime: 0,
+      updatedBy: user
+    });
+    database.ref(`watch_rooms/${_wpActiveCode}/chat`).push({
+      system: true,
+      text: `⏸ ${user} seansı ${_formatClockHms(currentElapsed)} anında duraklattı.`,
+      timestamp: Date.now()
+    });
+  } else {
+    const resumeAt = Date.now() + 3200;
+    const baseSec = Number(st.elapsedSec) || 0;
+    database.ref(`watch_rooms/${_wpActiveCode}/syncState`).set({
+      status: 'countdown',
+      elapsedSec: baseSec,
+      startedAt: resumeAt,
+      targetTime: resumeAt,
+      updatedBy: user
+    });
+    database.ref(`watch_rooms/${_wpActiveCode}/chat`).push({
+      system: true,
+      text: `▶ ${user} ${_formatClockHms(baseSec)} anından devam etmek için 3-2-1 başlattı!`,
+      timestamp: Date.now()
+    });
+  }
+};
+
+window.wpCopyRoomLink = function() {
+  if (!_wpActiveCode) return;
+  const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const shareText = isHttp
+    ? `${window.location.origin}${window.location.pathname}?room=${_wpActiveCode}`
+    : _wpActiveCode;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareText).then(() => {
+      showToast(isHttp ? `ODA DAVET LİNKİ KOPYALANDI (${_wpActiveCode})!` : `ODA KODU KOPYALANDI: ${_wpActiveCode}`, true);
+    }).catch(() => showToast(`ODA KODU: ${_wpActiveCode}`, true));
+  } else {
+    showToast(`ODA KODU: ${_wpActiveCode}`, true);
+  }
+};
+
+window.wpToggleChatPane = function() {
+  document.getElementById('wp-chat-pane')?.classList.toggle('hidden');
+};
+
+window.wpSendChat = function() {
+  if (!_wpActiveCode) return;
+  const inp = document.getElementById('wp-chat-input');
+  const text = (inp?.value || '').trim();
+  if (!text) return;
+  const user = getCurrentUser() || 'Anonim';
+  const d = _liveUserData || {};
+  const isVip = !!getVipStatus(d, user).isVip;
+  inp.value = '';
+  database.ref(`watch_rooms/${_wpActiveCode}/chat`).push({
+    user: String(user),
+    text: String(text),
+    timestamp: Date.now(),
+    nameAura: (d.marketAktif && d.marketAktif.nameEffects) ? d.marketAktif.nameEffects : null,
+    userBadge: (d.marketAktif && d.marketAktif.badges) ? d.marketAktif.badges : null,
+    chatBubble: (d.marketAktif && d.marketAktif.chatBubbles) ? d.marketAktif.chatBubbles : null,
+    vipCustomTag: isVip ? String(d.vipCustomTag || '') : ''
+  }).then(() => {
+    _scrollBoxToBottom(document.getElementById('wp-chat-messages'), true);
+  }).catch(err => {
+    console.error('WatchParty send error:', err);
+    showToast('Oda mesajı gönderilemedi.', true);
+  });
+};
+
+window.wpSendReaction = function(emoji) {
+  if (!_wpActiveCode) return;
+  const user = getCurrentUser() || 'Üye';
+  database.ref(`watch_rooms/${_wpActiveCode}/reactions`).push({
+    emoji,
+    user,
+    timestamp: Date.now()
+  });
+};
+
+function _spawnWatchPartyFloatingEmoji(emoji, user) {
+  const overlay = document.getElementById('watch-party-overlay');
+  if (!overlay || overlay.classList.contains('hidden')) return;
+  const el = document.createElement('div');
+  el.className = 'wp-floating-emoji flex flex-col items-center';
+  el.style.left = `${14 + Math.random() * 54}%`;
+  el.style.bottom = '72px';
+  el.innerHTML = `<span>${escapeHtml(emoji)}</span><span class="font-mono text-[9px] text-purple-200 bg-black/70 px-1.5 rounded">${escapeHtml(user || '')}</span>`;
+  overlay.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+window.leaveWatchParty = function(silent = false) {
+  const code = _wpActiveCode;
+  const user = getCurrentUser();
+
+  // Notify Kadavraflix Sync Extension that room closed
+  _wpPostToExtension({ type: 'ROOM_STATE', active: false });
+  document.getElementById('wp-ext-guide-bar')?.classList.add('hidden');
+  if (_wpExtDriftInterval) { clearInterval(_wpExtDriftInterval); _wpExtDriftInterval = null; }
+  _wpExtVideoReady = false;
+  _wpExtSyncState = null;
+  _wpExtMutedToastShown = false;
+  _wpUpdateExtensionUI();
+
+  _wpActiveCode = null;
+  _wpSyncCache = null;
+
+  if (_wpMembersRef) { _wpMembersRef.off('value'); _wpMembersRef = null; }
+  if (_wpSyncRef) { _wpSyncRef.off('value'); _wpSyncRef = null; }
+  if (_wpExtSyncRef) { _wpExtSyncRef.off('value'); _wpExtSyncRef = null; }
+  if (_wpChatRef) { _wpChatRef.off('value'); _wpChatRef = null; }
+  if (_wpReactRef) { _wpReactRef.off('child_added'); _wpReactRef = null; }
+  if (_wpClockInterval) { clearInterval(_wpClockInterval); _wpClockInterval = null; }
+  if (_wpCountdownInterval) { clearInterval(_wpCountdownInterval); _wpCountdownInterval = null; }
+  if (_wpKarmaInterval) { clearInterval(_wpKarmaInterval); _wpKarmaInterval = null; }
+
+  if (code && user) {
+    const safeNick = toSafeNick(user);
+    const roomRef = database.ref(`watch_rooms/${code}`);
+    try { roomRef.onDisconnect().cancel(); } catch (e) {}
+
+    database.ref(`watch_rooms/${code}/members/${safeNick}`).remove().then(() => {
+      // Odada 0 kişi kaldıysa odayı anında tamamen sil!
+      database.ref(`watch_rooms/${code}/members`).once('value').then(mSnap => {
+        if (!mSnap.exists() || mSnap.numChildren() === 0) {
+          roomRef.remove().catch(() => {});
+        } else if (!silent) {
+          database.ref(`watch_rooms/${code}/chat`).push({
+            system: true,
+            text: `👋 ${user} odadan ayrıldı.`,
+            timestamp: Date.now()
+          });
+        }
+      });
+    });
+  }
+
+  const overlay = document.getElementById('watch-party-overlay');
+  if (overlay) {
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+  }
+  const frame = document.getElementById('wp-player-frame');
+  if (frame) frame.src = '';
+  document.getElementById('wp-countdown-banner')?.classList.add('hidden');
+  document.body.style.overflow = '';
+  document.body.classList.remove('watching-movie');
+  if (document.body.dataset.theme && !document.getElementById('theme-ambient-canvas')) {
+    startAmbientThemeCanvas(document.body.dataset.theme);
+  }
+  if (!silent && code) showToast('Seans odasından çıkıldı.');
+};
+
+/* ==========================================================================
    BOOT SEQUENCE (FIXED: autoLoginCheck NOW ACTUALLY RUNS!)
    ========================================================================== */
 
@@ -4728,4 +6841,10 @@ document.addEventListener('DOMContentLoaded', () => {
   setupHeroTouchSwipe();
   startLoginAmbientCanvas();
   autoLoginCheck();
+  if (document.documentElement.dataset.kdfSyncExt) {
+    _wpExtInstalled = true;
+    _wpExtVersion = document.documentElement.dataset.kdfSyncExt;
+  }
+  _wpPostToExtension({ type: 'PING_EXT' });
+  setTimeout(() => _wpPostToExtension({ type: 'PING_EXT' }), 700);
 });

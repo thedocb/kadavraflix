@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kadavraflix" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#e50914" />
+  <meta name="theme-color" content="#9333ea" />
   <link rel="manifest" href="manifest.json" />
   <title>Profil | Kadavraflix</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Serif+JP:wght@900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%23060608'/><rect x='6' y='6' width='88' height='88' rx='8' fill='none' stroke='%23e50914' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='%23e50914'>K</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23d91b5c'/><stop offset='100%25' stop-color='%239333ea'/></linearGradient></defs><rect width='100' height='100' rx='16' fill='%2306040b'/><rect x='6' y='6' width='88' height='88' rx='12' fill='none' stroke='url(%23g)' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='url(%23g)'>K</text></svg>">
 
   <script>
     tailwind.config = {
@@ -42,6 +42,9 @@
 
   <!-- İZOLE TEMA ARKAPLAN KATMANI -->
   <div id="body-theme-overlay"></div>
+
+  <!-- VIP KARŞILAMA ŞERİDİ (SADECE KADAVRA VIP PROFİLLERİNDE ANLIK GÖRÜNÜR) -->
+  <div id="vip-welcome-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[4000] pointer-events-none px-5 py-2 rounded-full kf-glass border border-fuchsia-400/60 shadow-[0_0_32px_rgba(217,70,239,0.55)] font-mono text-xs tracking-[0.26em] text-fuchsia-200 uppercase"></div>
 
   <!-- TOAST -->
   <div id="toast">
@@ -106,7 +109,10 @@
         <!-- İSİM, RÜTBE & AKSİYONLAR -->
         <div class="flex-1 min-w-0 w-full flex flex-col md:flex-row items-center md:items-end justify-between gap-5 text-center md:text-left">
           <div class="min-w-0">
-            <h1 id="up-name" class="font-display text-5xl md:text-7xl text-white tracking-wider uppercase leading-none mb-2 break-words"></h1>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-2">
+              <h1 id="up-name" class="font-display text-5xl md:text-7xl text-white tracking-wider uppercase leading-none break-words"></h1>
+              <span id="up-badge-slot" class="hidden"></span>
+            </div>
             <p id="up-status" class="hidden text-sm text-zinc-300 italic mb-2.5 max-w-xl"></p>
             <div class="inline-flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs font-mono bg-black/60 border border-white/10 rounded-md px-3.5 py-1.5">
               <span id="up-rank" class="font-bold tracking-wider" style="color:var(--accent-bright);"></span>
@@ -141,21 +147,57 @@
           SİCİL REHBERİ
         </button>
       </div>
+
+      <!-- SONRAKİ RÜTBEYE İLERLEME ÇUBUĞU (ALGORİTMİK SİCİL TAKİBİ) -->
+      <div id="up-rank-progress-wrap" class="py-4 border-b border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 font-mono text-[11px]">
+          <span id="up-rank-next-label" class="text-zinc-300 uppercase tracking-wider">SONRAKİ RÜTBE HESAPLANIYOR...</span>
+          <span id="up-rank-pct" class="font-bold" style="color:var(--accent-bright);">0%</span>
+        </div>
+        <div class="h-2 w-full bg-white/[0.06] rounded-full overflow-hidden border border-purple-500/20">
+          <div id="up-rank-bar" class="h-full rounded-full transition-all duration-700" style="width:0%;background:linear-gradient(90deg,var(--violet),var(--violet-bright),var(--accent-bright));"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 3 SÜTUNLU PROFİL İÇERİĞİ -->
     <main class="max-w-7xl mx-auto px-4 sm:px-8 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-7">
 
-      <!-- SOL SÜTUN: BİYOGRAFİ, SİNEMATİK DNA & ARŞİVLER -->
+      <!-- SOL SÜTUN: BİYOGRAFİ, EN NADİR 3 BAŞARIM, SİNEMATİK DNA & ARŞİVLER -->
       <div class="lg:col-span-4 space-y-6">
         <div class="kf-surface p-5">
           <h3 class="section-title !text-xl mb-3">DOSYA / <span>BİYOGRAFİ</span></h3>
           <p id="up-bio" class="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words"></p>
         </div>
 
+        <!-- EN NADİR 3 BAŞARIM VİTRİNİ (BİYOGRAFİNİN HEMEN ALTINDA BÜYÜK 3'LÜ SERGİ) -->
+        <div id="up-trophies-card" class="kf-surface p-5 border-purple-500/25">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <h3 class="section-title !text-xl">EN NADİR <span>KUPALAR</span></h3>
+            <span id="up-trophies-count" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35 text-purple-200">0 / 62</span>
+          </div>
+          <div id="up-trophies-grid" class="grid grid-cols-3 gap-2.5"></div>
+          <button id="up-trophies-more-btn" type="button" onclick="openProfileTrophiesModal()" class="kf-btn kf-btn-ghost w-full mt-3.5 py-2 text-sm !border-purple-500/35 hover:!border-fuchsia-400 text-purple-200">
+            🏆 DEVAMINI GÖR (TÜM BAŞARIMLAR) →
+          </button>
+        </div>
+
         <div id="up-favs-card" class="kf-surface p-5 hidden">
           <h3 class="section-title !text-xl mb-3">SİNEMATİK <span>DNA</span></h3>
           <div id="up-favs-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- ALGORİTMİK SİNEFİL UYUM SKORU (BAŞKA ÜYE PROFİLİNDE OTOMATİK AÇILIR) -->
+        <div id="up-compat-card" class="kf-surface p-5 hidden">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="section-title !text-xl">SİNEFİL <span>UYUMU</span></h3>
+            <span id="up-compat-score" class="font-display text-3xl text-emerald-400 leading-none">0%</span>
+          </div>
+          <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden mb-3">
+            <div id="up-compat-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-700" style="width:0%;"></div>
+          </div>
+          <p id="up-compat-verdict" class="font-mono text-[11px] text-zinc-300 mb-3"></p>
+          <div id="up-compat-shared" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div class="kf-surface p-5">
@@ -196,7 +238,7 @@
     <div class="kf-modal-panel w-full max-w-sm mx-4 p-6 max-h-[80vh] flex flex-col">
       <button onclick="closeFollowList()" class="kf-icon-btn absolute top-4 right-4 !w-8 !h-8">✕</button>
       <h2 id="follow-list-title" class="font-display text-3xl text-white tracking-widest mb-4 border-b border-white/10 pb-2">LİSTE</h2>
-      <div id="follow-list-content" class="flex-1 overflow-y-auto scrollbar-thin space-y-2 pr-1"></div>
+      <div id="follow-list-content" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin space-y-2 pr-1"></div>
     </div>
   </div>
 
@@ -209,7 +251,7 @@
         <p id="cv-partners" class="font-mono text-xs text-zinc-400 uppercase"></p>
         <div id="cv-actions"></div>
       </div>
-      <div id="cv-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-y-auto scrollbar-thin pr-1 flex-1"></div>
+      <div id="cv-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-y-auto scrollbar-thin pr-1 flex-1 min-h-0"></div>
     </div>
   </div>
 
@@ -291,6 +333,15 @@
             <option value="admin">[4] KURUCU BARON</option>
           </select>
         </div>
+        <div id="ps-vip-box" class="hidden border border-fuchsia-500/40 bg-fuchsia-950/15 rounded-lg p-3.5 space-y-2.5">
+          <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP ÖZELLİKLERİ</p>
+          <input type="text" id="ps-vip-tag" maxlength="16" class="kf-input text-xs" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" />
+          <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
+            <input type="checkbox" id="ps-vip-dual" class="accent-purple-500" />
+            <span>Çift Kozmetik Katman (Mega Tema + Ayrı Çerçeve birlikte)</span>
+          </label>
+        </div>
+
         <button onclick="saveProfileSettings()" class="kf-btn kf-btn-primary w-full py-3 text-xl">KAYDET</button>
       </div>
     </div>
@@ -298,6 +349,24 @@
 
   <!-- YÜZEN PROFİL MÜZİK ÇALAR DOCK (YOUTUBE / CATBOX MP3 / SPOTIFY / SYNTH) -->
   <div id="profile-music-dock" class="hidden fixed bottom-4 right-4 z-[3000] max-w-[320px] w-[calc(100vw-2rem)]"></div>
+
+  <!-- ÜYENİN TÜM BAŞARIMLARI MODALI (DEVAMINI GÖR) -->
+  <div id="profile-trophies-modal" class="kf-modal-backdrop z-[4800] hidden" onclick="if(event.target===this) closeProfileTrophiesModal()">
+    <div class="kf-modal-panel w-full max-w-5xl mx-4 p-6 md:p-8 max-h-[88vh] flex flex-col">
+      <button onclick="closeProfileTrophiesModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
+        <div>
+          <h2 id="ptm-title" class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">🏆 KUPA VİTRİNİ</h2>
+          <p class="font-mono text-[10px] sm:text-xs text-zinc-400 mt-1">ÜYENİN KALICI BAŞARIM KOLEKSİYONU</p>
+        </div>
+        <div class="bg-black/60 border border-purple-500/35 rounded-lg px-4 py-1.5 font-mono text-xs text-purple-200 self-start sm:self-auto">
+          AÇILAN: <strong id="ptm-count" class="text-fuchsia-300">0 / 62</strong>
+        </div>
+      </div>
+      <div id="ptm-filter-bar" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 mb-4 shrink-0"></div>
+      <div id="ptm-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
 
   <!-- SİCİL REHBERİ MODALI -->
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">

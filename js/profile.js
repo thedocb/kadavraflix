@@ -9,6 +9,18 @@ let targetSafeNick = '';
 let targetUserData = null;
 let profileThemeId = null;
 let profileThemeHidden = false;
+let _vipBannerShown = false;
+let _musicIsVip = false;
+let _profileAchCat = 'all';
+
+const PROFILE_RARITY_ORDER = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
+const PROFILE_TIER_META = {
+  mythic: ['MİTİK', 'text-fuchsia-300', 'bg-fuchsia-500/20 border-fuchsia-400/50'],
+  legendary: ['EFSANEVİ', 'text-amber-300', 'bg-amber-500/20 border-amber-400/50'],
+  epic: ['EPİK', 'text-purple-300', 'bg-purple-500/20 border-purple-400/50'],
+  rare: ['NADİR', 'text-sky-300', 'bg-sky-500/20 border-sky-400/50'],
+  common: ['SIRADAN', 'text-zinc-300', 'bg-white/10 border-white/20']
+};
 
 let _profileRef = null;
 let _wallRef = null;
@@ -66,17 +78,18 @@ function toggleProfileThemeView() {
   const ppEl = document.getElementById('up-pp');
   const overlayEl = document.getElementById('up-pp-frame-overlay');
   const aktifCerceve = (targetUserData && targetUserData.marketAktif) ? targetUserData.marketAktif.frames : null;
+  const allowDual = getVipStatus(targetUserData, targetNick).isVip && !!(targetUserData && targetUserData.vipDualLayer);
 
   if (profileThemeHidden) {
     applyBodyTheme(null, true);
     applyCustomAccentAndShape(targetUserData, false);
-    applyAvatarFrame(aktifCerceve, ppEl, overlayEl, null);
+    applyAvatarFrame(aktifCerceve, ppEl, overlayEl, null, false);
     if (btn) btn.textContent = 'TEMAYI GÖSTER';
     showToast('Profil teması geçici olarak gizlendi.');
   } else {
     applyBodyTheme(profileThemeId, true);
     applyCustomAccentAndShape(targetUserData, !!profileThemeId);
-    applyAvatarFrame(aktifCerceve, ppEl, overlayEl, profileThemeId);
+    applyAvatarFrame(aktifCerceve, ppEl, overlayEl, profileThemeId, allowDual);
     if (btn) btn.textContent = 'TEMAYI GİZLE';
     showToast('Profil teması aktif.');
   }
@@ -173,12 +186,22 @@ function _formatAudioTime(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function setupProfileMusic(musicUrl, musicTitle) {
+function _renderVipSpectrumHtml(isVip) {
+  if (!isVip) return '';
+  const bars = Array.from({ length: 16 }, (_, i) => {
+    const dur = (0.48 + ((i * 19) % 7) * 0.08).toFixed(2);
+    const del = (i * 0.05).toFixed(2);
+    return `<span class="vip-spec-bar" style="animation-duration:${dur}s;animation-delay:${del}s;animation-play-state:paused;"></span>`;
+  }).join('');
+  return `<div id="pm-vip-spec" class="mt-2.5 pt-2 border-t border-fuchsia-500/20 flex items-end justify-between gap-1 h-6">${bars}</div>`;
+}
+
+function setupProfileMusic(musicUrl, musicTitle, isVip = false) {
   const dock = document.getElementById('profile-music-dock');
   if (!dock) return;
 
   const cleanUrl = String(musicUrl || '').trim();
-  if (cleanUrl === _musicCurrentUrl) {
+  if (cleanUrl === _musicCurrentUrl && isVip === _musicIsVip) {
     const titleEl = document.getElementById('pm-track-title');
     if (titleEl && musicTitle) titleEl.textContent = musicTitle;
     return;
@@ -186,6 +209,7 @@ function setupProfileMusic(musicUrl, musicTitle) {
 
   _stopProfileMusicAll();
   _musicCurrentUrl = cleanUrl;
+  _musicIsVip = !!isVip;
   _musicSourceType = null;
 
   if (!cleanUrl) {
@@ -252,6 +276,7 @@ function setupProfileMusic(musicUrl, musicTitle) {
         <p id="pm-status" class="font-mono text-[10px] ${isLocalFile ? 'text-amber-400' : 'text-zinc-400'} mt-2 leading-snug">
           ${isLocalFile ? 'Not: Yerel file:// modunda YouTube gömülü oynatıcı kısıtlanabilir; canlı sitede veya catbox.moe .mp3 ile tam çalışır.' : 'Oynatmak için ▶ butonuna veya videoya tıkla.'}
         </p>
+        ${_renderVipSpectrumHtml(isVip)}
       </div>
     `;
 
@@ -308,6 +333,7 @@ function setupProfileMusic(musicUrl, musicTitle) {
           </div>
           <button onclick="_stopProfileMusicAll(); document.getElementById('profile-music-dock').classList.add('hidden');" class="text-zinc-500 hover:text-white text-xs font-mono self-start">✕</button>
         </div>
+        ${_renderVipSpectrumHtml(isVip)}
       </div>
     `;
     dock.dataset.synthPreset = parsed.preset;
@@ -339,6 +365,7 @@ function setupProfileMusic(musicUrl, musicTitle) {
       <div class="h-1 w-full bg-white/10 rounded-full overflow-hidden mt-2.5">
         <div id="pm-progress" class="h-full bg-red-500 w-0 transition-all"></div>
       </div>
+      ${_renderVipSpectrumHtml(isVip)}
       <audio id="pm-audio-el" preload="auto" loop playsinline src="${escapeAttr(parsed.url)}"></audio>
     </div>
   `;
@@ -435,6 +462,9 @@ function _syncMusicDockUI() {
   }
   if (eq) eq.classList.toggle('eq-playing', _musicPlaying);
   if (btn && _musicPlaying) btn.classList.remove('animate-pulse');
+  document.querySelectorAll('#pm-vip-spec .vip-spec-bar').forEach(b => {
+    b.style.animationPlayState = _musicPlaying ? 'running' : 'paused';
+  });
 }
 
 function toggleProfileMusic() {
@@ -532,10 +562,104 @@ function renderProfileUI(data, isMe) {
   const mySafeNick = toSafeNick(myUser);
 
   document.getElementById('up-name').textContent = targetNick;
+  const nameEl = document.getElementById('up-name');
+  if (nameEl) {
+    nameEl.className = 'font-display text-5xl md:text-7xl text-white tracking-wider uppercase leading-none break-words';
+    const auraCls = getNameAuraClass((data.marketAktif || {}).nameEffects);
+    if (auraCls) nameEl.classList.add(auraCls);
+  }
+  const vip = getVipStatus(data, targetNick);
+  const badgeSlot = document.getElementById('up-badge-slot');
+  if (badgeSlot) {
+    const bHtml = renderUserBadgeHtml((data.marketAktif || {}).badges, vip.isVip ? (data.vipCustomTag || '') : '');
+    if (bHtml) {
+      badgeSlot.innerHTML = bHtml;
+      badgeSlot.classList.remove('hidden');
+    } else {
+      badgeSlot.innerHTML = '';
+      badgeSlot.classList.add('hidden');
+    }
+  }
+
+  // VIP Welcome Ribbon (once per profile load)
+  if (vip.isVip && !_vipBannerShown) {
+    _vipBannerShown = true;
+    const banner = document.getElementById('vip-welcome-banner');
+    if (banner) {
+      banner.textContent = `💎 KADAVRA VIP PROFİLİ · ${targetNick.toUpperCase()}`;
+      banner.classList.remove('hidden');
+      if (window.gsap) {
+        gsap.fromTo(banner, { y: -22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
+      }
+      setTimeout(() => {
+        if (window.gsap) {
+          gsap.to(banner, { y: -16, opacity: 0, duration: 0.4, onComplete: () => banner.classList.add('hidden') });
+        } else {
+          banner.classList.add('hidden');
+        }
+      }, 3200);
+    }
+  }
+
+  // Permanent 62-Trophy Showcase Card on Profile: Top 3 RAREST Trophies Big Pedestal + "DEVAMINI GÖR"
+  const trophiesGrid = document.getElementById('up-trophies-grid');
+  const trophiesCount = document.getElementById('up-trophies-count');
+  const moreBtn = document.getElementById('up-trophies-more-btn');
+  if (trophiesGrid && typeof ACHIEVEMENTS_CATALOG !== 'undefined') {
+    const unlockedMap = data.achievements || {};
+    const unlockedList = ACHIEVEMENTS_CATALOG
+      .filter(a => !!unlockedMap[a.id])
+      .sort((a, b) => {
+        const diff = (PROFILE_RARITY_ORDER[b.tier] || 0) - (PROFILE_RARITY_ORDER[a.tier] || 0);
+        if (diff !== 0) return diff;
+        return (Number(unlockedMap[b.id]?.unlockedAt) || 0) - (Number(unlockedMap[a.id]?.unlockedAt) || 0);
+      });
+
+    if (trophiesCount) trophiesCount.textContent = `${unlockedList.length} / ${ACHIEVEMENTS_CATALOG.length}`;
+    if (moreBtn) {
+      moreBtn.textContent = unlockedList.length > 3
+        ? `🏆 DEVAMINI GÖR (+${unlockedList.length - 3} KUPA DAHA · ${unlockedList.length}/${ACHIEVEMENTS_CATALOG.length}) →`
+        : `🏆 TÜM BAŞARIMLARI GÖR (${unlockedList.length} / ${ACHIEVEMENTS_CATALOG.length}) →`;
+    }
+
+    if (unlockedList.length) {
+      const top3 = unlockedList.slice(0, 3);
+      trophiesGrid.className = top3.length === 1 ? 'grid grid-cols-1 gap-2.5' : top3.length === 2 ? 'grid grid-cols-2 gap-2.5' : 'grid grid-cols-3 gap-2.5';
+      trophiesGrid.innerHTML = top3.map(a => {
+        const [tLbl, tCol, tBg] = PROFILE_TIER_META[a.tier] || PROFILE_TIER_META.common;
+        return `
+          <button type="button" onclick="openProfileTrophiesModal()" title="${escapeAttr(a.name + ' — ' + a.desc)}" class="trophy-showcase-card trophy-${a.tier} cursor-pointer">
+            <span class="font-mono text-[8px] font-extrabold tracking-widest px-1.5 py-0.5 rounded border mb-2 ${tBg} ${tCol}">${tLbl}</span>
+            <div class="text-4xl leading-none mb-2 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]">${a.icon}</div>
+            <p class="font-display text-base sm:text-lg text-white tracking-wider leading-tight line-clamp-2">${escapeHtml(a.name)}</p>
+          </button>`;
+      }).join('');
+    } else {
+      trophiesGrid.className = 'block';
+      trophiesGrid.innerHTML = '<p class="text-xs text-zinc-500 font-mono text-center py-4 bg-black/35 rounded-lg border border-dashed border-white/10">Henüz açılmış başarım yok.</p>';
+    }
+  }
   document.getElementById('up-rank').textContent = calculateFinalRank(data, targetNick);
   document.getElementById('up-location').textContent = data.loc || 'Yeraltı';
   document.getElementById('up-bio').textContent = data.bio || 'Henüz bir biyografi yazılmamış.';
   document.getElementById('up-stat-karma').textContent = formatKarma(data.karma, data.infiniteKarma);
+
+  // Algorithmic Next Rank Progress Bar
+  const rProg = getNextRankProgress(data.karma, data.yol, data.infiniteKarma);
+  const nextLbl = document.getElementById('up-rank-next-label');
+  const pctEl = document.getElementById('up-rank-pct');
+  const barEl = document.getElementById('up-rank-bar');
+  if (nextLbl && pctEl && barEl) {
+    if (rProg.isMax) {
+      nextLbl.textContent = `👑 ZİRVE RÜTBE TAMAMLANDI · ${rProg.currentRank.toUpperCase()} (1M+ KARMA)`;
+      pctEl.textContent = '100%';
+      barEl.style.width = '100%';
+    } else {
+      nextLbl.textContent = `SONRAKİ RÜTBE: ${rProg.nextRank.toUpperCase()} (${rProg.remaining.toLocaleString('tr-TR')} KARMA KALDI)`;
+      pctEl.textContent = `${rProg.pct}%`;
+      barEl.style.width = `${rProg.pct}%`;
+    }
+  }
 
   // Status Tagline
   const statusEl = document.getElementById('up-status');
@@ -570,6 +694,7 @@ function renderProfileUI(data, isMe) {
 
   // Avatar & Cover
   const ppEl = document.getElementById('up-pp');
+  ppEl.onerror = () => { ppEl.onerror = null; ppEl.src = getAvatar(targetNick); };
   ppEl.src = data.pp || getAvatar(targetNick);
   ppEl.alt = targetNick;
 
@@ -607,10 +732,13 @@ function renderProfileUI(data, isMe) {
 
   applyCustomAccentAndShape(data, !!effectiveTheme);
   const overlayEl = document.getElementById('up-pp-frame-overlay');
-  applyAvatarFrame(aktifCerceve, ppEl, overlayEl, effectiveTheme);
+  applyAvatarFrame(aktifCerceve, ppEl, overlayEl, effectiveTheme, vip.isVip && !!data.vipDualLayer);
 
-  // Profile Background Music Dock
-  setupProfileMusic(data.musicUrl, data.musicTitle);
+  // Profile Background Music Dock (with VIP live spectrum)
+  setupProfileMusic(data.musicUrl, data.musicTitle, vip.isVip);
+
+  // Algorithmic Cinephile Compatibility Score when visiting another member
+  computeCinephileCompatibility(data, isMe);
 
   // Action Buttons
   const actionsDiv = document.getElementById('up-actions');
@@ -788,6 +916,7 @@ function postToWall() {
     input.value = '';
     showToast('Duvara not bırakıldı!');
     progressTask('t1');
+    incrementUserStat('wallPosts', 1);
     sendNotification(targetNick, 'wall', `<strong>${escapeHtml(me)}</strong> duvarına yeni bir not bıraktı.`);
   });
 }
@@ -891,6 +1020,17 @@ function openProfileSettings() {
   document.getElementById('ps-accent').value = targetUserData.accentColor || '#e50914';
   document.getElementById('ps-shape').value = targetUserData.avatarShape || 'rounded';
   document.getElementById('ps-rank-pref').value = targetUserData['rütbeTercihi'] || 'auto';
+  const psVipBox = document.getElementById('ps-vip-box');
+  if (psVipBox) {
+    const isVip = getVipStatus(targetUserData, targetNick).isVip;
+    psVipBox.classList.toggle('hidden', !isVip);
+    if (isVip) {
+      const tagInp = document.getElementById('ps-vip-tag');
+      if (tagInp) tagInp.value = targetUserData.vipCustomTag || '';
+      const dualInp = document.getElementById('ps-vip-dual');
+      if (dualInp) dualInp.checked = !!targetUserData.vipDualLayer;
+    }
+  }
   openBackdropModal('profile-settings-modal');
 }
 
@@ -899,7 +1039,7 @@ function closeProfileSettings() { closeBackdropModal('profile-settings-modal'); 
 function saveProfileSettings() {
   const me = getCurrentUser();
   if (!me || toSafeNick(me) !== targetSafeNick) return;
-  database.ref(`kullanicilar/${targetSafeNick}`).update({
+  const updates = {
     pp: document.getElementById('ps-pp').value.trim(),
     bg: document.getElementById('ps-bg').value.trim(),
     statusText: document.getElementById('ps-status').value.trim(),
@@ -911,8 +1051,16 @@ function saveProfileSettings() {
     accentColor: document.getElementById('ps-accent').value || '#e50914',
     avatarShape: document.getElementById('ps-shape').value || 'rounded',
     'rütbeTercihi': document.getElementById('ps-rank-pref').value
-  }).then(() => {
+  };
+  const psVipBox = document.getElementById('ps-vip-box');
+  if (psVipBox && !psVipBox.classList.contains('hidden')) {
+    const rawTag = (document.getElementById('ps-vip-tag')?.value || '').trim().split(/\s+/)[0] || '';
+    updates.vipCustomTag = rawTag.slice(0, 16).toUpperCase();
+    updates.vipDualLayer = !!document.getElementById('ps-vip-dual')?.checked;
+  }
+  database.ref(`kullanicilar/${targetSafeNick}`).update(updates).then(() => {
     showToast('Profilin güncellendi!');
+    if (updates.musicUrl) evaluateAndUnlockAchievements({ ...targetUserData, ...updates }, me, false);
     closeProfileSettings();
   });
 }
@@ -929,7 +1077,11 @@ function openRanksModal() {
       got: ['DEMİR TAHT', '#38bdf8'],
       mafia: ['CASA NOSTRA', '#fb923c'],
       jojo: ['TUHAF MACERA', '#c084fc'],
-      lejyon: ['ROMA LEJYONU', '#f87171']
+      lejyon: ['ROMA LEJYONU', '#f87171'],
+      dune: ['ARRAKİS KUMULLARI', '#f59e0b'],
+      samurai: ['RONİNİN KILICI', '#fb7185'],
+      cosmic: ['KOZMİK HİÇLİK', '#818cf8'],
+      metalgear: ['GÖLGE OPERASYON', '#2dd4bf']
     };
     const labels = { 0: '0', 500: '500', 1000: '1K', 5000: '5K', 25000: '25K', 100000: '100K', 250000: '250K', 500000: '500K', 1000000: '1M' };
     grid.innerHTML = Object.entries(titles).map(([key, [name, color]]) => {
@@ -948,12 +1100,152 @@ function openRanksModal() {
 
 function closeRanksModal() { closeBackdropModal('ranks-modal'); }
 
+/* Algorithmic Cinephile Compatibility Engine (Compares History, Watchlist, Favs & Faction) */
+function computeCinephileCompatibility(otherData, isMe) {
+  const card = document.getElementById('up-compat-card');
+  const scoreEl = document.getElementById('up-compat-score');
+  const barEl = document.getElementById('up-compat-bar');
+  const verdictEl = document.getElementById('up-compat-verdict');
+  const sharedEl = document.getElementById('up-compat-shared');
+  const myUser = getCurrentUser();
+  if (!card || isMe || !myUser) {
+    card?.classList.add('hidden');
+    return;
+  }
+
+  database.ref(`kullanicilar/${toSafeNick(myUser)}`).once('value').then(snap => {
+    if (!snap.exists()) { card.classList.add('hidden'); return; }
+    const myData = snap.val() || {};
+    setActiveClickVfx((myData.marketAktif || {}).clickFx || null);
+
+    const myMovies = new Map();
+    Object.values(myData.history || {}).forEach(m => { if (m && m.id) myMovies.set(String(m.id), m); });
+    Object.values(myData.watchlist || {}).forEach(m => { if (m && m.id) myMovies.set(String(m.id), m); });
+
+    const sharedMovies = [];
+    const seen = new Set();
+    [...Object.values(otherData.history || {}), ...Object.values(otherData.watchlist || {})].forEach(m => {
+      if (m && m.id && myMovies.has(String(m.id)) && !seen.has(String(m.id))) {
+        seen.add(String(m.id));
+        sharedMovies.push(m);
+      }
+    });
+
+    const myFavs = new Set(String(myData.favMovies || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean));
+    const otherFavs = String(otherData.favMovies || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    const sharedFavs = otherFavs.filter(f => myFavs.has(f)).length;
+
+    const sameFaction = !!(myData.yol && otherData.yol && myData.yol === otherData.yol);
+    let score = 18 + Math.min(48, sharedMovies.length * 14) + Math.min(20, sharedFavs * 10) + (sameFaction ? 13 : 0);
+    if (!sharedMovies.length && !sharedFavs && !sameFaction) score = Math.min(34, 15 + ((myMovies.size + Object.keys(otherData.history || {}).length) % 16));
+    score = Math.min(99, Math.max(12, score));
+
+    const verdict = score >= 80
+      ? '🔥 AYNI SİNEMA KANI — YERALTI RUH İKİZİ!'
+      : score >= 58
+        ? '⚡ GÜÇLÜ SİNEFİL UYUMU — ORTAK KÜLT ZEVK'
+        : score >= 36
+          ? '🎬 İLGİNÇ KESİŞİMLER — BİRBİRİNİZE DOSYA ÖNERİN'
+          : '🕶️ FARKLI DÜNYALAR — KEŞFEDİLECEK YENİ ARŞİVLER';
+
+    card.classList.remove('hidden');
+    if (scoreEl) scoreEl.textContent = `${score}%`;
+    if (barEl) barEl.style.width = `${score}%`;
+    if (verdictEl) verdictEl.textContent = verdict + (sameFaction ? ' · AYNI YOLDAŞ' : '');
+    if (sharedEl) {
+      if (sharedMovies.length) {
+        sharedEl.innerHTML = sharedMovies.slice(0, 6).map(m =>
+          `<button onclick="openMovieInHub('${m.id}', '${escapeAttr(m.media_type || 'movie')}')" class="font-mono text-[10px] px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition-colors">✓ ${escapeHtml(m.title || m.name || 'Dosya')}</button>`
+        ).join('');
+      } else {
+        sharedEl.innerHTML = '<span class="font-mono text-[10px] text-zinc-500">Henüz ortak izlenen dosya kaydı yok.</span>';
+      }
+    }
+  });
+}
+
+function openProfileTrophiesModal() {
+  if (!targetUserData || typeof ACHIEVEMENTS_CATALOG === 'undefined') return;
+  _profileAchCat = 'all';
+  const titleEl = document.getElementById('ptm-title');
+  if (titleEl) titleEl.innerHTML = `🏆 ${escapeHtml(targetNick.toUpperCase())} <span class="text-purple-400">KUPALARI</span>`;
+  renderProfileTrophiesModal();
+  openBackdropModal('profile-trophies-modal');
+}
+
+function closeProfileTrophiesModal() {
+  closeBackdropModal('profile-trophies-modal');
+}
+
+function setProfileTrophyCat(catId) {
+  _profileAchCat = catId || 'all';
+  renderProfileTrophiesModal();
+}
+
+function renderProfileTrophiesModal() {
+  const bar = document.getElementById('ptm-filter-bar');
+  const grid = document.getElementById('ptm-grid');
+  const countEl = document.getElementById('ptm-count');
+  if (!bar || !grid) return;
+
+  const unlockedMap = (targetUserData && targetUserData.achievements) ? targetUserData.achievements : {};
+  const unlockedTotal = ACHIEVEMENTS_CATALOG.filter(a => !!unlockedMap[a.id]).length;
+  if (countEl) countEl.textContent = `${unlockedTotal} / ${ACHIEVEMENTS_CATALOG.length}`;
+
+  bar.innerHTML = ACHIEVEMENT_CATEGORIES.map(c => {
+    const active = _profileAchCat === c.id;
+    const catList = c.id === 'all' ? ACHIEVEMENTS_CATALOG : ACHIEVEMENTS_CATALOG.filter(a => a.cat === c.id);
+    const catUnlocked = catList.filter(a => !!unlockedMap[a.id]).length;
+    return `
+      <button type="button" onclick="setProfileTrophyCat('${c.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] sm:text-[11px] border transition-colors ${
+        active
+          ? 'bg-purple-600/35 border-purple-400 text-white font-bold shadow-[0_0_16px_rgba(147,51,234,0.3)]'
+          : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'
+      }">${c.label} <span class="opacity-75">(${catUnlocked}/${catList.length})</span></button>
+    `;
+  }).join('');
+
+  const list = (_profileAchCat === 'all' ? [...ACHIEVEMENTS_CATALOG] : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _profileAchCat));
+  list.sort((a, b) => {
+    const uDiff = (unlockedMap[b.id] ? 1 : 0) - (unlockedMap[a.id] ? 1 : 0);
+    if (uDiff !== 0) return uDiff;
+    return (PROFILE_RARITY_ORDER[b.tier] || 0) - (PROFILE_RARITY_ORDER[a.tier] || 0);
+  });
+
+  grid.innerHTML = list.map(a => {
+    const info = unlockedMap[a.id];
+    const isUnlocked = !!info;
+    const [tLbl, tCol] = PROFILE_TIER_META[a.tier] || PROFILE_TIER_META.common;
+    const dt = (isUnlocked && info.unlockedAt)
+      ? new Date(info.unlockedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
+      : 'KİLİTLİ';
+    return `
+      <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
+        isUnlocked
+          ? `bg-[#120b1f] trophy-${a.tier}`
+          : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]'
+      }">
+        <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${isUnlocked ? a.icon : '🔒'}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(a.name)}</h4>
+            <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLbl}</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-snug mt-1">${escapeHtml(a.desc)}</p>
+          <p class="font-mono text-[9px] mt-2 ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : 'HENÜZ AÇILMADI'}</p>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeFollowList();
     closeCollectionView();
     closeProfileSettings();
     closeRanksModal();
+    closeProfileTrophiesModal();
   }
 });
 

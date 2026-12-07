@@ -569,6 +569,86 @@ function playSfx(preset, volumeScale = 1.0) {
       brass(98.0, 0.70, 2.2, 0.26, 950);
       brass(116.54, 1.15, 1.9, 0.22, 1150);
       break;
+    case 'hotline': // Hotline Miami 1989: VHS Tracking Static + Driving Outrun Synthwave Bass + Gated Snare!
+      filteredNoise(0, 0.22, 3200, 0.18, 'bandpass');
+      [0, 0.24, 0.48, 0.72, 0.96, 1.20, 1.44].forEach((tOff, idx) => {
+        const notes = [110, 110, 130.81, 146.83, 110, 164.81, 146.83];
+        tone(notes[idx % notes.length], 'sawtooth', tOff, 0.22, 0.24);
+        if (idx % 2 === 0) drum(tOff, 130, 38, 0.25, 0.44);
+        else filteredNoise(tOff, 0.16, 2100, 0.28, 'bandpass');
+      });
+      brass(220.0, 0.96, 0.95, 0.22, 2400);
+      brass(329.63, 1.18, 0.95, 0.18, 2800);
+      break;
+    case 'nerv': // Evangelion NERV Alert: Twin Pattern-Blue Alarm Klaxon + A.T. Field Sub-Impact!
+      [0.0, 0.48, 0.96].forEach(tOff => {
+        tone(880, 'sawtooth', tOff, 0.22, 0.22, 620);
+        tone(620, 'square', tOff + 0.18, 0.20, 0.14, 880);
+      });
+      drum(1.38, 160, 28, 0.78, 0.56);
+      brass(110.0, 1.42, 1.8, 0.26, 1750);
+      brass(164.81, 1.56, 1.65, 0.22, 2200);
+      break;
+    case 'bloodborne': // Bloodborne: Gothic Yharnam Cathedral Bell + Abyssal Choir Brass!
+      tone(164.81, 'sine', 0, 2.4, 0.30, 163.5);
+      tone(329.63, 'triangle', 0, 1.7, 0.18);
+      drum(0.35, 130, 28, 0.72, 0.52);
+      brass(82.41, 0.42, 2.3, 0.26, 980);
+      brass(123.47, 0.78, 2.0, 0.22, 1320);
+      brass(130.81, 1.25, 1.8, 0.24, 1550);
+      break;
+    case 'zawarudo': // JoJo ZA WARUDO: Iconic Time-Stop Bass Drop Sweep + Tick Freeze!
+      tone(520, 'sawtooth', 0, 0.85, 0.30, 28);
+      tone(260, 'square', 0.04, 0.85, 0.18, 24);
+      filteredNoise(0.05, 0.75, 1600, 0.28, 'lowpass');
+      drum(0.86, 170, 24, 0.95, 0.58);
+      [1.25, 1.55, 1.88].forEach(tOff => tone(1200, 'triangle', tOff, 0.04, 0.16, 480));
+      break;
+    case 'spiderverse': // Spider-Verse: Multiverse Glitch Scratch + Boom-Bap Drop!
+      filteredNoise(0, 0.16, 4200, 0.28, 'bandpass');
+      tone(740, 'sawtooth', 0.08, 0.14, 0.20, 180);
+      tone(220, 'sawtooth', 0.26, 0.16, 0.22, 820);
+      drum(0.45, 145, 34, 0.52, 0.54);
+      drum(0.95, 135, 32, 0.55, 0.50);
+      brass(196.0, 0.48, 0.55, 0.22, 2200);
+      brass(293.66, 0.98, 1.15, 0.24, 2600);
+      break;
+    case 'silenthill': // Silent Hill: Haunting Descending Air-Raid Siren + Rusty Clang!
+      tone(660, 'sawtooth', 0.0, 1.9, 0.22, 240);
+      tone(664, 'triangle', 0.0, 1.9, 0.16, 238);
+      filteredNoise(0.3, 1.5, 920, 0.20, 'bandpass');
+      drum(1.25, 190, 32, 0.65, 0.52);
+      break;
+    case 'dune': // Dune: Shai-Hulud Seismic Rumble + Mystical Desert Choir Drone!
+      tone(58, 'sawtooth', 0, 2.2, 0.32, 34);
+      filteredNoise(0, 1.9, 460, 0.28, 'lowpass');
+      drum(0.35, 110, 26, 0.95, 0.55);
+      brass(146.83, 0.5, 2.2, 0.24, 1150);
+      tone(293.66, 'sine', 0.9, 1.9, 0.18, 311.13);
+      break;
+    case 'samurai': // Samurai: Razor Katana Unsheathe + Iaido Slash + War Taiko!
+      filteredNoise(0.05, 0.35, 5400, 0.32, 'highpass');
+      tone(1980, 'sine', 0.05, 0.32, 0.18, 920);
+      filteredNoise(0.55, 0.28, 2200, 0.34, 'bandpass');
+      drum(0.75, 145, 34, 0.65, 0.55);
+      drum(1.15, 130, 32, 0.60, 0.46);
+      break;
+    case 'cosmic': // Interstellar: Monumental Church Pipe Organ Chord Swell!
+      [65.41, 130.81, 196.0, 246.94, 329.63].forEach((f, idx) => {
+        brass(f, 0.08 + idx * 0.12, 2.6, 0.16, 1800);
+        tone(f * 2, 'sine', 0.18 + idx * 0.12, 2.4, 0.10);
+      });
+      drum(0.95, 95, 24, 0.95, 0.48);
+      break;
+    case 'mgs': // Metal Gear Solid: Iconic [ ! ] Alert Chime + Codec Ring!
+      tone(1567.98, 'square', 0.0, 0.14, 0.26);
+      tone(2093.0, 'sawtooth', 0.04, 0.32, 0.24, 1396.9);
+      drum(0.06, 160, 42, 0.35, 0.48);
+      [0.75, 1.05, 1.35].forEach(tOff => {
+        tone(987.77, 'sine', tOff, 0.14, 0.20);
+        tone(1318.51, 'sine', tOff + 0.06, 0.14, 0.18);
+      });
+      break;
     default:
       tone(520, 'sine', 0, 0.15, 0.18);
   }
@@ -734,6 +814,8 @@ function progressTask(taskId, amount = 1) {
           if (!data.infiniteKarma) updates.karma = (data.karma || 0) + t.karma;
           database.ref(`kullanicilar/${safeNick}`).update(updates);
           logKarmaEvent('görev', t.karma, `Görev Tamamlandı: ${t.desc}`);
+          playSfx('win');
+          spawnConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.28, ['#facc15', '#38bdf8', '#4ade80', '#ffffff'], 42);
           showToast(`GÖREV TAMAMLANDI: +${t.karma} KARMA`, true);
         } else {
           database.ref(`kullanicilar/${safeNick}/dailyData/tasks/${index}`).set(t);
@@ -756,6 +838,10 @@ const Ranks = {
   mafia: { 0: 'Sokak Faresi', 500: 'Tetikçi', 1000: 'Tahsildar', 5000: 'Capo', 25000: 'Consigliere', 100000: 'Underboss', 250000: 'Don', 500000: 'Capo dei capi', 1000000: 'Yeraltı Baronu' },
   jojo: { 0: 'Sıradan Biri', 500: 'Hamon Çaylağı', 1000: 'Stand Kullanıcısı', 5000: 'Stand Ustası', 25000: 'Ok Taşıyıcısı', 100000: 'Requiem Sahibi', 250000: 'Zaman Bükücü', 500000: 'Evren Sıfırlayıcı', 1000000: 'Wonder of U' },
   lejyon: { 0: 'Tiro (Acemi)', 500: 'Lejyoner', 1000: 'Optio', 5000: 'Centurion', 25000: 'Primus Pilus', 100000: 'Tribunus Laticlavius', 250000: 'Praefectus Castrorum', 500000: 'Legatus', 1000000: 'Caesar' },
+  dune: { 0: 'Çöl Göçebesi', 500: 'Su Taşıyıcısı', 1000: 'Fedaykin', 5000: 'Fremen Savaşçısı', 25000: 'Sietch Naibi', 100000: 'Bene Gesserit', 250000: 'Mentat', 500000: "Muad'Dib", 1000000: 'Kwisatz Haderach' },
+  samurai: { 0: 'Köylü', 500: 'Ashigaru', 1000: 'Çırak Ronin', 5000: 'Gezgin Kılıç', 25000: 'Dojo Ustası', 100000: 'Hatamoto', 250000: 'Kensei', 500000: "Shogun'un Gölgesi", 1000000: 'Musashi' },
+  cosmic: { 0: 'Yıldız Gözlemcisi', 500: 'Kozmonot', 1000: 'Olay Ufku Yolcusu', 5000: 'Monolit Kaşifi', 25000: "R'lyeh Rahibi", 100000: 'Zaman Yolcusu', 250000: 'Yıldız Mimarı', 500000: 'Kadim Varlık', 1000000: 'Gargantua' },
+  metalgear: { 0: 'Acemi Ajan', 500: 'Saha Gözcüsü', 1000: 'FOXHOUND Adayı', 5000: 'Sabotajcı', 25000: 'Hayalet Operatör', 100000: 'Solid', 250000: 'Venom', 500000: 'Naked Snake', 1000000: 'Big Boss' },
   none: { 0: 'Çaylak', 500: 'Müdavim', 1000: 'Sinefil', 5000: 'Kült İzleyici', 25000: 'Yeraltı Baronu', 100000: 'Sinema İlahı', 250000: 'Vizyoner', 500000: 'Başyapıt', 1000000: 'Kadavraflix Efsanesi' }
 };
 
@@ -792,6 +878,37 @@ function isCapstoneUnlocked(item, userData) {
   if (!userData) return false;
   const hasMaxKarma = !!userData.infiniteKarma || (Number(userData.karma) || 0) >= 1000000;
   return userData.yol === item.exclusiveFaction && hasMaxKarma;
+}
+
+function getNextRankProgress(karma, yol, isInfinite = false) {
+  const key = (yol && Ranks[yol]) ? yol : 'none';
+  const thresholds = [0, 500, 1000, 5000, 25000, 100000, 250000, 500000, 1000000];
+  const val = Number(karma) || 0;
+  if (isInfinite || val >= 1000000) {
+    return {
+      currentRank: Ranks[key][1000000],
+      nextRank: null,
+      nextThreshold: 1000000,
+      pct: 100,
+      remaining: 0,
+      isMax: true
+    };
+  }
+  let curIdx = 0;
+  for (let i = 0; i < thresholds.length; i++) {
+    if (val >= thresholds[i]) curIdx = i;
+  }
+  const prevThr = thresholds[curIdx];
+  const nextThr = thresholds[curIdx + 1] || 1000000;
+  const pct = Math.max(0, Math.min(100, Math.round(((val - prevThr) / Math.max(1, nextThr - prevThr)) * 100)));
+  return {
+    currentRank: Ranks[key][prevThr],
+    nextRank: Ranks[key][nextThr],
+    nextThreshold: nextThr,
+    pct,
+    remaining: Math.max(0, nextThr - val),
+    isMax: false
+  };
 }
 
 /* ==========================================================================
@@ -1072,6 +1189,92 @@ function getThemeAvatarOverlay(themeId) {
         <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#facc15; border:1.5px solid #09090b; color:#09090b; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 10px; white-space:nowrap; z-index:27; box-shadow:0 0 16px rgba(250,204,21,0.75);">⚡ SANDEVISTAN</div>`;
     }
 
+    case 'hotline-miami': {
+      // PREMIUM HOTLINE MIAMI 1989 FRAME: Neon Sunset Sun Crest + Palm Silhouettes + VHS Tag!
+      const gHm = _nextSvgId('hmf');
+      return `
+        <svg viewBox="0 0 164 88" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:146px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 16px rgba(236,72,153,0.8));">
+          <defs><linearGradient id="${gHm}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
+          <path d="M 38 74 A 44 44 0 0 1 126 74 Z" fill="url(#${gHm})" opacity="0.92"/>
+          <line x1="36" y1="54" x2="128" y2="54" stroke="#090314" stroke-width="3"/>
+          <line x1="36" y1="64" x2="128" y2="64" stroke="#090314" stroke-width="4"/>
+          <path d="M 22 76 Q 32 46 24 26 M 24 26 Q 10 22 4 32 M 24 26 Q 38 18 46 28" stroke="#090314" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M 142 76 Q 132 46 140 26 M 140 26 Q 154 22 160 32 M 140 26 Q 126 18 118 28" stroke="#090314" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#be185d,#0891b2); border:1.5px solid #22d3ee; color:#ffffff; font-family:'Bebas Neue',sans-serif; font-size:12px; letter-spacing:0.24em; padding:1px 11px; white-space:nowrap; z-index:27; box-shadow:0 0 16px rgba(236,72,153,0.75);">🌴 MIAMI 1989</div>`;
+    }
+
+    case 'drive-scorpion': {
+      // PREMIUM DRIVE SCORPION FRAME: Embroidered Golden Satin Scorpion Crest + Midnight LA Neon Rim!
+      return `
+        <svg viewBox="0 0 140 80" style="position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:124px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 14px rgba(250,204,21,0.75));">
+          <path d="M 70 68 C 70 46, 56 32, 70 12 C 80 18, 76 30, 68 32" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="70" cy="52" rx="12" ry="16" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
+          <path d="M 58 46 C 36 38, 28 24, 42 18 M 82 46 C 104 38, 112 24, 98 18" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 56 54 L 38 62 M 84 54 L 102 62 M 58 62 L 42 72 M 82 62 L 98 72" stroke="#ca8a04" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#180914; border:1.5px solid #f43f5e; color:#facc15; font-family:'Playfair Display',serif; font-style:italic; font-size:10px; font-weight:900; letter-spacing:0.22em; padding:2px 12px; white-space:nowrap; z-index:27; box-shadow:0 0 16px rgba(244,63,94,0.65);">REAL HUMAN BEAN</div>`;
+    }
+
+    case 'black-lodge': {
+      // PREMIUM TWIN PEAKS BLACK LODGE FRAME: Crimson Velvet Drapes + Golden Owl Cave Diamond + Chevron Band!
+      return `
+        <svg viewBox="0 0 160 80" style="position:absolute; top:-38px; left:50%; transform:translateX(-50%); width:146px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 16px rgba(185,28,28,0.8));">
+          <path d="M 10 74 Q 26 24 80 14 Q 134 24 150 74 L 132 74 Q 120 36 80 30 Q 40 36 28 74 Z" fill="#991b1b" stroke="#dc2626" stroke-width="2"/>
+          <!-- Iconic Twin Peaks Owl Cave Glyph -->
+          <polygon points="80,8 96,26 80,44 64,26" fill="none" stroke="#fef08a" stroke-width="2.4"/>
+          <path d="M 52 26 L 64 26 M 96 26 L 108 26 M 62 12 L 71 19 M 98 12 L 89 19" stroke="#fef08a" stroke-width="2"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:repeating-linear-gradient(135deg,#09090b 0 6px,#f8fafc 6px 12px); border:2px solid #dc2626; padding:2px 10px; white-space:nowrap; z-index:27;"><span style="background:#090203;color:#fef2f2;font-family:'Cinzel',serif;font-size:9px;font-weight:900;letter-spacing:0.2em;padding:1px 6px;">BLACK LODGE</span></div>`;
+    }
+
+    case 'bloodborne-yharnam': {
+      // PREMIUM BLOODBORNE FRAME: Gothic Hunter Tricorne + Blazing Crimson Hunter's Mark!
+      return `
+        <svg viewBox="0 0 160 88" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:146px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 16px rgba(190,18,60,0.75));">
+          <path d="M 10 64 Q 44 20 80 12 Q 116 20 150 64 Q 112 52 80 62 Q 48 52 10 64 Z" fill="#181216" stroke="#9f1239" stroke-width="2.2"/>
+          <path d="M 80 22 L 80 56 M 68 32 L 80 22 L 92 32 M 72 44 L 80 36 L 88 44" stroke="#f43f5e" stroke-width="2.6" fill="none" style="filter:drop-shadow(0 0 8px #f43f5e);"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#19040a; border:1.5px solid #f43f5e; color:#ffe4e6; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 10px; white-space:nowrap; z-index:27;">FEAR THE OLD BLOOD</div>`;
+    }
+
+    case 'silent-hill-fog': {
+      // PREMIUM SILENT HILL FRAME: Glowing Halo of the Sun Occult Ring + Rusty Steel Corners!
+      return `
+        <svg viewBox="0 0 160 160" style="position:absolute; inset:-16px; width:calc(100% + 32px); height:calc(100% + 32px); pointer-events:none; z-index:25; animation:steelBallSpin 28s linear infinite; filter:drop-shadow(0 0 10px rgba(234,88,12,0.75));">
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="10 6"/>
+          <circle cx="80" cy="80" r="61" fill="none" stroke="#f97316" stroke-width="1.4" opacity="0.7"/>
+          <circle cx="80" cy="18" r="7" fill="none" stroke="#f97316" stroke-width="2"/>
+          <circle cx="28" cy="112" r="7" fill="none" stroke="#f97316" stroke-width="2"/>
+          <circle cx="132" cy="112" r="7" fill="none" stroke="#f97316" stroke-width="2"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#1c1917; border:1.5px solid #ea580c; color:#fdba74; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:800; letter-spacing:0.18em; padding:2px 9px; white-space:nowrap; z-index:27;">OTHERWORLD</div>`;
+    }
+
+    case 'matrix-zion': {
+      // PREMIUM MATRIX SOURCE CODE FRAME: Neo Rimless Shades + Red/Blue Pill Crest!
+      return `
+        <svg viewBox="0 0 144 58" style="position:absolute; top:-30px; left:50%; transform:translateX(-50%); width:126px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 12px rgba(34,197,94,0.85));">
+          <path d="M 16 26 Q 42 14 66 26 Q 44 40 16 26 Z" fill="#020804" stroke="#4ade80" stroke-width="2"/>
+          <path d="M 128 26 Q 102 14 78 26 Q 100 40 128 26 Z" fill="#020804" stroke="#4ade80" stroke-width="2"/>
+          <path d="M 65 26 Q 72 20 79 26" stroke="#4ade80" stroke-width="2" fill="none"/>
+          <rect x="34" y="42" width="18" height="8" rx="4" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+          <rect x="92" y="42" width="18" height="8" rx="4" fill="#3b82f6" stroke="#ffffff" stroke-width="1"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#020804; border:1.5px solid #22c55e; color:#4ade80; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:800; letter-spacing:0.22em; padding:2px 10px; white-space:nowrap; z-index:27;">THERE IS NO SPOON</div>`;
+    }
+
+    case 'spider-verse': {
+      // PREMIUM SPIDER-VERSE FRAME: Chromatic Glitch Multiverse Portal + Comic Halftone Corner!
+      return `
+        <svg viewBox="0 0 160 160" style="position:absolute; inset:-15px; width:calc(100% + 30px); height:calc(100% + 30px); pointer-events:none; z-index:25;">
+          <rect x="8" y="8" width="144" height="144" rx="16" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="18 8" transform="translate(-3,-2)"/>
+          <rect x="8" y="8" width="144" height="144" rx="16" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="18 8" transform="translate(3,2)"/>
+          <polygon points="80,2 90,14 70,14" fill="#facc15" stroke="#09090b" stroke-width="1.5"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#be185d,#4c1d95,#0284c7); border:1.5px solid #38bdf8; color:#ffffff; font-family:'Bebas Neue',sans-serif; font-size:12px; letter-spacing:0.22em; padding:1px 11px; white-space:nowrap; z-index:27;">EARTH-1610 // GLITCH</div>`;
+    }
+
     /* --- 8 FACTION 1M CAPSTONE BUILT-IN FRAMES --- */
     case 'cap-sw-theme': return _renderCapstoneFrameSvg('sw');
     case 'cap-fo-theme': return _renderCapstoneFrameSvg('fo');
@@ -1081,12 +1284,45 @@ function getThemeAvatarOverlay(themeId) {
     case 'cap-mafia-theme': return _renderCapstoneFrameSvg('mafia');
     case 'cap-jojo-theme': return _renderCapstoneFrameSvg('jojo');
     case 'cap-lejyon-theme': return _renderCapstoneFrameSvg('lejyon');
+    case 'cap-dune-theme': return _renderCapstoneFrameSvg('dune');
+    case 'cap-samurai-theme': return _renderCapstoneFrameSvg('samurai');
+    case 'cap-cosmic-theme': return _renderCapstoneFrameSvg('cosmic');
+    case 'cap-mgs-theme': return _renderCapstoneFrameSvg('metalgear');
     /* --- TOP 3 LEADERBOARD PRESTIGE BUILT-IN FRAMES --- */
     case 'top1-king-theme': return _renderTop3FrameSvg(1);
     case 'top2-honorable-theme': return _renderTop3FrameSvg(2);
     case 'top3-prince-theme': return _renderTop3FrameSvg(3);
+    /* --- 62/62 ACHIEVEMENT PLATINUM COMPLETION BUILT-IN FRAME --- */
+    case 'theme-ach-platinum': return _renderMilestoneFrameSvg('platinum62');
     default: return '';
   }
+}
+
+function _renderMilestoneFrameSvg(kind) {
+  const gId = _nextSvgId('msf');
+  if (kind === 'platinum62') {
+    return `
+      <svg viewBox="0 0 176 96" style="position:absolute; top:-48px; left:50%; transform:translateX(-50%); width:154px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 20px rgba(232,121,249,0.9));">
+        <defs><linearGradient id="${gId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#38bdf8"/><stop offset="70%" stop-color="#e879f9"/><stop offset="100%" stop-color="#facc15"/></linearGradient></defs>
+        <ellipse cx="88" cy="24" rx="58" ry="12" fill="none" stroke="url(#${gId})" stroke-width="3"/>
+        <path d="M 62 72 L 54 34 L 74 48 L 88 18 L 102 48 L 122 34 L 114 72 Z" fill="#0f071f" stroke="url(#${gId})" stroke-width="2.6"/>
+        <polygon points="88,36 96,48 88,60 80,48" fill="url(#${gId})" stroke="#ffffff" stroke-width="1.2"/>
+        <circle cx="30" cy="24" r="5" fill="#38bdf8"/><circle cx="146" cy="24" r="5" fill="#e879f9"/>
+      </svg>
+      <div style="position:absolute; inset:-7px; border-radius:14px; border:2px solid rgba(232,121,249,0.72); box-shadow:0 0 28px rgba(56,189,248,0.5), inset 0 0 18px rgba(232,121,249,0.35); pointer-events:none; z-index:24;"></div>
+      <div style="position:absolute; bottom:-15px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#082f49,#581c87,#881337); border:1.5px solid #f8fafc; color:#ffffff; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 11px; white-space:nowrap; z-index:27; box-shadow:0 0 20px rgba(232,121,249,0.85);">🏆 %100 PLATİN KADAVRA</div>`;
+  }
+  // 30-Achievement Milestone Crown Frame: Golden-Amethyst Laurel Trophy Crown
+  return `
+    <svg viewBox="0 0 168 88" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:148px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 16px rgba(192,132,252,0.85));">
+      <defs><linearGradient id="${gId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#f43f5e"/></linearGradient></defs>
+      <path d="M 18 70 C 14 34, 42 16, 72 22 C 50 28, 36 44, 34 68 Z" fill="url(#${gId})" stroke="#3b0764" stroke-width="1.4"/>
+      <path d="M 150 70 C 154 34, 126 16, 96 22 C 118 28, 132 44, 134 68 Z" fill="url(#${gId})" stroke="#3b0764" stroke-width="1.4"/>
+      <path d="M 70 28 L 98 28 L 92 52 Q 84 60 76 52 Z" fill="#facc15" stroke="#713f12" stroke-width="1.6"/>
+      <rect x="78" y="56" width="12" height="10" rx="2" fill="#eab308"/>
+      <polygon points="84,8 87,16 95,16 89,21 91,28 84,24 77,28 79,21 73,16 81,16" fill="#fef08a"/>
+    </svg>
+    <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#3b0764,#881337,#3b0764); border:1.5px solid #e879f9; color:#fdf4ff; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 10px; white-space:nowrap; z-index:27;">🏆 30 KUPA EFSANESİ</div>`;
 }
 
 function _renderTop3FrameSvg(rankNum) {
@@ -1277,6 +1513,49 @@ function _renderCapstoneFrameSvg(faction) {
         </svg>
         <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#7f1d1d,#991b1b,#7f1d1d); border:1.5px solid #facc15; color:#fef08a; font-family:'Cinzel',serif; font-size:10px; font-weight:900; letter-spacing:0.22em; padding:2px 12px; white-space:nowrap; z-index:27;">SPQR // CAESAR</div>`;
     }
+    case 'dune': {
+      return `
+        <svg viewBox="0 0 160 88" style="position:absolute; top:-42px; left:50%; transform:translateX(-50%); width:146px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 16px rgba(56,189,248,0.8));">
+          <!-- Twin Desert Moons + Eyes of Ibad Blue Spice Visor + Crossed Crysknives -->
+          <circle cx="80" cy="30" r="22" fill="#b45309" opacity="0.55" stroke="#fde68a" stroke-width="1.5"/>
+          <path d="M 24 62 Q 52 38 74 56 Q 52 68 24 62 Z M 136 62 Q 108 38 86 56 Q 108 68 136 62 Z" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.8" style="filter:drop-shadow(0 0 12px #38bdf8);"/>
+          <path d="M 18 76 L 54 14 M 142 76 L 106 14" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#451a03,#0c4a6e,#451a03); border:1.5px solid #38bdf8; color:#e0f2fe; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 11px; white-space:nowrap; z-index:27;">KWISATZ HADERACH</div>`;
+    }
+    case 'samurai': {
+      return `
+        <svg viewBox="0 0 164 92" style="position:absolute; top:-48px; left:50%; transform:translateX(-50%); width:150px; pointer-events:none; z-index:26; filter:drop-shadow(0 6px 16px rgba(225,29,72,0.75));">
+          <!-- Kensei Kabuto Helmet + Golden Crescent Maedate + Crossed Katanas -->
+          <path d="M 24 80 L 140 16 M 140 80 L 24 16" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 38 72 C 44 36, 120 36, 126 72 Z" fill="#18181b" stroke="#e11d48" stroke-width="2.4"/>
+          <path d="M 48 44 Q 82 6 116 44 Q 82 28 48 44 Z" fill="#facc15" stroke="#713f12" stroke-width="1.4"/>
+          <circle cx="82" cy="54" r="7" fill="#e11d48"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#140709; border:1.5px solid #f43f5e; color:#fafaf9; font-family:'Noto Serif JP',serif; font-size:10px; font-weight:900; letter-spacing:0.24em; padding:2px 11px; white-space:nowrap; z-index:27;">剣聖 // MUSASHI</div>`;
+    }
+    case 'cosmic': {
+      return `
+        <svg viewBox="0 0 176 96" style="position:absolute; top:-46px; left:50%; transform:translateX(-50%); width:158px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 18px rgba(129,140,248,0.85));">
+          <!-- Gargantua Glowing Black Hole Accretion Disk + 2001 Monolith -->
+          <ellipse cx="88" cy="48" rx="76" ry="18" fill="none" stroke="#fb923c" stroke-width="4" opacity="0.85"/>
+          <ellipse cx="88" cy="48" rx="64" ry="12" fill="none" stroke="#a5b4fc" stroke-width="2"/>
+          <circle cx="88" cy="48" r="24" fill="#020206" stroke="#fed7aa" stroke-width="2.6"/>
+          <rect x="83" y="14" width="10" height="24" fill="#09090b" stroke="#c7d2fe" stroke-width="1.2"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#1e1b4b,#020208,#431407); border:1.5px solid #818cf8; color:#eef2ff; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 11px; white-space:nowrap; z-index:27;">✦ GARGANTUA ✦</div>`;
+    }
+    case 'metalgear': {
+      return `
+        <svg viewBox="0 0 160 88" style="position:absolute; top:-42px; left:50%; transform:translateX(-50%); width:144px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 14px rgba(45,212,191,0.75));">
+          <!-- Big Boss Tactical Bandana + Alert Exclamation Emblem -->
+          <path d="M 24 52 L 136 52 L 132 68 L 28 68 Z" fill="#1e293b" stroke="#2dd4bf" stroke-width="2"/>
+          <path d="M 134 56 Q 152 68 156 86 M 132 64 Q 146 76 144 88" stroke="#0f766e" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <rect x="75" y="10" width="10" height="26" rx="3" fill="#ef4444" stroke="#fef08a" stroke-width="1.4" style="filter:drop-shadow(0 0 10px #ef4444);"/>
+          <circle cx="80" cy="44" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>
+        </svg>
+        <div style="position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:#041414; border:1.5px solid #2dd4bf; color:#5eead4; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:900; letter-spacing:0.22em; padding:2px 10px; white-space:nowrap; z-index:27;">[ ! ] BIG BOSS</div>`;
+    }
     default:
       return '';
   }
@@ -1353,6 +1632,41 @@ const karmaMarketItems = {
       desc: 'Parlayan Fringe sembolleri (El, Elma, Denizatı, Yaprak), paralel evren frekans dalgaları ve Kuantum Observer Fedora çerçevesi.',
       chatColor: '#94a3b8', chatPrefix: '👁️', previewGradient: 'radial-gradient(circle at 30% 30%, #1e293b 0%, #030712 75%)', accentHex: '#38bdf8'
     },
+    {
+      id: 'hotline-miami', name: 'Hotline Miami: 1989 Synthwave', tag: 'OUTRUN 1989', icon: '🌴', price: 1450000,
+      desc: 'Kayan 3D synthwave neon ızgara, 1989 Miami gün batımı, palmiye silüetleri ve yerleşik Neon Gün Batımı çerçevesi!',
+      chatColor: '#22d3ee', chatPrefix: '🌴', previewGradient: 'linear-gradient(135deg, #be185d 0%, #4c1d95 52%, #0891b2 100%)', accentHex: '#ec4899'
+    },
+    {
+      id: 'drive-scorpion', name: 'Drive: Midnight Scorpion', tag: 'NIGHTCALL LA', icon: '🦂', price: 1550000,
+      desc: 'Gece Los Angeles otoyol ışık izleri, neon pembe-kehribar bokeh atmosferi ve Altın Akrep ceket çerçevesi!',
+      chatColor: '#facc15', chatPrefix: '🦂', previewGradient: 'linear-gradient(135deg, #4c0519 0%, #1c1026 55%, #422006 100%)', accentHex: '#f43f5e'
+    },
+    {
+      id: 'black-lodge', name: 'Twin Peaks: The Black Lodge', tag: 'RED ROOM // LYNCH', icon: '🦉', price: 1650000,
+      desc: 'Hipnotik siyah-beyaz zikzak zemin dalgaları, kızıl kadife perdeler ve Baykuş Mağarası mühür çerçevesi!',
+      chatColor: '#ef4444', chatPrefix: '🦉', previewGradient: 'radial-gradient(circle at 50% 25%, #991b1b 0%, #1c0406 60%, #050102 100%)', accentHex: '#dc2626'
+    },
+    {
+      id: 'bloodborne-yharnam', name: 'Bloodborne: Yharnam Blood Moon', tag: 'PALEBLOOD SKY', icon: '🩸', price: 2600000,
+      desc: 'Dev kızıl Kan Ayı, gotik Yharnam katedral silüeti, süzülen kan külleri ve Avcı Şapkası çerçevesi!',
+      chatColor: '#f43f5e', chatPrefix: '🩸', previewGradient: 'radial-gradient(circle at 50% 28%, #881337 0%, #1c040b 58%, #070204 100%)', accentHex: '#e11d48'
+    },
+    {
+      id: 'silent-hill-fog', name: 'Silent Hill: Otherworld Fog', tag: 'OTHERWORLD SIREN', icon: '🌫️', price: 2200000,
+      desc: 'Katmanlı sis bulutları, yağan kül taneleri, paslı sanayi parıltısı ve dönen Halo of the Sun çerçevesi!',
+      chatColor: '#fb923c', chatPrefix: '🌫️', previewGradient: 'linear-gradient(135deg, #292524 0%, #431407 52%, #0c0a09 100%)', accentHex: '#ea580c'
+    },
+    {
+      id: 'matrix-zion', name: 'The Matrix: Source Code', tag: 'DIGITAL RAIN', icon: '🟩', price: 2400000,
+      desc: 'Derinlikli 3 katmanlı gerçek zamanlı Matrix kod yağmuru ve Neo Gözlüğü + Kırmızı/Mavi Hap çerçevesi!',
+      chatColor: '#4ade80', chatPrefix: '🟩', previewGradient: 'radial-gradient(circle at 30% 30%, #064e3b 0%, #021409 65%, #010602 100%)', accentHex: '#22c55e'
+    },
+    {
+      id: 'spider-verse', name: 'Spider-Verse: Multiverse Glitch', tag: 'EARTH-1610', icon: '🕷️', price: 2950000,
+      desc: 'Ben-Day çizgi roman dokusu, mor-pembe-camgöbeği boyut yarıkları ve Çoklu Evren Glitch çerçevesi!',
+      chatColor: '#38bdf8', chatPrefix: '🕷️', previewGradient: 'linear-gradient(135deg, #be185d 0%, #4c1d95 50%, #0369a1 100%)', accentHex: '#ec4899'
+    },
     /* --- 8 FACTION 1M CAPSTONE EXCLUSIVE THEMES (NOT FOR SALE!) --- */
     {
       id: 'cap-sw-theme', name: 'Mortis: Kozmik Denge', tag: 'GÜCÜN YOLU 1M', icon: '✨', price: null,
@@ -1401,6 +1715,36 @@ const karmaMarketItems = {
       exclusiveFaction: 'lejyon', exclusiveRankLabel: "Caesar'a Özel",
       desc: 'İmparatorluk kızıl-altın sütun silüetleri, Kolezyum kıvılcımları ve Sezar Altın Defne Tacı.',
       chatColor: '#ef4444', chatPrefix: '🏛️', previewGradient: 'radial-gradient(circle at 30% 30%,#7f1d1d,#110505 75%)', accentHex: '#eab308'
+    },
+    {
+      id: 'cap-dune-theme', name: 'Arrakis: Baharat Fırtınası', tag: 'ARRAKIS KUMULLARI 1M', icon: '🏜️', price: null,
+      exclusiveFaction: 'dune', exclusiveRankLabel: "Kwisatz Haderach'a Özel",
+      desc: 'İkiz çöl ayları, savrulan mavi baharat tozu, Arrakis kumulları ve Ibad\'ın Mavi Gözleri çerçevesi!',
+      chatColor: '#38bdf8', chatPrefix: '🏜️', previewGradient: 'linear-gradient(135deg,#78350f 0%,#0c4a6e 58%,#0b0602 100%)', accentHex: '#38bdf8'
+    },
+    {
+      id: 'cap-samurai-theme', name: 'Tsushima: Mürekkep & Kanlı Ay', tag: 'RONİNİN KILICI 1M', icon: '⚔️', price: null,
+      exclusiveFaction: 'samurai', exclusiveRankLabel: "Musashi'ye Özel",
+      desc: 'Sumi-e Japon mürekkebi, süzülen kızıl akçaağaç yaprakları ve Kensei Kabuto & Çift Katana çerçevesi!',
+      chatColor: '#f43f5e', chatPrefix: '⚔️', previewGradient: 'radial-gradient(circle at 50% 30%,#881337 0%,#140709 62%,#060405 100%)', accentHex: '#f43f5e'
+    },
+    {
+      id: 'cap-cosmic-theme', name: 'Gargantua: Olay Ufku', tag: 'KOZMİK HİÇLİK 1M', icon: '🕳️', price: null,
+      exclusiveFaction: 'cosmic', exclusiveRankLabel: "Gargantua'ya Özel",
+      desc: 'Dönen kara delik yığılma diski, bükülen yıldız ışığı, 2001 Monolit ve Olay Ufku Halkası çerçevesi!',
+      chatColor: '#a5b4fc', chatPrefix: '🕳️', previewGradient: 'radial-gradient(circle at 50% 35%,#312e81 0%,#090516 58%,#020206 100%)', accentHex: '#818cf8'
+    },
+    {
+      id: 'cap-mgs-theme', name: 'Outer Heaven: Codec Tactical', tag: 'GÖLGE OPERASYON 1M', icon: '❗', price: null,
+      exclusiveFaction: 'metalgear', exclusiveRankLabel: "Big Boss'a Özel",
+      desc: 'Canlı yeşil Codec frekans barları, Soliton radar taraması ve Big Boss Bandana & [ ! ] çerçevesi!',
+      chatColor: '#2dd4bf', chatPrefix: '❗', previewGradient: 'radial-gradient(circle at 30% 30%,#115e59 0%,#041414 70%)', accentHex: '#2dd4bf'
+    },
+    {
+      id: 'theme-ach-platinum', name: 'Platin Kadavra (%100 Tamamlama)', tag: '62/62 KUPA ÖDÜLÜ', icon: '🏆', price: null,
+      milestoneReq: 62, exclusiveMilestoneLabel: '🏆 62/62 TÜM BAŞARIM ÖDÜLÜ',
+      desc: 'Satın alınamaz! Tüm 62 başarımı açan efsanelere özel: Holografik platin yıldız haritası, prizmatik aurora şeritleri ve %100 Platin Taç çerçevesi!',
+      chatColor: '#f8fafc', chatPrefix: '🏆', previewGradient: 'linear-gradient(135deg,#082f49 0%,#581c87 50%,#881337 100%)', accentHex: '#e879f9'
     }
   ],
   frames: [
@@ -1676,6 +2020,108 @@ const karmaMarketItems = {
         <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#450a0a; border:1.5px solid #f97316; color:#fef08a; font-family:'Black Ops One',sans-serif; font-size:10px; letter-spacing:0.18em; padding:1px 9px; z-index:26; white-space:nowrap;">RIP AND TEAR</div>`;
       }
     },
+    {
+      id: 'akira-pill-frame', name: 'Akira: Kaneda Kapsülü', icon: '💊', price: 260000,
+      desc: 'Kaneda ceketinin ikonik kırmızı-mavi kapsül arması ve Neo-Tokyo neon yarış şeridi çerçevesi.',
+      accentHex: '#ef4444', borderStyle: '2px solid #ef4444', shadowStyle: '0 0 26px rgba(239,68,68,0.55)',
+      renderOverlay: () => `
+        <svg viewBox="0 0 140 62" style="position:absolute; top:-34px; left:50%; transform:translateX(-50%) rotate(-12deg); width:118px; pointer-events:none; z-index:26; filter:drop-shadow(0 6px 14px rgba(239,68,68,0.7));">
+          <rect x="26" y="14" width="44" height="32" rx="16" fill="#dc2626" stroke="#ffffff" stroke-width="2.4"/>
+          <rect x="64" y="14" width="50" height="32" rx="16" fill="#0284c7" stroke="#ffffff" stroke-width="2.4"/>
+          <rect x="54" y="14" width="26" height="32" fill="#dc2626"/>
+          <line x1="70" y1="14" x2="70" y2="46" stroke="#ffffff" stroke-width="2.2"/>
+          <ellipse cx="52" cy="23" rx="12" ry="3.5" fill="#ffffff" opacity="0.45"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#7f1d1d; border:1.5px solid #38bdf8; color:#fef2f2; font-family:'Bebas Neue',sans-serif; font-size:12px; letter-spacing:0.24em; padding:1px 10px; z-index:26; white-space:nowrap;">NEO-TOKYO 2019</div>`
+    },
+    {
+      id: 'sandevistan-optic-frame', name: 'Cyberpunk: Optik HUD Vizör', icon: '⚡', price: 280000,
+      desc: 'Arasaka sarı-camgöbeği taktik Kiroshi optik hedefleyici çerçeve ve nöral telemetri göstergesi.',
+      accentHex: '#facc15', borderStyle: '2px solid #facc15', shadowStyle: '0 0 26px rgba(250,204,21,0.55)',
+      renderOverlay: () => `
+        <svg viewBox="0 0 156 156" style="position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); pointer-events:none; z-index:26; filter:drop-shadow(0 0 10px rgba(56,189,248,0.75));">
+          <path d="M 8 36 L 8 8 L 36 8 M 120 8 L 148 8 L 148 36 M 148 120 L 148 148 L 120 148 M 36 148 L 8 148 L 8 120" fill="none" stroke="#38bdf8" stroke-width="3.2"/>
+          <circle cx="136" cy="22" r="5" fill="#ef4444"/><line x1="18" y1="22" x2="48" y2="22" stroke="#facc15" stroke-width="2.5"/>
+          <line x1="108" y1="134" x2="138" y2="134" stroke="#facc15" stroke-width="2.5"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#09090d; border:1.5px solid #facc15; color:#38bdf8; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:800; letter-spacing:0.18em; padding:2px 9px; z-index:26; white-space:nowrap;">KIROSHI MK.3</div>`
+    },
+    {
+      id: 'hotline-richard-frame', name: 'Hotline Miami: Richard Maskesi', icon: '🐔', price: 240000,
+      desc: '80\'ler VHS çizgili ikonik Richard horoz silüeti, neon pembe-camgöbeği glow ve 1989 etiketi.',
+      accentHex: '#ec4899', borderStyle: '2px solid #ec4899', shadowStyle: '0 0 28px rgba(236,72,153,0.6)',
+      renderOverlay: () => `
+        <svg viewBox="0 0 130 92" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:112px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 14px rgba(236,72,153,0.85));">
+          <!-- Rooster Comb (Neon Red/Pink) -->
+          <path d="M 46 28 C 44 8, 56 6, 62 18 C 66 4, 80 6, 80 20 C 88 10, 96 18, 90 32 Z" fill="#f43f5e" stroke="#fef08a" stroke-width="1.6"/>
+          <!-- White Richard Mask Head -->
+          <path d="M 38 30 C 48 22, 82 22, 92 30 L 96 66 L 65 84 L 34 66 Z" fill="#f8fafc" stroke="#22d3ee" stroke-width="2.2"/>
+          <!-- Pitch Black Hollow Eyes -->
+          <ellipse cx="52" cy="48" rx="6" ry="7" fill="#090314"/><ellipse cx="78" cy="48" rx="6" ry="7" fill="#090314"/>
+          <!-- Sharp Yellow Beak -->
+          <polygon points="65,52 76,62 65,74 54,62" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#090314; border:1.5px solid #22d3ee; color:#f472b6; font-family:'Bebas Neue',sans-serif; font-size:12px; letter-spacing:0.22em; padding:1px 10px; z-index:26; white-space:nowrap;">1989 // RICHARD</div>`
+    },
+    {
+      id: 'bloodborne-hunter-frame', name: 'Yharnam Avcı Şapkası', icon: '🩸', price: 230000,
+      desc: 'Gotik üç köşeli Yharnam Avcı şapkası ve alında parlayan kızıl Hunter\'s Mark mührü.',
+      accentHex: '#f43f5e', borderStyle: '2px solid #be123c', shadowStyle: '0 0 26px rgba(225,29,72,0.55)',
+      renderOverlay: () => `
+        <svg viewBox="0 0 156 86" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:142px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 14px rgba(190,18,60,0.8));">
+          <path d="M 10 66 Q 44 18 78 10 Q 112 18 146 66 Q 110 54 78 64 Q 46 54 10 66 Z" fill="#181216" stroke="#be123c" stroke-width="2.2"/>
+          <path d="M 78 20 L 78 56 M 67 30 L 78 20 L 89 30" stroke="#f43f5e" stroke-width="2.6" fill="none"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#19040a; border:1.5px solid #f43f5e; color:#ffe4e6; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 10px; z-index:26; white-space:nowrap;">HUNTER'S MARK</div>`
+    },
+    {
+      id: 'pyramid-head-frame', name: 'Silent Hill: Piramit Miğfer', icon: '🔺', price: 270000,
+      desc: 'Paslı çelikten dev Pyramid Head başlığı ve sisli Otherworld etiketi.',
+      accentHex: '#ea580c', borderStyle: '2px solid #9a3412', shadowStyle: '0 0 26px rgba(234,88,12,0.48)',
+      renderOverlay: () => {
+        const gPy = _nextSvgId('pyhf');
+        return `
+        <svg viewBox="0 0 150 96" style="position:absolute; top:-52px; left:50%; transform:translateX(-50%); width:136px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 14px rgba(0,0,0,0.95));">
+          <defs><linearGradient id="${gPy}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9a3412"/><stop offset="50%" stop-color="#57534e"/><stop offset="100%" stop-color="#1c1917"/></linearGradient></defs>
+          <polygon points="75,6 138,84 12,84" fill="url(#${gPy})" stroke="#292524" stroke-width="2.4"/>
+          <line x1="75" y1="6" x2="75" y2="84" stroke="#f97316" stroke-width="1.6" opacity="0.6"/>
+          <line x1="40" y1="54" x2="110" y2="54" stroke="#1c1917" stroke-width="2.5"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#1c1917; border:1.5px solid #c2410c; color:#fdba74; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:800; letter-spacing:0.16em; padding:2px 9px; z-index:26; white-space:nowrap;">SILENT HILL</div>`;
+      }
+    },
+    {
+      id: 'dio-stone-mask-frame', name: 'JoJo: Taş Maske (Stone Mask)', icon: '🗿', price: 295000,
+      desc: 'İnsanlığı terk ettiren antik taş maske, parlayan kızıl gözler ve WRYYYY! bandı.',
+      accentHex: '#c084fc', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 28px rgba(168,85,247,0.58)',
+      renderOverlay: () => {
+        const gSm = _nextSvgId('stmf');
+        return `
+        <svg viewBox="0 0 130 94" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:114px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 16px rgba(147,51,234,0.65));">
+          <defs><linearGradient id="${gSm}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="55%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+          <path d="M 32 18 Q 65 4 98 18 L 102 62 L 65 88 L 28 62 Z" fill="url(#${gSm})" stroke="#0f172a" stroke-width="2"/>
+          <path d="M 42 40 L 58 44 L 46 50 Z M 88 40 L 72 44 L 84 50 Z" fill="#ef4444" style="filter:drop-shadow(0 0 8px #ef4444);"/>
+          <path d="M 52 68 L 57 76 L 62 68 M 68 68 L 73 76 L 78 68" stroke="#f8fafc" stroke-width="2" fill="none"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#3b0764; border:1.5px solid #e879f9; color:#f5d0fe; font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:0.24em; padding:1px 10px; z-index:26; white-space:nowrap;">WRYYYYY!!</div>`;
+      }
+    },
+    {
+      id: 'eva-unit01-frame', name: 'Evangelion: Unit-01 Berserk', icon: '🤖', price: 310000,
+      desc: 'Mor-neon yeşil EVA-01 zırh boynuzu, parlayan sarı gözler ve SYNC 400% etiketi.',
+      accentHex: '#a855f7', borderStyle: '2px solid #4ade80', shadowStyle: '0 0 28px rgba(168,85,247,0.65)',
+      renderOverlay: () => `
+        <svg viewBox="0 0 150 96" style="position:absolute; top:-50px; left:50%; transform:translateX(-50%); width:136px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 14px rgba(168,85,247,0.85));">
+          <!-- Iconic EVA-01 Central Horn -->
+          <polygon points="75,4 82,48 68,48" fill="#7e22ce" stroke="#4ade80" stroke-width="1.8"/>
+          <!-- Purple Armored Helmet + Neon Green Vents -->
+          <path d="M 28 74 L 36 32 L 75 24 L 114 32 L 122 74 L 96 84 L 54 84 Z" fill="#581c87" stroke="#c084fc" stroke-width="2"/>
+          <polygon points="44,54 66,58 52,64" fill="#fef08a" style="filter:drop-shadow(0 0 8px #facc15);"/>
+          <polygon points="106,54 84,58 98,64" fill="#fef08a" style="filter:drop-shadow(0 0 8px #facc15);"/>
+          <rect x="46" y="72" width="58" height="6" rx="2" fill="#4ade80"/>
+        </svg>
+        <div style="position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:#3b0764; border:1.5px solid #4ade80; color:#bbf7d0; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:900; letter-spacing:0.2em; padding:2px 10px; z-index:26; white-space:nowrap;">EVA-01 // 400%</div>`
+    },
     /* --- 8 FACTION 1M CAPSTONE EXCLUSIVE FRAMES (NOT FOR SALE!) --- */
     { id: 'cap-sw-frame', name: 'Denge İkili Işın Kılıcı', icon: '✨', price: null, exclusiveFaction: 'sw', exclusiveRankLabel: "Gücün Ta Kendisi'ne Özel", desc: 'Aydınlık ve Karanlık tarafın çapraz ışın kılıçları.', accentHex: '#38bdf8', borderStyle: '2px solid #38bdf8', shadowStyle: '0 0 26px rgba(56,189,248,0.5)', renderOverlay: () => _renderCapstoneFrameSvg('sw') },
     { id: 'cap-fo-frame', name: 'Vault 13 Dişli Kapı', icon: '⚙️', price: null, exclusiveFaction: 'fo', exclusiveRankLabel: "Overseer'a Özel", desc: 'Dönen Vault-Tec çelik dişli çemberi ve Overseer plakası.', accentHex: '#eab308', borderStyle: '2px solid #eab308', shadowStyle: '0 0 26px rgba(234,179,8,0.45)', renderOverlay: () => _renderCapstoneFrameSvg('fo') },
@@ -1684,7 +2130,12 @@ const karmaMarketItems = {
     { id: 'cap-got-frame', name: 'Kuzeyin Demir Tacı', icon: '🐉', price: null, exclusiveFaction: 'got', exclusiveRankLabel: "Kuzey'in Kralı'na Özel", desc: 'Buz taşı işli Kuzeyin Kralı demir tacı.', accentHex: '#38bdf8', borderStyle: '2px solid #94a3b8', shadowStyle: '0 0 26px rgba(56,189,248,0.45)', renderOverlay: () => _renderCapstoneFrameSvg('got') },
     { id: 'cap-mafia-frame', name: 'Don\'un Kukla İpleri', icon: '🌹', price: null, exclusiveFaction: 'mafia', exclusiveRankLabel: "Yeraltı Baronu'na Özel", desc: 'İkonik Godfather kukla çubuğu ve kırmızı gül mührü.', accentHex: '#dc2626', borderStyle: '2px solid #b91c1c', shadowStyle: '0 0 26px rgba(220,38,38,0.45)', renderOverlay: () => _renderCapstoneFrameSvg('mafia') },
     { id: 'cap-jojo-frame', name: 'Requiem Oku Çerçevesi', icon: '🏹', price: null, exclusiveFaction: 'jojo', exclusiveRankLabel: "Wonder of U'ya Özel", desc: 'Altın Stand Oku ve parlayan Requiem çerçevesi.', accentHex: '#c084fc', borderStyle: '2px solid #facc15', shadowStyle: '0 0 28px rgba(192,132,252,0.55)', renderOverlay: () => _renderCapstoneFrameSvg('jojo') },
-    { id: 'cap-lejyon-frame', name: 'Sezar\'ın Defne Tacı', icon: '🏛️', price: null, exclusiveFaction: 'lejyon', exclusiveRankLabel: "Caesar'a Özel", desc: 'Roma İmparatoru altın defne çelengi ve SPQR bandı.', accentHex: '#eab308', borderStyle: '2px solid #eab308', shadowStyle: '0 0 28px rgba(234,179,8,0.55)', renderOverlay: () => _renderCapstoneFrameSvg('lejyon') }
+    { id: 'cap-lejyon-frame', name: 'Sezar\'ın Defne Tacı', icon: '🏛️', price: null, exclusiveFaction: 'lejyon', exclusiveRankLabel: "Caesar'a Özel", desc: 'Roma İmparatoru altın defne çelengi ve SPQR bandı.', accentHex: '#eab308', borderStyle: '2px solid #eab308', shadowStyle: '0 0 28px rgba(234,179,8,0.55)', renderOverlay: () => _renderCapstoneFrameSvg('lejyon') },
+    { id: 'cap-dune-frame', name: 'Ibad\'ın Mavi Gözleri & Crysknife', icon: '🏜️', price: null, exclusiveFaction: 'dune', exclusiveRankLabel: "Kwisatz Haderach'a Özel", desc: 'Parlayan baharat mavisi Ibad gözleri ve çapraz Fremen Crysknife bıçakları.', accentHex: '#38bdf8', borderStyle: '2px solid #38bdf8', shadowStyle: '0 0 28px rgba(56,189,248,0.58)', renderOverlay: () => _renderCapstoneFrameSvg('dune') },
+    { id: 'cap-samurai-frame', name: 'Kensei Kabuto & Çift Katana', icon: '⚔️', price: null, exclusiveFaction: 'samurai', exclusiveRankLabel: "Musashi'ye Özel", desc: 'Hilal işlemli Kensei miğferi ve çapraz dövme çelik katanalar.', accentHex: '#f43f5e', borderStyle: '2px solid #e11d48', shadowStyle: '0 0 28px rgba(225,29,72,0.58)', renderOverlay: () => _renderCapstoneFrameSvg('samurai') },
+    { id: 'cap-cosmic-frame', name: 'Gargantua Olay Ufku Halkası', icon: '🕳️', price: null, exclusiveFaction: 'cosmic', exclusiveRankLabel: "Gargantua'ya Özel", desc: 'Işığı büken Gargantua kara delik halkası ve 2001 Monolit.', accentHex: '#818cf8', borderStyle: '2px solid #818cf8', shadowStyle: '0 0 28px rgba(129,140,248,0.6)', renderOverlay: () => _renderCapstoneFrameSvg('cosmic') },
+    { id: 'cap-mgs-frame', name: 'Big Boss Bandana & [ ! ]', icon: '❗', price: null, exclusiveFaction: 'metalgear', exclusiveRankLabel: "Big Boss'a Özel", desc: 'Taktik bandana, Codec uyarı [ ! ] işareti ve FOXHOUND zırh hattı.', accentHex: '#2dd4bf', borderStyle: '2px solid #2dd4bf', shadowStyle: '0 0 28px rgba(45,212,191,0.55)', renderOverlay: () => _renderCapstoneFrameSvg('metalgear') },
+    { id: 'frame-ach-30', name: 'Defne & Ametist Kupa Tacı', icon: '🏆', price: null, milestoneReq: 30, exclusiveMilestoneLabel: '🏆 30 BAŞARIM ÖDÜLÜ', desc: 'Satın alınamaz! 30 başarım eşiğine ulaşanlara özel altın kupa ve ametist defne çelengi.', accentHex: '#e879f9', borderStyle: '2px solid #e879f9', shadowStyle: '0 0 28px rgba(232,121,249,0.6)', renderOverlay: () => _renderMilestoneFrameSvg('laurel30') }
   ],
   entrances: [
     { id: 'kan-yagmuru', name: 'Kan Yağmuru', icon: '🩸', price: 2000000, desc: 'Yüksek çözünürlüklü kızıl yağmur ve sinematik bıçak kesisi.', displayColor: '#ef4444' },
@@ -1700,6 +2151,12 @@ const karmaMarketItems = {
     { id: 'mf-doom-ent', name: 'MF DOOM: ALL CAPS', icon: '🎭', price: 3400000, desc: 'Retro çizgi roman halftone, boom-bap vinil beat, demir maske ve "ALL CAPS WHEN YOU SPELL THE MAN NAME"!', displayColor: '#4ade80' },
     { id: 'wonder-of-u', name: 'Wonder of U: Calamity', icon: '🎩', price: 3500000, desc: 'Şapkalı & bastonlu silüet, camı çatlatan ölümcül felaket yağmuru ve ゴゴゴ dalgası!', displayColor: '#e11d48' },
     { id: 'berserk-eclipse-ent', name: 'Berserk: THE ECLIPSE', icon: '🌑', price: 3800000, desc: 'Kıpkırmızı Güneş Tutulması, Dragonslayer metalik CLANG darbesi ve alevli Kurban Mührü!', displayColor: '#dc2626' },
+    { id: 'hotline-miami-ent', name: 'Hotline Miami: DO YOU LIKE...?', icon: '🌴', price: 3150000, desc: 'VHS takip paraziti, 1989 synthwave bas vuruşu, neon gün batımı ve "DO YOU LIKE HURTING OTHER PEOPLE?" şovu!', displayColor: '#ec4899' },
+    { id: 'evangelion-ent', name: 'Evangelion: NERV ALERT', icon: '⚠️', price: 3450000, desc: 'Altıgen turuncu A.T. Field barikatları, PATTERN BLUE NERV alarm panelleri ve dev Evangelion başlık kartı!', displayColor: '#f97316' },
+    { id: 'bloodborne-ent', name: 'Bloodborne: PREY SLAUGHTERED', icon: '🩸', price: 3600000, desc: 'Yharnam kızıl Kan Ayı doğar, katedral çanı yankılanır ve ekranı yaran kanlı NIGHTMARE SLAIN şovu!', displayColor: '#f43f5e' },
+    { id: 'dio-zawarudo-ent', name: 'JoJo: ZA WARUDO (TIME STOP)', icon: '⏱️', price: 3900000, desc: 'İkonik bas zaman durdurma dalgası! Ekran negatife döner, altın saatler durur ve TOKI YO TOMARE patlar!', displayColor: '#facc15' },
+    { id: 'spiderverse-ent', name: 'Spider-Verse: LEAP OF FAITH', icon: '🕷️', price: 3500000, desc: 'Çizgi roman Ben-Day kareleri, mor-cyan-pembe çoklu evren kırılması ve EARTH-1610 boyut sıçraması!', displayColor: '#38bdf8' },
+    { id: 'silent-hill-ent', name: 'Silent Hill: OTHERWORLD SIREN', icon: '🌫️', price: 3350000, desc: 'Tüyler ürperten hava saldırısı sireni, pas ve kül fırtınası ve parlayan Halo of the Sun mührü!', displayColor: '#ea580c' },
     /* --- 8 FACTION 1M CAPSTONE EXCLUSIVE ENTRANCES (NOT FOR SALE!) --- */
     { id: 'cap-sw-entrance', name: 'Hyperspace Jump', icon: '✨', price: null, exclusiveFaction: 'sw', exclusiveRankLabel: "Gücün Ta Kendisi'ne Özel", desc: 'Işık hızına sıçrayan yıldız çizgileri ve Gücün Ta Kendisi sahnesi.', displayColor: '#38bdf8' },
     { id: 'cap-fo-entrance', name: 'Vault 13 Kapı Açılışı', icon: '⚙️', price: null, exclusiveFaction: 'fo', exclusiveRankLabel: "Overseer'a Özel", desc: 'Devasa çelik Vault kapısı dönerek açılır: WELCOME HOME, OVERSEER.', displayColor: '#eab308' },
@@ -1708,7 +2165,12 @@ const karmaMarketItems = {
     { id: 'cap-got-entrance', name: 'Ice & Fire Çarpışması', icon: '🐉', price: null, exclusiveFaction: 'got', exclusiveRankLabel: "Kuzey'in Kralı'na Özel", desc: 'Ejderha ateşi ve Kuzey buz fırtınasının ekran ortasında çarpışması.', displayColor: '#38bdf8' },
     { id: 'cap-mafia-entrance', name: 'The Godfather Strings', icon: '🌹', price: null, exclusiveFaction: 'mafia', exclusiveRankLabel: "Yeraltı Baronu'na Özel", desc: 'Yukarıdan inen kukla ipleri, dökülen gül yaprakları ve Casa Nostra mührü.', displayColor: '#dc2626' },
     { id: 'cap-jojo-entrance', name: 'Gold Experience Requiem', icon: '🏹', price: null, exclusiveFaction: 'jojo', exclusiveRankLabel: "Wonder of U'ya Özel", desc: 'Zaman kırılması katmanları ve Altın Requiem Oku: RETURN TO ZERO.', displayColor: '#c084fc' },
-    { id: 'cap-lejyon-entrance', name: 'Ave Caesar (SPQR)', icon: '🏛️', price: null, exclusiveFaction: 'lejyon', exclusiveRankLabel: "Caesar'a Özel", desc: 'İmparatorluk kızıl sancakları ve altın kartal: VENI · VIDI · VICI.', displayColor: '#eab308' }
+    { id: 'cap-lejyon-entrance', name: 'Ave Caesar (SPQR)', icon: '🏛️', price: null, exclusiveFaction: 'lejyon', exclusiveRankLabel: "Caesar'a Özel", desc: 'İmparatorluk kızıl sancakları ve altın kartal: VENI · VIDI · VICI.', displayColor: '#eab308' },
+    { id: 'cap-dune-entrance', name: 'Dune: SHAI-HULUD & THE VOICE', icon: '🏜️', price: null, exclusiveFaction: 'dune', exclusiveRankLabel: "Kwisatz Haderach'a Özel", desc: 'Sismik kumul fırtınası, mavi baharat tutulması ve "FEAR IS THE MIND-KILLER"!', displayColor: '#38bdf8' },
+    { id: 'cap-samurai-entrance', name: 'Kensei: INK SLASH (IAIDO)', icon: '⚔️', price: null, exclusiveFaction: 'samurai', exclusiveRankLabel: "Musashi'ye Özel", desc: 'Ekranı çapraz yaran Kurosawa siyah-beyaz katana darbesi ve uçuşan kızıl yapraklar!', displayColor: '#f43f5e' },
+    { id: 'cap-cosmic-entrance', name: 'Interstellar: EVENT HORIZON', icon: '🕳️', price: null, exclusiveFaction: 'cosmic', exclusiveRankLabel: "Gargantua'ya Özel", desc: 'Bükülen Gargantua kara deliği, kilise orgu yükselişi ve olay ufku geçişi!', displayColor: '#818cf8' },
+    { id: 'cap-mgs-entrance', name: 'MGS: CODEC CALL [ ! ]', icon: '❗', price: null, exclusiveFaction: 'metalgear', exclusiveRankLabel: "Big Boss'a Özel", desc: 'İkonik Metal Gear [ ! ] alarm çanı, yeşil Codec sinyali ve "KEPT YOU WAITING, HUH?"', displayColor: '#2dd4bf' },
+    { id: 'ent-ach-platinum', name: 'Giriş: Platin Plaket (%100)', icon: '🏆', price: null, milestoneReq: 62, exclusiveMilestoneLabel: '🏆 62/62 TÜM BAŞARIM ÖDÜLÜ', desc: 'Satın alınamaz! 62/62 tüm başarımları açanlara özel: Prizmatik platin plaket patlaması ve konfeti seli!', displayColor: '#e879f9' }
   ],
   /* --- DEDICATED TOP 3 LEADERBOARD BARONLAR PRESTIGE CATEGORY (NOT FOR SALE!) --- */
   top3: [
@@ -1772,8 +2234,272 @@ const karmaMarketItems = {
       desc: 'İlk 3\'e özel: Katedral çanı, kanlı ay vitray penceresi ve ekrandan fırlayan karanlık kuzgun sürüsü!',
       displayColor: '#a855f7'
     }
+  ],
+  /* --- NEW STORE PRODUCT TYPE 1: ANIMATED NAMEPLATE AURAS (PROFILE, CHAT, CARDS, TOP 10) --- */
+  nameEffects: [
+    {
+      id: 'aura-liquid-gold', name: 'Altın Sıvı Parıltı', icon: '✨', price: 450000,
+      cssClass: 'name-aura-liquid-gold', accentHex: '#facc15',
+      desc: 'Profilinde, kulüp sohbetinde ve üye kartlarında kod adının üzerinden sıvı altın ışıltısı akar.'
+    },
+    {
+      id: 'aura-cyber-glitch', name: 'Cyberpunk RGB Glitch', icon: '⚡', price: 550000,
+      cssClass: 'name-aura-cyber-glitch', accentHex: '#38bdf8',
+      desc: 'Kod adını elektrik camgöbeği ve neon pembe kromatik glitch sarsıntısıyla parlatır.'
+    },
+    {
+      id: 'aura-inferno', name: 'Cehennem Koru (Inferno)', icon: '🔥', price: 650000,
+      cssClass: 'name-aura-inferno', accentHex: '#f97316',
+      desc: 'Kod adın ateş kırmızısı ve kor sarısı alevlerle titreşerek karanlıkta parlar.'
+    },
+    {
+      id: 'aura-vaporwave', name: 'Vaporwave Neon Tüp', icon: '🌴', price: 500000,
+      cssClass: 'name-aura-vaporwave', accentHex: '#ec4899',
+      desc: '1989 Miami synthwave camgöbeği-pembe neon geçişi ve ritmik parıltı.'
+    },
+    {
+      id: 'aura-astral', name: 'Kozmik Yıldız Tozu', icon: '🌌', price: 850000,
+      cssClass: 'name-aura-astral', accentHex: '#c084fc',
+      desc: 'Mor-platin-buz mavisi yıldız tozu geçişli elit sinema ilahı tipografisi.'
+    },
+    {
+      id: 'aura-blood-moon', name: 'Kan Ayı Nabzı', icon: '🩸', price: 520000,
+      cssClass: 'name-aura-blood-moon', accentHex: '#f43f5e',
+      desc: 'Yharnam gecelerinden koyu yakut kızılı nabız atışı ve kan parıltısı.'
+    },
+    {
+      id: 'aura-emerald-matrix', name: 'Matrix Terminal Fosforu', icon: '🟩', price: 480000,
+      cssClass: 'name-aura-emerald-matrix', accentHex: '#4ade80',
+      desc: 'CRT fosfor yeşili tarama parlaması ve siber glitch titreşimi.'
+    },
+    {
+      id: 'aura-royal-amethyst', name: 'Kraliyet Ametist', icon: '🔮', price: 620000,
+      cssClass: 'name-aura-royal-amethyst', accentHex: '#e879f9',
+      desc: 'Kadavraflix\'in mor-kadife kızıl imzasına özel akışkan ametist parıltısı.'
+    },
+    {
+      id: 'aura-frost-valyria', name: 'Valyria Buz Kristali', icon: '❄️', price: 580000,
+      cssClass: 'name-aura-frost-valyria', accentHex: '#38bdf8',
+      desc: 'Kuzeyin donmuş buz mavisi-beyaz kristal geçişi ve soğuk hale.'
+    },
+    {
+      id: 'aura-ach-25', name: 'Şövalye Prizma Aurası', icon: '💎', price: null,
+      milestoneReq: 25, exclusiveMilestoneLabel: '🏆 25 BAŞARIM ÖDÜLÜ',
+      cssClass: 'name-aura-prism-diamond', accentHex: '#e879f9',
+      desc: 'Satın alınamaz! 25 başarım eşiğine ulaşanlara özel holografik elmas prizma isim parıltısı.'
+    }
+  ],
+  /* --- NEW STORE PRODUCT TYPE 2: DESKTOP CLICK & MOBILE TAP MICRO-VFX --- */
+  clickFx: [
+    {
+      id: 'click-menacing', name: 'JoJo: ゴゴゴ Menacing', icon: '🟣', price: 350000,
+      accentHex: '#c084fc',
+      desc: 'Bilgisayarda tıkladığın veya telefonda dokunduğun her noktada mor-pembe ゴゴゴ manga glifleri yükselir!'
+    },
+    {
+      id: 'click-matrix', name: 'Matrix: Kod Kıvılcımı', icon: '🟩', price: 300000,
+      accentHex: '#4ade80',
+      desc: 'Her dokunuşta zümrüt yeşili 0/1 ve katakana dijital kod kıvılcımları saçılır!'
+    },
+    {
+      id: 'click-crimson', name: 'Tarantino: Kızıl Sıçrama', icon: '🩸', price: 380000,
+      accentHex: '#ef4444',
+      desc: 'Her tık ve dokunuşta sinematik keskin kızıl sıçrama halkası ve damlacıkları patlar!'
+    },
+    {
+      id: 'click-sandevistan', name: 'Sandevistan: Kromatik Şok', icon: '⚡', price: 480000,
+      accentHex: '#facc15',
+      desc: 'Sarı, camgöbeği ve pembe 3 katmanlı yüksek hızlı nöral şok halkaları yayılır!'
+    },
+    {
+      id: 'click-starlight', name: 'Kozmik Süpernova', icon: '✦', price: 340000,
+      accentHex: '#e879f9',
+      desc: 'Her dokunuşta mor, gül ve beyaz 4 köşeli süpernova yıldızları parlar!'
+    },
+    {
+      id: 'click-void', name: 'Gojo: Sınırsız Boşluk', icon: '🌌', price: 460000,
+      accentHex: '#a855f7',
+      desc: 'Dokunduğun yerde mor-siyah boyut kırılması halkaları ve kozmik enerji kıvılcımları açılır!'
+    },
+    {
+      id: 'click-sakura', name: 'Örümcek Zambağı', icon: '🌺', price: 390000,
+      accentHex: '#f43f5e',
+      desc: 'Her dokunuşta havaya süzülen kızıl-pembe örümcek zambağı yaprakları dağılır!'
+    },
+    {
+      id: 'click-cyber-hex', name: 'NERV: A.T. Field Kalkanı', icon: '🔶', price: 440000,
+      accentHex: '#f97316',
+      desc: 'Dokunduğun noktada Evangelion turuncu-kızıl enerji kalkanı ve uyarı glifleri çakar!'
+    },
+    {
+      id: 'click-ach-45', name: 'Altın Kupa Kıvılcımı', icon: '🏆', price: null,
+      milestoneReq: 45, exclusiveMilestoneLabel: '🏆 45 BAŞARIM ÖDÜLÜ',
+      accentHex: '#facc15',
+      desc: 'Satın alınamaz! 45 başarım eşiğine ulaşanlara özel: her tık/dokunuşta altın kupa ve elmas yıldızları patlar!'
+    }
+  ],
+  /* --- NEW STORE PRODUCT TYPE 3: COLLECTIBLE PROFILE & CHAT SEALS (MÜHÜRLER) --- */
+  badges: [
+    {
+      id: 'badge-35mm', name: '35mm Kült Sinefil', icon: '🎞️', label: '35MM', price: 180000,
+      bg: 'rgba(147,51,234,0.22)', border: '#c084fc', color: '#f3e8ff',
+      desc: 'Profilinde, sohbet odasında ve üye vitrininde adının yanında 35mm sinema mührü taşır.'
+    },
+    {
+      id: 'badge-nightowl', name: 'Gece Seansı Müdavimi', icon: '🌙', label: 'GECE SEANSI', price: 220000,
+      bg: 'rgba(56,189,248,0.18)', border: '#38bdf8', color: '#e0f2fe',
+      desc: 'Gece yarısı filmlerinin vazgeçilmez müdavimleri için ay ışığı mührü.'
+    },
+    {
+      id: 'badge-villain', name: 'Yeraltı Kötüsü (MF)', icon: '🎭', label: 'VILLAIN', price: 320000,
+      bg: 'rgba(34,197,94,0.18)', border: '#4ade80', color: '#dcfce7',
+      desc: 'ALL CAPS ruhunu taşıyanlar için zümrüt çelik süper-kötü rozeti.'
+    },
+    {
+      id: 'badge-bloodhunter', name: 'Yharnam Avcısı', icon: '🩸', label: 'HUNTER', price: 360000,
+      bg: 'rgba(225,29,72,0.22)', border: '#f43f5e', color: '#ffe4e6',
+      desc: 'Kan Ayı altında avlananlar için kızıl Avcı Mührü.'
+    },
+    {
+      id: 'badge-phantom', name: 'Hayalet Gözcü', icon: '👁️', label: 'OBSERVER', price: 420000,
+      bg: 'rgba(148,163,184,0.2)', border: '#cbd5e1', color: '#f8fafc',
+      desc: 'Paralel evrenleri sessizce izleyenler için gizli Gözcü kimlik mührü.'
+    },
+    {
+      id: 'badge-abyss', name: 'Geceyarısı Ametisti', icon: '🔮', label: 'ABYSS', price: 500000,
+      bg: 'linear-gradient(90deg,rgba(147,51,234,0.35),rgba(217,27,92,0.35))', border: '#e879f9', color: '#fdf4ff',
+      desc: 'Kadavraflix\'in mor-kadife kızıl gece kulübü imzasını taşıyan en nadir mühür.'
+    },
+    {
+      id: 'badge-ach-10', name: 'Kupa Koleksiyoneri', icon: '🏅', label: 'KOLEKSİYONER', price: null,
+      milestoneReq: 10, exclusiveMilestoneLabel: '🏆 10 BAŞARIM ÖDÜLÜ',
+      bg: 'rgba(56,189,248,0.2)', border: '#38bdf8', color: '#e0f2fe',
+      desc: 'Satın alınamaz! 10 başarım eşiğine ulaşanlara özel koleksiyoner mührü.'
+    },
+    {
+      id: 'badge-ach-45', name: 'Ölümsüz Arşiv Lordu', icon: '👑', label: 'ARŞİV LORDU', price: null,
+      milestoneReq: 45, exclusiveMilestoneLabel: '🏆 45 BAŞARIM ÖDÜLÜ',
+      bg: 'linear-gradient(90deg,rgba(244,63,94,0.3),rgba(147,51,234,0.35))', border: '#f43f5e', color: '#ffe4e6',
+      desc: 'Satın alınamaz! 45 başarım eşiğine ulaşanlara özel Arşiv Lordu tacı mührü.'
+    },
+    {
+      id: 'badge-ach-62', name: 'Platin %100 Efsane', icon: '🏆', label: '%100 PLATİN', price: null,
+      milestoneReq: 62, exclusiveMilestoneLabel: '🏆 62/62 TÜM BAŞARIM ÖDÜLÜ',
+      bg: 'linear-gradient(90deg,rgba(56,189,248,0.32),rgba(232,121,249,0.42),rgba(250,204,21,0.32))', border: '#ffffff', color: '#ffffff',
+      desc: 'Satın alınamaz! 62/62 tüm başarımları tamamlayan efsanelere özel Platin mühür.'
+    }
+  ],
+  /* --- NEW STORE PRODUCT TYPE 4: CHAT MESSAGE BUBBLE SKINS (SOHBET BALONLARI) --- */
+  chatBubbles: [
+    { id: 'bubble-vhs-tape', name: 'VHS Kaset Bandı', icon: '📼', price: 240000, cssClass: 'chat-bubble-vhs-tape', desc: '80\'ler VHS tarama çizgileri ve camgöbeği-pembe kromatik kenarlı sohbet balonu.' },
+    { id: 'bubble-crimson-parchment', name: 'Kanlı Parşömen', icon: '🩸', price: 260000, cssClass: 'chat-bubble-crimson-parchment', desc: 'Gotik koyu kızıl kadife arka plan ve parlak yakut çerçeveli sohbet balonu.' },
+    { id: 'bubble-neon-terminal', name: 'Matrix Terminal', icon: '🟩', price: 220000, cssClass: 'chat-bubble-neon-terminal', desc: 'Zümrüt fosfor yeşili monospace hacker konsolu mesaj kutusu.' },
+    { id: 'bubble-velvet-violet', name: 'Geceyarısı Ametisti', icon: '🔮', price: 320000, cssClass: 'chat-bubble-velvet-violet', desc: 'Kadavraflix\'in mor-kadife kızıl geçişli lüks cam sohbet balonu.' },
+    { id: 'bubble-comic-halftone', name: 'Çizgi Roman Halftone', icon: '🕷️', price: 290000, cssClass: 'chat-bubble-comic-halftone', desc: 'Keskin pembe kenarlı ve camgöbeği gölgeli Spider-Verse çizgi roman balonu.' },
+    { id: 'bubble-gilded-baron', name: 'İmparatorluk Mermeri', icon: '🏛️', price: 380000, cssClass: 'chat-bubble-gilded-baron', desc: 'Platin üst ışık kırılmalı obsidyen mermer elit sohbet balonu.' },
+    { id: 'bubble-ach-20', name: 'Platin Kupa Balonu', icon: '🏆', price: null, milestoneReq: 20, exclusiveMilestoneLabel: '🏆 20 BAŞARIM ÖDÜLÜ', cssClass: 'chat-bubble-platinum-trophy', desc: 'Satın alınamaz! 20 başarım eşiğine ulaşanlara özel prizmatik platin kenarlı sohbet balonu.' }
   ]
 };
+
+function getChatBubbleClass(bubbleId) {
+  if (!bubbleId) return '';
+  const b = (karmaMarketItems.chatBubbles || []).find(i => i.id === bubbleId);
+  return b ? b.cssClass : '';
+}
+
+function renderUserBadgeHtml(badgeId, vipCustomTag = '') {
+  const parts = [];
+  if (vipCustomTag && String(vipCustomTag).trim()) {
+    parts.push(`<span class="kf-user-badge" title="Kadavra VIP Özel Mührü" style="background:linear-gradient(90deg,rgba(192,38,211,0.35),rgba(217,27,92,0.35));border:1px solid #e879f9;color:#fdf4ff;">💎 ${escapeHtml(String(vipCustomTag).trim().slice(0, 16))}</span>`);
+  }
+  if (badgeId) {
+    const b = (karmaMarketItems.badges || []).find(i => i.id === badgeId);
+    if (b) parts.push(`<span class="kf-user-badge" title="${escapeAttr(b.name)}" style="background:${b.bg};border:1px solid ${b.border};color:${b.color};">${b.icon} ${escapeHtml(b.label)}</span>`);
+  }
+  return parts.join(' ');
+}
+
+function getNameAuraClass(auraId) {
+  if (!auraId) return '';
+  const item = (karmaMarketItems.nameEffects || []).find(i => i.id === auraId);
+  return item ? item.cssClass : '';
+}
+
+let _activeClickVfxId = localStorage.getItem('kadavra_my_clickfx') || null;
+let _clickVfxBound = false;
+
+function triggerClickVfxAt(x, y, overrideFxId = null) {
+  const fxId = overrideFxId || _activeClickVfxId;
+  if (!fxId || document.body.classList.contains('watching-movie')) return;
+  const cx = typeof x === 'number' ? x : window.innerWidth / 2;
+  const cy = typeof y === 'number' ? y : window.innerHeight / 2;
+
+  if (fxId === 'click-sandevistan') {
+    ['#facc15', '#38bdf8', '#f43f5e'].forEach((col, i) => {
+      const r = document.createElement('div');
+      r.className = 'kf-click-vfx-ring';
+      const sz = 28 + i * 10;
+      r.style.cssText = `left:${cx + (i - 1) * 6}px;top:${cy}px;width:${sz}px;height:${sz}px;border:2.5px solid ${col};box-shadow:0 0 12px ${col};animation-delay:${i * 40}ms;`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 660);
+    });
+    return;
+  }
+
+  const presets = {
+    'click-menacing': { glyphs: ['ゴ', 'ゴ', 'ド', '★'], colors: ['#c084fc', '#f472b6', '#facc15'], count: 5, font: "'Noto Serif JP', serif", size: '18px' },
+    'click-matrix': { glyphs: ['0', '1', 'ｱ', 'ｶ', 'ﾃ', '9'], colors: ['#4ade80', '#22c55e', '#dcfce7'], count: 6, font: "'JetBrains Mono', monospace", size: '13px' },
+    'click-crimson': { glyphs: ['●', '◆', '✦', '●'], colors: ['#ef4444', '#dc2626', '#fca5a5'], count: 6, font: 'sans-serif', size: '11px' },
+    'click-starlight': { glyphs: ['✦', '✧', '⋆', '★'], colors: ['#e879f9', '#ffffff', '#7dd3fc', '#c084fc'], count: 7, font: 'sans-serif', size: '15px' },
+    'click-void': { glyphs: ['◉', '∞', '◈', '✦'], colors: ['#a855f7', '#38bdf8', '#f5d0fe'], count: 6, font: "'JetBrains Mono', monospace", size: '14px' },
+    'click-sakura': { glyphs: ['❀', '✿', '❁', '✦'], colors: ['#f43f5e', '#fb7185', '#fda4af'], count: 6, font: 'sans-serif', size: '15px' },
+    'click-cyber-hex': { glyphs: ['⬡', '⬢', '▲', '◆'], colors: ['#f97316', '#ef4444', '#fef08a'], count: 6, font: 'sans-serif', size: '14px' },
+    'click-ach-45': { glyphs: ['🏆', '✦', '👑', '💎'], colors: ['#facc15', '#e879f9', '#38bdf8', '#ffffff'], count: 7, font: 'sans-serif', size: '15px' }
+  };
+  const cfg = presets[fxId];
+  if (!cfg) return;
+
+  const ring = document.createElement('div');
+  ring.className = 'kf-click-vfx-ring';
+  ring.style.cssText = `left:${cx}px;top:${cy}px;width:24px;height:24px;border:2px solid ${cfg.colors[0]};box-shadow:0 0 10px ${cfg.colors[0]};`;
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 620);
+
+  for (let i = 0; i < cfg.count; i++) {
+    const g = document.createElement('span');
+    g.className = 'kf-click-vfx-glyph';
+    const ang = (Math.PI * 2 * i) / cfg.count + (Math.random() - 0.5) * 0.6;
+    const dist = 24 + Math.random() * 28;
+    const col = cfg.colors[i % cfg.colors.length];
+    g.textContent = cfg.glyphs[Math.floor(Math.random() * cfg.glyphs.length)];
+    g.style.left = `${cx}px`;
+    g.style.top = `${cy}px`;
+    g.style.color = col;
+    g.style.fontFamily = cfg.font;
+    g.style.fontSize = cfg.size;
+    g.style.textShadow = `0 0 10px ${col}`;
+    g.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+    g.style.setProperty('--dy', `${(Math.sin(ang) * dist - 14).toFixed(1)}px`);
+    g.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 38)}deg`);
+    document.body.appendChild(g);
+    setTimeout(() => g.remove(), 750);
+  }
+}
+
+function setActiveClickVfx(fxId, persist = true) {
+  _activeClickVfxId = fxId || null;
+  if (persist) {
+    if (fxId) localStorage.setItem('kadavra_my_clickfx', fxId);
+    else localStorage.removeItem('kadavra_my_clickfx');
+  }
+  if (!_clickVfxBound) {
+    _clickVfxBound = true;
+    window.addEventListener('pointerdown', e => {
+      if (_activeClickVfxId) triggerClickVfxAt(e.clientX, e.clientY);
+    }, { passive: true });
+  }
+}
+if (_activeClickVfxId) setActiveClickVfx(_activeClickVfxId, false);
 
 function findMarketItemById(slotOrTab, itemId) {
   if (!itemId) return null;
@@ -1787,7 +2513,14 @@ function isTop3Unlocked(item, userRank) {
   return typeof userRank === 'number' && userRank > 0 && userRank <= item.exclusiveTopRank;
 }
 
-function applyAvatarFrame(frameId, ppEl, overlayEl, activeThemeId = null) {
+function isMilestoneCosmeticUnlocked(item, userData) {
+  if (!item || !item.milestoneReq) return false;
+  const d = userData || {};
+  const count = Object.keys(d.achievements || {}).length;
+  return count >= item.milestoneReq;
+}
+
+function applyAvatarFrame(frameId, ppEl, overlayEl, activeThemeId = null, allowDualLayer = false) {
   if (ppEl) {
     ppEl.style.border = '';
     ppEl.style.boxShadow = '';
@@ -1795,7 +2528,7 @@ function applyAvatarFrame(frameId, ppEl, overlayEl, activeThemeId = null) {
   }
   if (overlayEl) overlayEl.innerHTML = '';
 
-  if (activeThemeId) {
+  if (activeThemeId && !(allowDualLayer && frameId)) {
     const themeOverlay = getThemeAvatarOverlay(activeThemeId);
     if (overlayEl && themeOverlay) overlayEl.innerHTML = themeOverlay;
     return;
@@ -1829,9 +2562,13 @@ const VALID_THEMES = [
   'gyro-sbr', 'gotham-noir', 'tf2-mannco',
   'breaking-bad-lab', 'blade-runner-2049', 'berserk-eclipse',
   'mf-doom-villain', 'akira-neo-tokyo', 'cyberpunk-edgerunners',
+  'hotline-miami', 'drive-scorpion', 'black-lodge',
+  'bloodborne-yharnam', 'silent-hill-fog', 'matrix-zion', 'spider-verse',
   'cap-sw-theme', 'cap-fo-theme', 'cap-rap-theme', 'cap-lotr-theme',
   'cap-got-theme', 'cap-mafia-theme', 'cap-jojo-theme', 'cap-lejyon-theme',
-  'top1-king-theme', 'top2-honorable-theme', 'top3-prince-theme'
+  'cap-dune-theme', 'cap-samurai-theme', 'cap-cosmic-theme', 'cap-mgs-theme',
+  'top1-king-theme', 'top2-honorable-theme', 'top3-prince-theme',
+  'theme-ach-platinum'
 ];
 
 function applyBodyTheme(themeId, isTemporary = false) {
@@ -2383,6 +3120,10 @@ function startCapstoneThemeCanvas(ctx, getDims, themeId) {
   const romanNums = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
   const draw = () => {
+    if (document.body.classList.contains('watching-movie')) {
+      _themeAnimFrame = requestAnimationFrame(draw);
+      return;
+    }
     const { w, h } = getDims();
     ctx.clearRect(0, 0, w, h);
     t += 0.015;
@@ -2730,6 +3471,222 @@ function startCapstoneThemeCanvas(ctx, getDims, themeId) {
         if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
         ctx.fillStyle = p.side ? 'rgba(168, 85, 247, 0.34)' : 'rgba(225, 29, 72, 0.3)';
         ctx.beginPath(); ctx.arc(((p.x % w) + w) % w, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (themeId === 'hotline-miami') {
+      // AAA HOTLINE MIAMI 1989: Striped Retro Outrun Sun + Scrolling 3D Perspective Neon Grid + Synth Sparks
+      const hy = h * 0.58;
+      const sunGrad = ctx.createLinearGradient(0, hy - 140, 0, hy);
+      sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.28)');
+      sunGrad.addColorStop(0.5, 'rgba(236, 72, 153, 0.25)');
+      sunGrad.addColorStop(1, 'rgba(34, 211, 238, 0.14)');
+      ctx.save();
+      ctx.beginPath(); ctx.arc(w * 0.5, hy, 118, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = sunGrad; ctx.fill();
+      // Sunset slice lines
+      ctx.fillStyle = 'rgba(9, 3, 20, 0.75)';
+      for (let s = 1; s <= 5; s++) ctx.fillRect(w * 0.5 - 125, hy - s * 19, 250, 2 + s * 0.7);
+      ctx.restore();
+
+      // Scrolling 3D Neon Cyan/Pink Outrun Floor Grid
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.24)'; ctx.lineWidth = 1.2;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath(); ctx.moveTo(w * 0.5 + i * 28, hy); ctx.lineTo(w * 0.5 + i * 190, h); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+      for (let row = 0; row < 10; row++) {
+        const prog = ((row / 10) + (t * 0.18) % 0.1);
+        const ry = hy + Math.pow(prog, 2.2) * (h - hy);
+        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
+      }
+    } else if (themeId === 'drive-scorpion') {
+      // AAA DRIVE: Midnight LA Highway Light Streaks + Amber/Magenta Neon Bokeh
+      const bgGlow = ctx.createRadialGradient(w * 0.8, h * 0.22, 10, w * 0.8, h * 0.22, w * 0.45);
+      bgGlow.addColorStop(0, 'rgba(244, 63, 94, 0.14)'); bgGlow.addColorStop(0.5, 'rgba(250, 204, 21, 0.06)'); bgGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = bgGlow; ctx.fillRect(0, 0, w, h);
+
+      for (const p of pts.slice(0, 55)) {
+        p.x -= (p.side ? 4.2 : 2.6);
+        if (p.x < -120) { p.x = w + 120; p.y = h * 0.45 + Math.random() * h * 0.5; }
+        const len = p.side ? 85 : 50;
+        const lg = ctx.createLinearGradient(p.x, p.y, p.x + len, p.y);
+        lg.addColorStop(0, p.side ? 'rgba(244, 63, 94, 0.32)' : 'rgba(250, 204, 21, 0.26)');
+        lg.addColorStop(1, 'transparent');
+        ctx.strokeStyle = lg; ctx.lineWidth = p.side ? 2.5 : 1.8;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + len, p.y); ctx.stroke();
+      }
+    } else if (themeId === 'black-lodge') {
+      // AAA TWIN PEAKS BLACK LODGE: Crimson Velvet Curtain Shafts + Hypnotic Chevron Floor + Golden Lodge Dust
+      for (let cx = 0; cx < w; cx += 64) {
+        const sway = Math.sin(t * 0.8 + cx * 0.03) * 8;
+        const cg = ctx.createLinearGradient(cx, 0, cx + 64, 0);
+        cg.addColorStop(0, 'rgba(127, 29, 29, 0.16)'); cg.addColorStop(0.5, 'rgba(220, 38, 38, 0.04)'); cg.addColorStop(1, 'rgba(10, 2, 3, 0.22)');
+        ctx.fillStyle = cg; ctx.fillRect(cx + sway * 0.3, 0, 64, h * 0.72);
+      }
+      // Subtle Bottom Chevron Zigzag Floor Watermark
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)'; ctx.lineWidth = 6;
+      for (let row = 0; row < 4; row++) {
+        const by = h - 24 - row * 34;
+        ctx.beginPath();
+        for (let x = -40; x <= w + 60; x += 44) {
+          const offset = ((x / 44) % 2 === 0) ? -12 : 12;
+          if (x === -40) ctx.moveTo(x, by + offset);
+          else ctx.lineTo(x, by + offset);
+        }
+        ctx.stroke();
+      }
+      for (const p of pts.slice(0, 45)) {
+        p.y -= 0.4; p.x += Math.sin(t + p.a) * 0.4;
+        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+        ctx.beginPath(); ctx.arc(((p.x % w) + w) % w, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (themeId === 'bloodborne-yharnam') {
+      // AAA BLOODBORNE: Colossal Crimson Blood Moon + Gothic Yharnam Cathedral Spires + Drifting Blood Ash
+      const mx = w * 0.78, my = h * 0.28;
+      const mg = ctx.createRadialGradient(mx, my, 18, mx, my, 210);
+      mg.addColorStop(0, 'rgba(244, 63, 94, 0.34)'); mg.addColorStop(0.45, 'rgba(136, 19, 55, 0.16)'); mg.addColorStop(1, 'transparent');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 210, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(190, 18, 60, 0.28)'; ctx.beginPath(); ctx.arc(mx, my, 76, 0, Math.PI * 2); ctx.fill();
+      // Gothic Spires
+      ctx.fillStyle = 'rgba(14, 4, 9, 0.78)';
+      [0.12, 0.25, 0.72, 0.86].forEach((xr, idx) => {
+        const sx = w * xr, sh = 140 + (idx % 2) * 85;
+        ctx.beginPath(); ctx.moveTo(sx - 24, h); ctx.lineTo(sx, h - sh); ctx.lineTo(sx + 24, h); ctx.closePath(); ctx.fill();
+      });
+      for (const p of pts.slice(0, 65)) {
+        p.y -= 0.75; p.x += Math.sin(t + p.a) * 0.5;
+        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+        ctx.fillStyle = p.side ? 'rgba(244, 63, 94, 0.38)' : 'rgba(226, 232, 240, 0.22)';
+        ctx.beginPath(); ctx.arc(((p.x % w) + w) % w, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (themeId === 'silent-hill-fog') {
+      // AAA SILENT HILL: Layered Drifting Fog Banks + Falling Pale Ash + Distant Rusty Otherworld Glow
+      for (let i = 0; i < 6; i++) {
+        const fx = ((t * 18 * (i % 2 ? 1 : -0.7) + i * 320) % (w + 480)) - 240;
+        const fy = h * (0.25 + (i % 3) * 0.26);
+        const fg = ctx.createRadialGradient(fx, fy, 20, fx, fy, 260);
+        fg.addColorStop(0, 'rgba(214, 211, 209, 0.08)'); fg.addColorStop(1, 'transparent');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 260, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const p of pts.slice(0, 75)) {
+        p.y += 0.65; p.x += Math.sin(t * 0.8 + p.a) * 0.6;
+        if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+        ctx.fillStyle = p.side ? 'rgba(231, 229, 228, 0.26)' : 'rgba(234, 88, 12, 0.22)';
+        ctx.beginPath(); ctx.arc(((p.x % w) + w) % w, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (themeId === 'matrix-zion') {
+      // AAA MATRIX: Multi-Depth Green Source Code Rain
+      ctx.font = '700 14px "JetBrains Mono", monospace';
+      const glyphs = '01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿ';
+      for (let i = 0; i < 65; i++) {
+        const p = pts[i];
+        p.y += 1.8 + (i % 3) * 0.8;
+        if (p.y > h + 30) { p.y = -20; p.x = Math.floor(Math.random() * (w / 22)) * 22; }
+        ctx.fillStyle = i % 5 === 0 ? 'rgba(220, 252, 231, 0.42)' : 'rgba(34, 197, 94, 0.24)';
+        ctx.fillText(glyphs[(i + Math.floor(t * 8)) % glyphs.length], p.x % w, p.y);
+      }
+    } else if (themeId === 'spider-verse') {
+      // AAA SPIDER-VERSE: Ben-Day Halftone Dots + Chromatic Multiverse Glitch Rects + Neon Portal Rings
+      ctx.fillStyle = 'rgba(236, 72, 153, 0.055)';
+      for (let gx = 24; gx < w; gx += 46) {
+        for (let gy = 24; gy < h; gy += 46) {
+          ctx.beginPath(); ctx.arc(gx, gy, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.save(); ctx.translate(w * 0.82, h * 0.44); ctx.rotate(t * 0.35);
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.22)'; ctx.lineWidth = 3; ctx.setLineDash([22, 12]);
+      ctx.beginPath(); ctx.arc(-4, -2, 118, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.beginPath(); ctx.arc(4, 2, 118, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+      for (const p of pts.slice(0, 40)) {
+        p.y -= 0.7; if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+        ctx.fillStyle = p.side ? 'rgba(56, 189, 248, 0.32)' : 'rgba(236, 72, 153, 0.32)';
+        ctx.fillRect(p.x % w, p.y, p.r * 2.8, p.r * 0.9);
+      }
+    } else if (themeId === 'cap-dune-theme') {
+      // AAA DUNE 1M: Twin Arrakis Moons + Rolling Desert Dunes + Swirling Blue Spice Dust
+      const sg = ctx.createRadialGradient(w * 0.75, h * 0.25, 16, w * 0.75, h * 0.25, 220);
+      sg.addColorStop(0, 'rgba(251, 191, 36, 0.25)'); sg.addColorStop(0.55, 'rgba(180, 83, 9, 0.12)'); sg.addColorStop(1, 'transparent');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(w * 0.75, h * 0.25, 220, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(20, 10, 4, 0.72)';
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 60) ctx.lineTo(x, h - 75 + Math.sin(x * 0.006 + t * 0.25) * 32);
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      for (const p of pts.slice(0, 75)) {
+        p.x += 1.6; p.y += Math.sin(t + p.a) * 0.35;
+        if (p.x > w + 10) { p.x = -10; p.y = Math.random() * h; }
+        ctx.fillStyle = p.side ? 'rgba(56, 189, 248, 0.44)' : 'rgba(245, 158, 11, 0.28)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (themeId === 'cap-samurai-theme') {
+      // AAA SAMURAI 1M: Sumi-e Crimson Moon + Drifting Autumn Maple Leaves + Ink Mist
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.22)'; ctx.beginPath(); ctx.arc(w * 0.8, h * 0.26, 86, 0, Math.PI * 2); ctx.fill();
+      for (const p of pts.slice(0, 52)) {
+        p.y += 1.1; p.x -= 0.75 + Math.sin(t + p.flip) * 0.5; p.rot += p.vr;
+        if (p.y > h + 20 || p.x < -20) { p.y = -15; p.x = Math.random() * w * 1.2; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.side ? 'rgba(244, 63, 94, 0.52)' : 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath(); ctx.moveTo(0, -p.r * 2.5); ctx.lineTo(p.r * 1.4, 0); ctx.lineTo(0, p.r * 2.5); ctx.lineTo(-p.r * 1.4, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    } else if (themeId === 'cap-cosmic-theme') {
+      // AAA COSMIC 1M: Rotating Gargantua Event Horizon Accretion Disk + Starfield
+      const cx = w * 0.78, cy = h * 0.44;
+      ctx.save(); ctx.translate(cx, cy);
+      const gg = ctx.createRadialGradient(0, 0, 26, 0, 0, 175);
+      gg.addColorStop(0, 'rgba(251, 146, 60, 0.32)'); gg.addColorStop(0.5, 'rgba(99, 102, 241, 0.14)'); gg.addColorStop(1, 'transparent');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, 175, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(-0.24);
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.42)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, 0, 155, 34, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#020206'; ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(254, 215, 170, 0.75)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+      for (const p of pts.slice(0, 70)) {
+        const a = p.a + t * 0.2;
+        const rad = 75 + (p.z * 260);
+        ctx.fillStyle = p.side ? 'rgba(165, 180, 252, 0.42)' : 'rgba(254, 215, 170, 0.35)';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.55, p.r * 0.75, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (themeId === 'cap-mgs-theme') {
+      // AAA METAL GEAR 1M: Live Codec Green Waveform Bars + Soliton Radar Cone
+      const bx = w * 0.68, by = h * 0.78;
+      for (let i = 0; i < 18; i++) {
+        const bh = 8 + Math.abs(Math.sin(t * 4.5 + i * 0.55)) * 42;
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.26)';
+        ctx.fillRect(bx + i * 11, by - bh, 7, bh);
+      }
+      ctx.save(); ctx.translate(w * 0.85, h * 0.25);
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.2)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.14)';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 88, t * 1.4 - 0.55, t * 1.4); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (themeId === 'theme-ach-platinum') {
+      // AAA 62/62 PLATINUM COMPLETION WORLD: Prismatic Aurora Ribbons + Holographic Constellation + Diamond Stardust
+      for (let band = 0; band < 3; band++) {
+        const g = ctx.createLinearGradient(0, h * 0.08, w, h * 0.52);
+        g.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+        g.addColorStop(0.5, 'rgba(232, 121, 249, 0.1)');
+        g.addColorStop(1, 'rgba(250, 204, 21, 0.06)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(0, h * (0.18 + band * 0.08));
+        for (let x = 0; x <= w; x += 70) {
+          ctx.lineTo(x, h * (0.16 + band * 0.09) + Math.sin(x * 0.004 + t + band * 1.8) * 38);
+        }
+        ctx.lineTo(w, h * 0.55); ctx.lineTo(0, h * 0.55); ctx.closePath(); ctx.fill();
+      }
+      ctx.save(); ctx.translate(w * 0.82, h * 0.48); ctx.rotate(t * 0.2);
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.24)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 124, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)'; ctx.setLineDash([12, 10]);
+      ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+      for (const p of pts.slice(0, 80)) {
+        p.y -= 0.55; if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+        ctx.fillStyle = p.side ? 'rgba(232, 121, 249, 0.45)' : 'rgba(186, 230, 253, 0.48)';
+        ctx.beginPath(); ctx.arc(p.x % w, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
       }
     }
     _themeAnimFrame = requestAnimationFrame(draw);
@@ -3328,6 +4285,249 @@ function playEntranceShow(entranceId, rawUserName) {
     t.innerHTML = `<p class="font-mono text-xs text-amber-400 tracking-[0.5em] mb-3">GOTHAM SIGNAL // FOUNDER ACCESS</p><h1 class="font-display text-7xl md:text-9xl text-white tracking-[0.2em]" style="text-shadow:0 0 36px rgba(250,204,21,0.45);">${displayName}</h1>`;
     overlay.appendChild(t);
     playSfx('observer');
+  } else if (entranceId === 'hotline-miami-ent') {
+    /* HOTLINE MIAMI 1989 — OUTRUN GRID + VHS STATIC + RICHARD QUESTION CARDS! */
+    duration = 5100;
+    overlay.style.background = 'linear-gradient(180deg, #160426 0%, #3b0764 48%, #090314 100%)';
+    let ht = 0;
+    const draw = () => {
+      ht += 0.03;
+      ctx.clearRect(0, 0, w, h);
+      const hy = h * 0.56;
+      const sg = ctx.createLinearGradient(0, hy - 140, 0, hy);
+      sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.55, '#ec4899'); sg.addColorStop(1, '#22d3ee');
+      ctx.beginPath(); ctx.arc(w / 2, hy, 125, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = sg; ctx.fill();
+      ctx.fillStyle = '#160426';
+      for (let s = 1; s <= 6; s++) ctx.fillRect(w / 2 - 135, hy - s * 18, 270, 3 + s);
+
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.42)'; ctx.lineWidth = 1.6;
+      for (let i = -9; i <= 9; i++) { ctx.beginPath(); ctx.moveTo(w / 2 + i * 24, hy); ctx.lineTo(w / 2 + i * 195, h); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.4)';
+      for (let r = 0; r < 10; r++) {
+        const p = (r / 10 + (ht * 0.3) % 0.1);
+        const y = hy + Math.pow(p, 2.2) * (h - hy);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      if (Math.random() < 0.25) {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(0, Math.random() * h, w, 3 + Math.random() * 6);
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <div class="hm-vhs font-mono text-xs tracking-[0.42em] text-cyan-300 bg-black/70 border border-cyan-400/60 px-4 py-1 mb-4">▶ PLAY // APRIL 3, 1989 · MIAMI</div>
+      <p class="hm-q font-display text-2xl sm:text-4xl text-pink-400 tracking-[0.22em] mb-2" style="text-shadow:3px 0 #22d3ee,-2px 0 #facc15;">DO YOU LIKE HURTING OTHER PEOPLE?</p>
+      <h1 class="hm-name font-display text-6xl sm:text-8xl md:text-[10rem] text-white tracking-[0.16em] leading-none" style="text-shadow:5px 0 #ec4899,-5px 0 #22d3ee,0 0 38px rgba(236,72,153,0.85);">${displayName}</h1>
+      <div class="hm-tag mt-4 px-5 py-1.5 bg-pink-600/85 border-2 border-cyan-300 font-mono text-xs sm:text-sm font-black text-white tracking-[0.3em] uppercase">WRONG NUMBER // ENTERED</div>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline();
+      _entranceGsapTl
+        .from(ui.querySelector('.hm-q'), { y: -30, opacity: 0, skewX: -18, duration: 0.45, ease: 'power3.out' }, 0.15)
+        .from(ui.querySelector('.hm-name'), { scale: 1.5, opacity: 0, duration: 0.55, ease: 'expo.out' }, 0.55)
+        .from(ui.querySelector('.hm-tag'), { y: 20, opacity: 0, duration: 0.4, ease: 'back.out(1.7)' }, 0.95);
+    }
+    playSfx('hotline');
+  } else if (entranceId === 'evangelion-ent') {
+    /* EVANGELION — NERV HEXAGONAL A.T. FIELD + EMERGENCY PATTERN BLUE! */
+    duration = 5200;
+    overlay.style.background = '#090202';
+    let et = 0;
+    const draw = () => {
+      et += 0.025;
+      ctx.clearRect(0, 0, w, h);
+      const pulse = 0.55 + Math.sin(et * 8) * 0.45;
+      // Expanding Octagonal Orange A.T. Field Rings
+      ctx.save(); ctx.translate(w / 2, h / 2);
+      for (let k = 0; k < 4; k++) {
+        const rad = ((et * 140 + k * 95) % 420) + 40;
+        const alpha = Math.max(0, 1 - rad / 440) * 0.72;
+        ctx.strokeStyle = `rgba(249, 115, 22, ${alpha})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + Math.PI / 8;
+          const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+      ctx.restore();
+      // Top & Bottom Red Warning Honeycomb Caution Stripes
+      ctx.fillStyle = `rgba(220, 38, 38, ${0.22 * pulse})`;
+      ctx.fillRect(0, 0, w, 42); ctx.fillRect(0, h - 42, w, 42);
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <div class="eva-alert inline-flex items-center gap-3 px-6 py-1.5 bg-red-600 text-black font-mono text-xs sm:text-sm font-black tracking-[0.35em] uppercase mb-5 shadow-[0_0_32px_#ef4444]">
+        <span>▲ EMERGENCY</span><span>//</span><span>PATTERN BLUE</span>
+      </div>
+      <p class="font-mono text-[11px] tracking-[0.45em] text-orange-400 uppercase mb-2">NERV CENTRAL DOGMA // A.T. FIELD BREACHED</p>
+      <h1 class="eva-name ent-font-cinzel font-black text-5xl sm:text-7xl md:text-9xl text-white tracking-[0.06em] leading-[0.95] uppercase" style="transform:scaleY(1.22);text-shadow:0 0 32px rgba(249,115,22,0.85);">${displayName}</h1>
+      <p class="eva-sub font-mono text-xs sm:text-sm text-red-400 tracking-[0.32em] mt-6 border-y border-red-600/70 py-1.5 px-6 uppercase">GOD'S IN HIS HEAVEN · ALL'S RIGHT WITH THE WORLD</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline();
+      _entranceGsapTl
+        .from(ui.querySelector('.eva-alert'), { scaleX: 0, duration: 0.35, ease: 'power3.out' }, 0.1)
+        .from(ui.querySelector('.eva-name'), { scale: 1.45, opacity: 0, duration: 0.65, ease: 'expo.out' }, 0.55)
+        .from(ui.querySelector('.eva-sub'), { opacity: 0, y: 14, duration: 0.4 }, 1.1);
+    }
+    playSfx('nerv');
+  } else if (entranceId === 'bloodborne-ent') {
+    /* BLOODBORNE — CRIMSON BLOOD MOON + PREY SLAUGHTERED BANNER! */
+    duration = 5200;
+    overlay.style.background = 'radial-gradient(circle at 50% 32%, #4c0519 0%, #090205 70%)';
+    const embers = Array.from({ length: 75 }, () => ({ x: Math.random() * w, y: Math.random() * h, vy: -(1 + Math.random() * 2.5), r: 1 + Math.random() * 2.5 }));
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const mg = ctx.createRadialGradient(w / 2, h * 0.35, 16, w / 2, h * 0.35, 220);
+      mg.addColorStop(0, 'rgba(244, 63, 94, 0.55)'); mg.addColorStop(0.55, 'rgba(136, 19, 55, 0.25)'); mg.addColorStop(1, 'transparent');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(w / 2, h * 0.35, 220, 0, Math.PI * 2); ctx.fill();
+      for (const e of embers) {
+        e.y += e.vy; if (e.y < -10) { e.y = h + 10; e.x = Math.random() * w; }
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.6)'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 w-full flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <div class="bb-band w-full max-w-4xl py-8 border-y border-rose-500/45 bg-black/75 backdrop-blur-sm">
+        <p class="ent-font-cinzel text-xs sm:text-sm tracking-[0.55em] text-rose-400 uppercase mb-3">YHARNAM // PALEBLOOD NIGHT</p>
+        <h1 class="bb-name ent-font-cinzel font-black text-5xl sm:text-7xl md:text-8xl text-rose-100 tracking-[0.2em] uppercase leading-none" style="text-shadow:0 0 40px rgba(225,29,72,0.95);">${displayName}</h1>
+        <p class="ent-font-cinzel text-lg sm:text-2xl tracking-[0.42em] text-rose-500 mt-4 uppercase">NIGHTMARE SLAIN</p>
+      </div>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline();
+      _entranceGsapTl
+        .from(ui.querySelector('.bb-band'), { scaleY: 0, opacity: 0, duration: 0.65, ease: 'power3.out' }, 0.1)
+        .from(ui.querySelector('.bb-name'), { letterSpacing: '0.45em', opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.45);
+    }
+    playSfx('bloodborne');
+  } else if (entranceId === 'dio-zawarudo-ent') {
+    /* JOJO DIO — ZA WARUDO TIME STOP SPHERE + INVERTED COLOR SHOCK + GOLDEN CLOCKS! */
+    duration = 5400;
+    overlay.style.background = 'radial-gradient(circle, #3b0764 0%, #090612 72%)';
+    let dt = 0;
+    const draw = () => {
+      dt += 0.03;
+      ctx.clearRect(0, 0, w, h);
+      const rad = Math.min(Math.max(w, h) * 0.9, dt * 620);
+      ctx.save(); ctx.translate(w / 2, h / 2);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.rotate(dt < 0.9 ? dt * 3.2 : 2.88);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 170, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 145, Math.sin(a) * 145); ctx.lineTo(Math.cos(a) * 170, Math.sin(a) * 170); ctx.stroke();
+      }
+      ctx.restore();
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <p class="ent-font-jp text-2xl sm:text-4xl text-amber-300 tracking-[0.4em] mb-2" style="text-shadow:0 0 24px #facc15;">ザ・ワールド // 時よ止まれ</p>
+      <h1 class="dio-name font-display text-7xl sm:text-9xl md:text-[10.5rem] ent-gold-text tracking-[0.14em] leading-none" style="filter:drop-shadow(0 0 36px rgba(250,204,21,0.75));">${displayName}</h1>
+      <p class="dio-sub font-mono text-xs sm:text-sm text-purple-200 bg-black/75 border border-amber-400/70 px-6 py-2 mt-4 tracking-[0.38em] uppercase">ZA WARUDO! TIME HAS STOPPED</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline();
+      _entranceGsapTl
+        .to(overlay, { filter: 'invert(1) hue-rotate(160deg)', duration: 0.22 }, 0.35)
+        .to(overlay, { filter: 'invert(0) hue-rotate(0deg)', duration: 0.45 }, 0.95)
+        .from(ui.querySelector('.dio-name'), { scale: 2.1, opacity: 0, duration: 0.55, ease: 'expo.out' }, 0.4)
+        .from(ui.querySelector('.dio-sub'), { y: 18, opacity: 0, duration: 0.4 }, 1.0);
+    }
+    playSfx('zawarudo');
+  } else if (entranceId === 'spiderverse-ent') {
+    /* SPIDER-VERSE — BEN-DAY COMIC PANELS + CHROMATIC MULTIVERSE GLITCH! */
+    duration = 5100;
+    overlay.style.background = 'linear-gradient(135deg, #1b0528 0%, #060612 52%, #07192d 100%)';
+    let st = 0;
+    const draw = () => {
+      st += 0.04;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(236, 72, 153, 0.14)';
+      for (let x = 20; x < w; x += 38) for (let y = 20; y < h; y += 38) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      if (Math.random() < 0.35) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(56,189,248,0.22)' : 'rgba(236,72,153,0.22)';
+        ctx.fillRect(Math.random() * w * 0.7, Math.random() * h, 140 + Math.random() * 240, 8 + Math.random() * 18);
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <span class="sp-tag px-4 py-1 bg-yellow-400 text-black font-mono text-xs font-black tracking-[0.3em] uppercase -rotate-2 mb-4 shadow-[4px_4px_0_#ec4899]">EARTH-1610 // MULTIVERSE BREACH</span>
+      <h1 class="sp-name font-display text-7xl sm:text-9xl md:text-[10.5rem] text-white tracking-[0.12em] leading-none" style="text-shadow:6px 0 #ec4899,-6px 0 #38bdf8,0 8px 0 #4c1d95;">${displayName}</h1>
+      <p class="sp-sub font-mono text-xs sm:text-base text-sky-300 tracking-[0.32em] mt-4 uppercase">THAT'S ALL IT IS... A LEAP OF FAITH.</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline();
+      _entranceGsapTl
+        .from(ui.querySelector('.sp-name'), { scale: 0.4, rotation: -12, opacity: 0, duration: 0.5, ease: 'back.out(1.8)' }, 0.15)
+        .from(ui.querySelector('.sp-sub'), { x: -40, opacity: 0, duration: 0.4 }, 0.65);
+    }
+    playSfx('spiderverse');
+  } else if (entranceId === 'silent-hill-ent') {
+    /* SILENT HILL — OTHERWORLD AIR-RAID SIREN + HALO OF THE SUN + ASH! */
+    duration = 5300;
+    overlay.style.background = 'radial-gradient(circle, #2a1207 0%, #0b0a0a 75%)';
+    const ash = Array.from({ length: 90 }, () => ({ x: Math.random() * w, y: Math.random() * h, vy: 0.8 + Math.random() * 1.8, r: 1 + Math.random() * 2.5 }));
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const a of ash) {
+        a.y += a.vy; a.x += Math.sin(a.y * 0.02) * 0.8;
+        if (a.y > h + 10) { a.y = -10; a.x = Math.random() * w; }
+        ctx.fillStyle = 'rgba(231, 229, 228, 0.42)'; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <svg viewBox="0 0 140 140" class="sh-sigil w-32 h-32 mb-4" style="filter:drop-shadow(0 0 24px #ea580c);animation:steelBallSpin 14s linear infinite;">
+        <circle cx="70" cy="70" r="56" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="10 6"/>
+        <circle cx="70" cy="70" r="44" fill="none" stroke="#f97316" stroke-width="2"/>
+        <circle cx="70" cy="24" r="10" fill="none" stroke="#f97316" stroke-width="2.5"/>
+        <circle cx="30" cy="94" r="10" fill="none" stroke="#f97316" stroke-width="2.5"/>
+        <circle cx="110" cy="94" r="10" fill="none" stroke="#f97316" stroke-width="2.5"/>
+      </svg>
+      <p class="font-mono text-xs tracking-[0.42em] text-orange-400 uppercase mb-2">IN MY RESTLESS DREAMS...</p>
+      <h1 class="sh-name ent-font-cinzel font-black text-5xl sm:text-7xl md:text-8xl text-stone-200 tracking-[0.18em] uppercase leading-none" style="text-shadow:0 0 28px rgba(234,88,12,0.75);">${displayName}</h1>
+      <p class="font-mono text-xs text-stone-400 tracking-[0.35em] mt-4 uppercase">WELCOME TO SILENT HILL</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline();
+      _entranceGsapTl
+        .from(ui.querySelector('.sh-sigil'), { scale: 0.3, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.1)
+        .from(ui.querySelector('.sh-name'), { opacity: 0, filter: 'blur(12px)', duration: 0.9 }, 0.5);
+    }
+    playSfx('silenthill');
   } else if (entranceId === 'matrix') {
     overlay.style.background = 'rgba(2, 8, 4, 0.97)';
     const chars = '01KADAVRAFLIX987654321'; const fontSize = 18; const cols = Math.ceil(w / fontSize);
@@ -4476,6 +5676,167 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
   }
 
   /* ========================================================================
+     4 NEW 1M FACTION CAPSTONE ENTRANCES (DUNE, SAMURAI, COSMIC, METAL GEAR)
+     ======================================================================== */
+  if (id === 'cap-dune-entrance') {
+    overlay.style.background = 'radial-gradient(circle at 50% 42%, #78350f 0%, #0b0602 76%)';
+    const sand = Array.from({ length: 110 }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: 3 + Math.random() * 6, r: 1 + Math.random() * 2.5, blue: Math.random() > 0.55 }));
+    const draw = () => {
+      ctx.fillStyle = 'rgba(11, 6, 2, 0.22)'; ctx.fillRect(0, 0, w, h);
+      for (const p of sand) {
+        p.x += p.vx; if (p.x > w + 10) { p.x = -10; p.y = Math.random() * h; }
+        ctx.fillStyle = p.blue ? 'rgba(56, 189, 248, 0.8)' : 'rgba(245, 158, 11, 0.55)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <p class="font-mono text-xs tracking-[0.55em] text-sky-300 uppercase mb-3">ARRAKIS // KWISATZ HADERACH</p>
+      <h1 class="dune-name ent-font-cinzel font-black text-6xl sm:text-8xl text-amber-100 tracking-[0.2em] uppercase leading-none" style="text-shadow:0 0 42px rgba(56,189,248,0.85);">${displayName}</h1>
+      <p class="ent-font-cinzel italic text-base sm:text-xl tracking-[0.35em] text-sky-300 mt-4">FEAR IS THE MIND-KILLER · THE SPICE MUST FLOW</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) _entranceGsapTl = gsap.timeline().from(ui.querySelector('.dune-name'), { letterSpacing: '0.5em', opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.2);
+    playSfx('dune');
+    return 5200;
+  }
+
+  if (id === 'cap-samurai-entrance') {
+    overlay.style.background = '#090606';
+    const leaves = Array.from({ length: 65 }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: -(1.5 + Math.random() * 2.5), vy: 1 + Math.random() * 2, r: 4 + Math.random() * 5, rot: Math.random() * 6 }));
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.35)'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 135, 0, Math.PI * 2); ctx.fill();
+      for (const l of leaves) {
+        l.x += l.vx; l.y += l.vy; l.rot += 0.05;
+        if (l.y > h + 20) { l.y = -20; l.x = Math.random() * w * 1.2; }
+        ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.rot); ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(-l.r / 2, -l.r / 4, l.r, l.r / 2); ctx.restore();
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <div class="sam-slash fixed inset-0 pointer-events-none" style="background:linear-gradient(-25deg,transparent 48.5%,#ffffff 49.5%,#f43f5e 50.5%,transparent 51.5%);"></div>
+      <p class="ent-font-jp text-2xl sm:text-3xl text-rose-400 tracking-[0.45em] mb-2">剣聖 // 無双一閃</p>
+      <h1 class="sam-name ent-font-cinzel font-black text-6xl sm:text-8xl md:text-9xl text-white tracking-[0.18em] leading-none" style="text-shadow:0 0 36px rgba(225,29,72,0.85);">${displayName}</h1>
+      <p class="font-mono text-xs sm:text-sm text-zinc-300 tracking-[0.4em] mt-4 uppercase">MUSASHI // ONE CUT, ONE VICTORY</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline()
+        .fromTo(ui.querySelector('.sam-slash'), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.4, duration: 0.18 }, 0.35)
+        .to(ui.querySelector('.sam-slash'), { opacity: 0, duration: 0.45 }, 0.56)
+        .from(ui.querySelector('.sam-name'), { scale: 1.5, opacity: 0, duration: 0.55, ease: 'expo.out' }, 0.45);
+    }
+    playSfx('samurai');
+    return 5200;
+  }
+
+  if (id === 'cap-cosmic-entrance') {
+    overlay.style.background = 'radial-gradient(circle, #1e1b4b 0%, #020206 75%)';
+    let ct = 0;
+    const draw = () => {
+      ct += 0.03;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(-0.2);
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.ellipse(0, 0, 230, 52, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(165, 180, 252, 0.6)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 0, 185, 36, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#020206'; ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.restore();
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <p class="font-mono text-xs tracking-[0.52em] text-indigo-300 uppercase mb-3">SINGULARITY // EVENT HORIZON</p>
+      <h1 class="cos-name ent-font-cinzel font-black text-6xl sm:text-8xl text-white tracking-[0.22em] leading-none" style="text-shadow:0 0 42px rgba(251,146,60,0.85);">${displayName}</h1>
+      <p class="ent-font-cinzel italic text-sm sm:text-lg text-orange-200 tracking-[0.3em] mt-4">DO NOT GO GENTLE INTO THAT GOOD NIGHT</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) _entranceGsapTl = gsap.timeline().from(ui.querySelector('.cos-name'), { scale: 0.45, opacity: 0, duration: 0.95, ease: 'power3.out' }, 0.2);
+    playSfx('cosmic');
+    return 5400;
+  }
+
+  if (id === 'cap-mgs-entrance') {
+    overlay.style.background = '#030c0c';
+    let mt = 0;
+    const draw = () => {
+      mt += 0.08;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < 32; i++) {
+        const bh = 14 + Math.abs(Math.sin(mt + i * 0.45)) * 75;
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.28)';
+        ctx.fillRect((w / 2 - 220) + i * 14, h * 0.72 - bh, 8, bh);
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <div class="mgs-bang font-display text-8xl sm:text-9xl text-red-500 leading-none mb-2" style="text-shadow:0 0 36px #ef4444;">!</div>
+      <p class="font-mono text-xs tracking-[0.42em] text-teal-300 bg-teal-950/70 border border-teal-400/60 px-4 py-1 mb-3">CODEC FREQ 140.85 // INCOMING CALL</p>
+      <h1 class="mgs-name font-display text-6xl sm:text-8xl md:text-9xl text-teal-200 tracking-[0.18em] leading-none" style="text-shadow:0 0 34px rgba(45,212,191,0.8);">${displayName}</h1>
+      <p class="font-mono text-xs sm:text-base text-teal-400 tracking-[0.32em] mt-4 uppercase">"KEPT YOU WAITING, HUH?" — BIG BOSS</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline()
+        .from(ui.querySelector('.mgs-bang'), { scale: 2.8, opacity: 0, duration: 0.35, ease: 'back.out(2)' }, 0.05)
+        .from(ui.querySelector('.mgs-name'), { y: 24, opacity: 0, duration: 0.55 }, 0.45);
+    }
+    playSfx('mgs');
+    return 5100;
+  }
+
+  if (id === 'ent-ach-platinum') {
+    overlay.style.background = 'radial-gradient(circle at 50% 42%, #3b0764 0%, #082f49 48%, #040308 92%)';
+    const stars = Array.from({ length: 130 }, () => ({
+      a: Math.random() * Math.PI * 2, r: 10 + Math.random() * 40, sp: 2.5 + Math.random() * 7.5,
+      col: ['#ffffff', '#38bdf8', '#e879f9', '#facc15'][Math.floor(Math.random() * 4)]
+    }));
+    const draw = () => {
+      ctx.fillStyle = 'rgba(4, 3, 8, 0.22)'; ctx.fillRect(0, 0, w, h);
+      for (const s of stars) {
+        s.r += s.sp;
+        if (s.r > Math.max(w, h) * 0.72) s.r = 12;
+        ctx.fillStyle = s.col;
+        ctx.beginPath(); ctx.arc(w / 2 + Math.cos(s.a) * s.r, h / 2 + Math.sin(s.a) * s.r, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      _entranceAnimFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    const ui = document.createElement('div');
+    ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
+    ui.innerHTML = `
+      <div class="plat-icon text-7xl sm:text-8xl mb-3" style="filter:drop-shadow(0 0 32px #e879f9);">🏆</div>
+      <p class="font-mono text-xs tracking-[0.52em] text-sky-300 bg-black/60 border border-fuchsia-400/60 px-4 py-1 uppercase mb-3">100% PLATINUM COMPLETION // 62 / 62 TROPHIES</p>
+      <h1 class="plat-name ent-font-cinzel font-black text-5xl sm:text-8xl text-white tracking-[0.18em] leading-none" style="text-shadow:0 0 38px #e879f9, 0 0 70px #38bdf8;">${displayName}</h1>
+      <p class="font-mono text-xs sm:text-base text-fuchsia-200 tracking-[0.34em] mt-4 uppercase">PLATİN KADAVRA TANRISI</p>
+    `;
+    overlay.appendChild(ui);
+    if (window.gsap) {
+      _entranceGsapTl = gsap.timeline()
+        .from(ui.querySelector('.plat-icon'), { scale: 0.2, rotation: -30, opacity: 0, duration: 0.75, ease: 'back.out(1.8)' }, 0.08)
+        .from(ui.querySelector('.plat-name'), { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.4);
+    }
+    playSfx('chest_open');
+    spawnConfettiBurst(w / 2, h * 0.45, ['#ffffff', '#38bdf8', '#e879f9', '#facc15', '#f43f5e'], 120);
+    return 5600;
+  }
+
+  /* ========================================================================
      8. ERU ILLUVATAR (LOTR) — BLAZING EYE OF SAURON + GLOWING ONE RING CALLIGRAPHY
      ======================================================================== */
   overlay.style.background = 'radial-gradient(circle at 50% 45%, #3a1202 0%, #0d0401 76%)';
@@ -4533,6 +5894,10 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
 }
 
 window.testEntrance = function(code, customName) {
+  if (!isAdminUser(getCurrentUser())) {
+    showToast('VFX TEST KOMUTLARI SADECE ADMİNLERE ÖZELDİR.', true);
+    return false;
+  }
   const aliases = {
     'wonder': 'wonder-of-u', 'wou': 'wonder-of-u', 'wonder-of-u': 'wonder-of-u',
     'clayface': 'clayface-morph', 'clay': 'clayface-morph', 'clayface-morph': 'clayface-morph',
@@ -4558,7 +5923,18 @@ window.testEntrance = function(code, customName) {
     'sandevistan': 'sandevistan-ent', 'cyberpunk': 'sandevistan-ent',
     'top1': 'top1-king-ent', 'king': 'top1-king-ent', 'oneeyed': 'top1-king-ent',
     'top2': 'top2-honorable-ent', 'honorable': 'top2-honorable-ent',
-    'top3': 'top3-prince-ent', 'prince': 'top3-prince-ent'
+    'top3': 'top3-prince-ent', 'prince': 'top3-prince-ent',
+    'hotline': 'hotline-miami-ent', 'miami': 'hotline-miami-ent', 'richard': 'hotline-miami-ent',
+    'eva': 'evangelion-ent', 'nerv': 'evangelion-ent', 'evangelion': 'evangelion-ent',
+    'bloodborne': 'bloodborne-ent', 'yharnam': 'bloodborne-ent', 'hunter': 'bloodborne-ent',
+    'dio': 'dio-zawarudo-ent', 'zawarudo': 'dio-zawarudo-ent', 'theworld': 'dio-zawarudo-ent',
+    'spider': 'spiderverse-ent', 'spiderverse': 'spiderverse-ent', 'miles': 'spiderverse-ent',
+    'silenthill': 'silent-hill-ent', 'siren': 'silent-hill-ent', 'pyramid': 'silent-hill-ent',
+    'dune': 'cap-dune-entrance', 'arrakis': 'cap-dune-entrance',
+    'samurai': 'cap-samurai-entrance', 'musashi': 'cap-samurai-entrance', 'kensei': 'cap-samurai-entrance',
+    'cosmic': 'cap-cosmic-entrance', 'gargantua': 'cap-cosmic-entrance', 'interstellar': 'cap-cosmic-entrance',
+    'mgs': 'cap-mgs-entrance', 'snake': 'cap-mgs-entrance', 'bigboss': 'cap-mgs-entrance',
+    'platin': 'ent-ach-platinum', 'platinum': 'ent-ach-platinum', 'kupa': 'ent-ach-platinum'
   };
   const key = String(code || '').toLowerCase().trim();
 
@@ -4606,4 +5982,280 @@ function triggerEasterEgg(code) {
     playSfx('blood');
   }
   _entranceTimeout = setTimeout(stopEntranceShow, 4000);
+}
+
+/* ==========================================================================
+   💎 KADAVRA VIP ENGINE (ÜCRETSİZ, EMEĞE DAYALI — 3 ŞARTIN TAMAMI GEREKLİ!)
+   ========================================================================== */
+
+function getVipStatus(userData, nick = '') {
+  const d = userData || {};
+  const stats = d.stats || {};
+  const reviews = Number(stats.reviewCount) || 0;
+  const streak = Math.max(Number(stats.maxStreak) || 0, Number((d.dailyData && d.dailyData.totalStreak) || 0), Number((d.dailyData && d.dailyData.streak) || 0));
+  const votes = Number(stats.sessionVotes) || 0;
+
+  const byReviews = reviews >= 20;
+  const byStreak = streak >= 30;
+  const byVotes = votes >= 20;
+  const byAdmin = !!d.vipGranted || !!d.infiniteKarma || isAdminUser(nick);
+  const allThreeDone = byReviews && byStreak && byVotes;
+  const completedCount = (byReviews ? 1 : 0) + (byStreak ? 1 : 0) + (byVotes ? 1 : 0);
+
+  return {
+    isVip: allThreeDone || byAdmin,
+    allThreeDone,
+    completedCount,
+    reviews, reviewsGoal: 20,
+    streak, streakGoal: 30,
+    votes, votesGoal: 20,
+    byReviews, byStreak, byVotes, byAdmin
+  };
+}
+
+function getKarmaMultiplier(userData, nick = '', isMovieNightBonus = false) {
+  const vip = getVipStatus(userData, nick);
+  return (vip.isVip ? 1.2 : 1.0) * (isMovieNightBonus ? 2.0 : 1.0);
+}
+
+/* ==========================================================================
+   🏆 62-TROPHY PERMANENT ACHIEVEMENT & MILESTONE REWARD ENGINE
+   ========================================================================== */
+
+const TROPHY_KARMA_REWARDS = {
+  common: 250,
+  rare: 750,
+  epic: 2000,
+  legendary: 5000,
+  mythic: 12000
+};
+
+const ACHIEVEMENT_MILESTONES = [
+  {
+    id: 'ms_10', count: 10, icon: '🏅', title: 'Yeraltı Koleksiyoneri',
+    karma: 15000,
+    cosmetics: [{ slot: 'badges', id: 'badge-ach-10', label: '🏅 KOLEKSİYONER Mührü' }]
+  },
+  {
+    id: 'ms_20', count: 20, icon: '💬', title: 'Kült Avcısı',
+    karma: 40000,
+    cosmetics: [{ slot: 'chatBubbles', id: 'bubble-ach-20', label: '🏆 Platin Kupa Sohbet Balonu' }]
+  },
+  {
+    id: 'ms_25', count: 25, icon: '💎', title: 'Gümüş Sinema Şövalyesi',
+    karma: 75000,
+    cosmetics: [{ slot: 'nameEffects', id: 'aura-ach-25', label: '💎 Şövalye Prizma İsim Aurası' }]
+  },
+  {
+    id: 'ms_30', count: 30, icon: '👑', title: 'Kadavra Efsanesi (Yarı Yol)',
+    karma: 150000,
+    cosmetics: [{ slot: 'frames', id: 'frame-ach-30', label: '🏆 Defne & Ametist Kupa Tacı Çerçevesi' }]
+  },
+  {
+    id: 'ms_45', count: 45, icon: '💥', title: 'Ölümsüz Arşiv Lordu',
+    karma: 350000,
+    cosmetics: [
+      { slot: 'clickFx', id: 'click-ach-45', label: '🏆 Altın Kupa Dokunma VFX' },
+      { slot: 'badges', id: 'badge-ach-45', label: '👑 ARŞİV LORDU Mührü' }
+    ]
+  },
+  {
+    id: 'ms_62', count: 62, icon: '🏆', title: 'PLATİN KADAVRA (%100)',
+    karma: 1000000,
+    cosmetics: [
+      { slot: 'themes', id: 'theme-ach-platinum', label: '🏆 Platin Kadavra Mega Teması' },
+      { slot: 'entrances', id: 'ent-ach-platinum', label: '🎬 Platin Plaket Giriş Şovu' },
+      { slot: 'badges', id: 'badge-ach-62', label: '🏆 %100 PLATİN Mührü' }
+    ]
+  }
+];
+
+const ACHIEVEMENT_CATEGORIES = [
+  { id: 'all', label: 'TÜMÜ' },
+  { id: 'sinefil', label: '🎬 SİNEFİL' },
+  { id: 'elestirmen', label: '✍️ ELEŞTİRMEN' },
+  { id: 'ekonomi', label: '⚡ EKONOMİ' },
+  { id: 'mojave', label: '🎰 MOJAVE' },
+  { id: 'sosyal', label: '🤝 SOSYAL' },
+  { id: 'sadakat', label: '👑 SADAKAT' }
+];
+
+const ACHIEVEMENTS_CATALOG = [
+  // 🎬 SİNEFİL & ARŞİV (10)
+  { id: 'ach_watch_1', cat: 'sinefil', tier: 'common', icon: '🎞️', name: 'İlk Gösterim', desc: 'Kadavraflix\'te ilk film veya dizini aç.', check: c => c.histCount >= 1 },
+  { id: 'ach_watch_5', cat: 'sinefil', tier: 'common', icon: '🍿', name: 'Gece Müdavimi', desc: 'En az 5 farklı yapım izle.', check: c => c.histCount >= 5 },
+  { id: 'ach_watch_15', cat: 'sinefil', tier: 'rare', icon: '🎥', name: 'Arşiv Kurdu', desc: 'En az 15 farklı yapım izle.', check: c => c.histCount >= 15 },
+  { id: 'ach_watch_30', cat: 'sinefil', tier: 'epic', icon: '📽️', name: '35mm Koleksiyoneri', desc: 'En az 30 farklı yapım izle.', check: c => c.histCount >= 30 },
+  { id: 'ach_watch_50', cat: 'sinefil', tier: 'legendary', icon: '🎬', name: 'Kült Sinema Üstadı', desc: 'En az 50 farklı yapım izle.', check: c => c.histCount >= 50 },
+  { id: 'ach_watch_100', cat: 'sinefil', tier: 'mythic', icon: '👑', name: 'Yüzüncü Makara', desc: '100 farklı yapım izleyerek ölümsüzleş.', check: c => c.histCount >= 100 },
+  { id: 'ach_ep_10', cat: 'sinefil', tier: 'rare', icon: '📺', name: 'Dizi Maratoncusu', desc: '10 farklı dizi bölümünü izlendi işaretle.', check: c => c.watchedEpCount >= 10 },
+  { id: 'ach_watch_list_5', cat: 'sinefil', tier: 'common', icon: '🎯', name: 'Hedef Avcısı', desc: 'Hedef listene en az 5 yapım ekle.', check: c => c.watchCount >= 5 },
+  { id: 'ach_watch_list_15', cat: 'sinefil', tier: 'rare', icon: '📌', name: 'Bitmeyen Liste', desc: 'Hedef listende 15+ yapım biriktir.', check: c => c.watchCount >= 15 },
+  { id: 'ach_midnight', cat: 'sinefil', tier: 'epic', icon: '🌙', name: 'Gece 03:00 Seansı', desc: 'Gece 00:00 ile 05:00 arasında bir yapım aç.', check: c => c.stats.midnightWatch >= 1 },
+  { id: 'ach_dice_1', cat: 'sinefil', tier: 'common', icon: '🎲', name: 'Şanslı Makinist', desc: 'Zar At özelliğiyle rastgele bir film aç.', check: c => c.stats.randomRolls >= 1 },
+
+  // ✍️ ELEŞTİRMEN & NOTLAR (10)
+  { id: 'ach_rev_1', cat: 'elestirmen', tier: 'common', icon: '✍️', name: 'İlk Kalem', desc: 'Yeraltından Notlar\'a ilk incelemeni yaz.', check: c => c.stats.reviewCount >= 1 },
+  { id: 'ach_rev_3', cat: 'elestirmen', tier: 'common', icon: '📝', name: 'Söz Sahibi', desc: 'Toplam 3 film/dizi incelemesi yaz.', check: c => c.stats.reviewCount >= 3 },
+  { id: 'ach_rev_5', cat: 'elestirmen', tier: 'rare', icon: '📖', name: 'Kült Eleştirmen', desc: 'Toplam 5 inceleme yayınla.', check: c => c.stats.reviewCount >= 5 },
+  { id: 'ach_rev_10', cat: 'elestirmen', tier: 'epic', icon: '🖋️', name: 'Başyazar', desc: 'Toplam 10 inceleme yayınla.', check: c => c.stats.reviewCount >= 10 },
+  { id: 'ach_rev_20', cat: 'elestirmen', tier: 'legendary', icon: '💎', name: 'VIP Kalem (20 Not)', desc: '20 incelemeye ulaşarak VIP Kalem şartını tamamla!', check: c => c.stats.reviewCount >= 20 },
+  { id: 'ach_rev_long', cat: 'elestirmen', tier: 'rare', icon: '📜', name: 'Manifesto Yazarı', desc: 'Tek seferde 50+ kelimelik derin inceleme yaz.', check: c => c.stats.longReviews >= 1 },
+  { id: 'ach_revlike_1', cat: 'elestirmen', tier: 'common', icon: '👍', name: 'İlk Alkış', desc: 'İncelemelerinden biri ilk kez şukulansın.', check: c => c.stats.reviewLikesReceived >= 1 },
+  { id: 'ach_revlike_10', cat: 'elestirmen', tier: 'rare', icon: '🔥', name: 'Kafa Dengi', desc: 'İncelemelerin toplam 10 şuku alsın.', check: c => c.stats.reviewLikesReceived >= 10 },
+  { id: 'ach_revlike_25', cat: 'elestirmen', tier: 'epic', icon: '🌟', name: 'Kulübün Sesi', desc: 'İncelemelerin toplam 25 şuku alsın.', check: c => c.stats.reviewLikesReceived >= 25 },
+  { id: 'ach_revlike_50', cat: 'elestirmen', tier: 'mythic', icon: '🏛️', name: 'Altın Palmiye', desc: 'İncelemelerin toplam 50 şuku alsın.', check: c => c.stats.reviewLikesReceived >= 50 },
+
+  // ⚡ KARMA & KARA BORSA (11)
+  { id: 'ach_k_1k', cat: 'ekonomi', tier: 'common', icon: '⚡', name: 'İlk Binlik', desc: '1.000 Karma barajını geç.', check: c => c.karma >= 1000 },
+  { id: 'ach_k_10k', cat: 'ekonomi', tier: 'common', icon: '💵', name: 'Yeraltı Sermayesi', desc: '10.000 Karma biriktir.', check: c => c.karma >= 10000 },
+  { id: 'ach_k_100k', cat: 'ekonomi', tier: 'rare', icon: '💰', name: 'Yüz Binlik Kasa', desc: '100.000 Karma barajına ulaş.', check: c => c.karma >= 100000 },
+  { id: 'ach_k_500k', cat: 'ekonomi', tier: 'epic', icon: '💎', name: 'Yarım Milyoner', desc: '500.000 Karma servetine eriş.', check: c => c.karma >= 500000 },
+  { id: 'ach_k_1m', cat: 'ekonomi', tier: 'legendary', icon: '👑', name: '1 Milyon Efsanesi', desc: '1.000.000 Karma zirvesini fethet!', check: c => c.karma >= 1000000 },
+  { id: 'ach_buy_1', cat: 'ekonomi', tier: 'common', icon: '🛒', name: 'İlk Alışveriş', desc: 'Kara Borsa\'dan ilk kozmetik ürününü al.', check: c => c.ownedTotal >= 1 },
+  { id: 'ach_buy_5', cat: 'ekonomi', tier: 'rare', icon: '🛍️', name: 'Stil İkonu', desc: 'Kara Borsa\'dan toplam 5 ürün sahiplen.', check: c => c.ownedTotal >= 5 },
+  { id: 'ach_buy_12', cat: 'ekonomi', tier: 'epic', icon: '💼', name: 'Kara Borsa Müşterisi', desc: 'Kara Borsa\'dan toplam 12 ürün sahiplen.', check: c => c.ownedTotal >= 12 },
+  { id: 'ach_themes_3', cat: 'ekonomi', tier: 'epic', icon: '🎨', name: 'Evren Koleksiyoneri', desc: 'En az 3 farklı Mega Tema satın al.', check: c => c.ownedThemes >= 3 },
+  { id: 'ach_frames_3', cat: 'ekonomi', tier: 'rare', icon: '🖼️', name: 'Çerçeve Ustası', desc: 'En az 3 farklı Avatar Çerçevesi sahiplen.', check: c => c.ownedFrames >= 3 },
+  { id: 'ach_full_kit', cat: 'ekonomi', tier: 'mythic', icon: '🔮', name: 'Tam Donanımlı Baron', desc: 'Aynı anda Tema, Aura, Vuruş VFX, Mühür ve Sohbet Balonu kuşan!', check: c => !!(c.active.themes && c.active.nameEffects && c.active.clickFx && c.active.badges && c.active.chatBubbles) },
+
+  // 🎰 MOJAVE & ZULA (10)
+  { id: 'ach_kasa_1', cat: 'mojave', tier: 'common', icon: '🧰', name: 'İlk Zula', desc: 'İlk Yeraltı Zulası sandığını patlat.', check: c => c.stats.kasaOpens >= 1 },
+  { id: 'ach_kasa_5', cat: 'mojave', tier: 'rare', icon: '🔓', name: 'Kasa Hırsızı', desc: '5 kez Yeraltı Zulası aç.', check: c => c.stats.kasaOpens >= 5 },
+  { id: 'ach_kasa_10k', cat: 'mojave', tier: 'epic', icon: '💎', name: 'Baronun Zulası', desc: 'Zuladan tek seferde 10.000+ Karma çek.', check: c => c.stats.kasaMaxWin >= 10000 },
+  { id: 'ach_kasa_50k', cat: 'mojave', tier: 'mythic', icon: '👑', name: 'Kadavra Hazinesi', desc: 'Zuladan 50.000 Karmalık efsane büyük ödülü tuttur!', check: c => c.stats.kasaMaxWin >= 50000 },
+  { id: 'ach_green_14x', cat: 'mojave', tier: 'legendary', icon: '🍀', name: 'Lucky 38 Yeşil 14X', desc: 'Lucky 38 çarkında Yeşil (14X) vur!', check: c => c.stats.luckyGreenWins >= 1 },
+  { id: 'ach_dice_7', cat: 'mojave', tier: 'epic', icon: '🎲', name: 'Şeytanın 7\'lisi', desc: 'Şeytanın Zarı\'nda TAM 7 (5X) tuttur.', check: c => c.stats.diceSevenWins >= 1 },
+  { id: 'ach_rus_1', cat: 'mojave', tier: 'rare', icon: '🛡️', name: 'Soğukkanlı', desc: 'Rus Ruleti\'nden sağ çık.', check: c => c.stats.rusSurvives >= 1 },
+  { id: 'ach_rus_3', cat: 'mojave', tier: 'legendary', icon: '☠️', name: 'Ölümsüz Lejyoner', desc: 'Rus Ruleti\'nden toplam 3 kez sağ çık.', check: c => c.stats.rusSurvives >= 3 },
+  { id: 'ach_pvp_1', cat: 'mojave', tier: 'rare', icon: '🪙', name: 'İlk Düello Zaferi', desc: 'Mojave Yazı Tura PvP düellosu kazan.', check: c => c.stats.pvpWins >= 1 },
+  { id: 'ach_pvp_5', cat: 'mojave', tier: 'legendary', icon: '⚔️', name: 'Mojave Gladyatörü', desc: '5 PvP düellosundan galip çık.', check: c => c.stats.pvpWins >= 5 },
+
+  // 🤝 SOSYAL & TOPLULUK (10)
+  { id: 'ach_chat_1', cat: 'sosyal', tier: 'common', icon: '💬', name: 'Terminale İlk Mesaj', desc: 'Kulüp sohbetine ilk mesajını gönder.', check: c => c.stats.chatCount >= 1 },
+  { id: 'ach_chat_25', cat: 'sosyal', tier: 'rare', icon: '📡', name: 'Telsiz Operatörü', desc: 'Kulüp sohbetinde 25 mesaj gönder.', check: c => c.stats.chatCount >= 25 },
+  { id: 'ach_wall_1', cat: 'sosyal', tier: 'common', icon: '✍️', name: 'Duvar Raconsuyu', desc: 'Bir üyenin Yeraltı Duvarı\'na not bırak.', check: c => c.stats.wallPosts >= 1 },
+  { id: 'ach_suku_1', cat: 'sosyal', tier: 'common', icon: '👍', name: 'Cömert El', desc: 'Tayfa akışında veya incelemede şuku ver.', check: c => c.stats.sukusGiven >= 1 },
+  { id: 'ach_fol_1', cat: 'sosyal', tier: 'common', icon: '👤', name: 'İlk Yoldaş', desc: 'İlk takipçini kazan.', check: c => c.followersCount >= 1 },
+  { id: 'ach_fol_5', cat: 'sosyal', tier: 'rare', icon: '👥', name: 'Tanınan Yüz', desc: '5 takipçiye ulaş.', check: c => c.followersCount >= 5 },
+  { id: 'ach_fol_15', cat: 'sosyal', tier: 'epic', icon: '🌟', name: 'Yeraltı Fenomeni', desc: '15 takipçiye ulaş.', check: c => c.followersCount >= 15 },
+  { id: 'ach_vote_1', cat: 'sosyal', tier: 'common', icon: '🗳️', name: 'İlk Seans Oyu', desc: 'Gecenin Seansı oylamasına ilk kez katıl.', check: c => c.stats.sessionVotes >= 1 },
+  { id: 'ach_vote_5', cat: 'sosyal', tier: 'rare', icon: '🎟️', name: 'Seans Jürisi', desc: '5 farklı Gecenin Seansı oylamasına katıl.', check: c => c.stats.sessionVotes >= 5 },
+  { id: 'ach_vote_20', cat: 'sosyal', tier: 'legendary', icon: '💎', name: 'VIP Seçmen (20 Oy)', desc: '20 Gecenin Filmi oylamasına katılarak VIP Seçmen şartını tamamla!', check: c => c.stats.sessionVotes >= 20 },
+
+  // 👑 SADAKAT, SEZON & GİZLİ (10)
+  { id: 'ach_streak_3', cat: 'sadakat', tier: 'common', icon: '🔥', name: '3 Günlük Seri', desc: 'Üst üste 3 gün kulübe uğra.', check: c => c.maxStreak >= 3 },
+  { id: 'ach_streak_7', cat: 'sadakat', tier: 'rare', icon: '🎁', name: 'Haftalık Disiplin', desc: '7 günlük giriş serisini tamamla.', check: c => c.maxStreak >= 7 },
+  { id: 'ach_streak_14', cat: 'sadakat', tier: 'epic', icon: '🗓️', name: 'İki Haftalık Sadakat', desc: '14 günlük giriş serisine ulaş.', check: c => c.maxStreak >= 14 },
+  { id: 'ach_streak_30', cat: 'sadakat', tier: 'mythic', icon: '💎', name: 'VIP Sadakat (30 Gün)', desc: '30 günlük giriş serisine ulaşarak VIP Sadakat şartını tamamla!', check: c => c.maxStreak >= 30 },
+  { id: 'ach_vip', cat: 'sadakat', tier: 'mythic', icon: '💎', name: 'Kadavra VIP Üyesi', desc: '3 VIP şartının tamamını bitirerek Kadavra VIP statüsünü aç.', check: c => c.isVip },
+  { id: 'ach_faction', cat: 'sadakat', tier: 'common', icon: '🧭', name: 'Yolunu Seçen', desc: '500 Karma barajında fraksiyon yolunu seç.', check: c => !!c.yol },
+  { id: 'ach_music', cat: 'sadakat', tier: 'common', icon: '🎵', name: 'Müzikli Sicil', desc: 'Profiline arka plan müziği ekle.', check: c => !!c.hasMusic },
+  { id: 'ach_wp_host', cat: 'sadakat', tier: 'epic', icon: '🍿', name: 'Seans Ev Sahibi', desc: 'Birlikte İzle senkron odası aç veya katıl.', check: c => c.stats.watchPartyJoined >= 1 },
+  { id: 'ach_easter', cat: 'sadakat', tier: 'legendary', icon: '🥚', name: 'Gizli Protokol Avcısı', desc: 'Sitedeki gizli Easter Egg\'lerden birini keşfet.', check: c => c.stats.easterEggs >= 1 },
+  { id: 'ach_season1', cat: 'sadakat', tier: 'mythic', icon: '🏛️', name: 'Sezon 1 Kurucu Mirası', desc: 'Kadavraflix Sezon 1 kurucu üyelerine özel kalıcı miras kupası (Admin tarafından verilir).', adminOnly: true, check: () => false }
+];
+
+function buildAchievementContext(userData, nick = '') {
+  const d = userData || {};
+  const stats = d.stats || {};
+  const buys = d.marketSatinAlimlar || {};
+  const ownedThemes = Object.keys(buys.themes || {}).length;
+  const ownedFrames = Object.keys(buys.frames || {}).length;
+  const ownedTotal = Object.values(buys).reduce((sum, map) => sum + Object.keys(map || {}).length, 0);
+  let watchedEpCount = 0;
+  Object.values(d.watchedEpisodes || {}).forEach(showMap => { watchedEpCount += Object.keys(showMap || {}).length; });
+  const vip = getVipStatus(d, nick);
+
+  return {
+    karma: d.infiniteKarma ? 10000000 : (Number(d.karma) || 0),
+    histCount: Object.keys(d.history || {}).length,
+    watchCount: Object.keys(d.watchlist || {}).length,
+    watchedEpCount,
+    followersCount: Object.keys(d.followers || {}).length,
+    ownedThemes, ownedFrames, ownedTotal,
+    active: d.marketAktif || {},
+    yol: d.yol || null,
+    hasMusic: !!(d.musicUrl && d.musicUrl.trim()),
+    maxStreak: vip.streak,
+    isVip: vip.isVip,
+    stats: {
+      reviewCount: Number(stats.reviewCount) || 0,
+      longReviews: Number(stats.longReviews) || 0,
+      reviewLikesReceived: Number(stats.reviewLikesReceived) || 0,
+      midnightWatch: Number(stats.midnightWatch) || 0,
+      randomRolls: Number(stats.randomRolls) || 0,
+      kasaOpens: Number(stats.kasaOpens) || 0,
+      kasaMaxWin: Number(stats.kasaMaxWin) || 0,
+      luckyGreenWins: Number(stats.luckyGreenWins) || 0,
+      diceSevenWins: Number(stats.diceSevenWins) || 0,
+      rusSurvives: Number(stats.rusSurvives) || 0,
+      pvpWins: Number(stats.pvpWins) || 0,
+      chatCount: Number(stats.chatCount) || 0,
+      wallPosts: Number(stats.wallPosts) || 0,
+      sukusGiven: Number(stats.sukusGiven) || 0,
+      sessionVotes: Number(stats.sessionVotes) || 0,
+      watchPartyJoined: Number(stats.watchPartyJoined) || 0,
+      easterEggs: Number(stats.easterEggs) || 0
+    }
+  };
+}
+
+function evaluateAndUnlockAchievements(userData, nick = null, silent = false) {
+  const user = nick || getCurrentUser();
+  if (!user || !userData) return [];
+  const safeNick = toSafeNick(user);
+  const existing = userData.achievements || {};
+  const ctx = buildAchievementContext(userData, user);
+  const newlyUnlocked = [];
+  const updates = {};
+
+  for (const ach of ACHIEVEMENTS_CATALOG) {
+    if (!existing[ach.id] && ach.check(ctx)) {
+      newlyUnlocked.push(ach);
+      updates[`achievements/${ach.id}`] = { unlockedAt: Date.now() };
+    }
+  }
+  if (newlyUnlocked.length) {
+    let totalBonusKarma = 0;
+    const mult = getKarmaMultiplier(userData, user);
+    newlyUnlocked.forEach(a => {
+      totalBonusKarma += Math.round((TROPHY_KARMA_REWARDS[a.tier] || 250) * mult);
+    });
+    if (!silent && totalBonusKarma > 0 && !userData.infiniteKarma) {
+      updates.karma = (Number(userData.karma) || 0) + totalBonusKarma;
+    }
+    database.ref(`kullanicilar/${safeNick}`).update(updates);
+    if (!silent) {
+      const top = newlyUnlocked[0];
+      playSfx('chest_open', 0.75);
+      spawnConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.25, ['#c084fc', '#f43f5e', '#ffffff', '#38bdf8'], 55);
+      if (totalBonusKarma > 0 && !userData.infiniteKarma) {
+        logKarmaEvent('görev', totalBonusKarma, `Başarım Ödülü: ${top.name}${newlyUnlocked.length > 1 ? ` (+${newlyUnlocked.length - 1})` : ''}`);
+        showMojaveFloatingKarma(totalBonusKarma);
+      }
+      const kTxt = totalBonusKarma > 0 ? ` (+${totalBonusKarma.toLocaleString('tr-TR')} KARMA)` : '';
+      showToast(`🏆 YENİ KUPA AÇILDI: ${top.icon} ${top.name.toUpperCase()}${newlyUnlocked.length > 1 ? ` (+${newlyUnlocked.length - 1})` : ''}${kTxt}`, true);
+    }
+  }
+  return newlyUnlocked;
+}
+
+function incrementUserStat(statKey, delta = 1, setMaxVal = null, targetNickOverride = null) {
+  const user = targetNickOverride || getCurrentUser();
+  if (!user) return;
+  const safeNick = toSafeNick(user);
+  database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
+    const d = snap.exists() ? snap.val() : {};
+    const stats = d.stats || {};
+    const prev = Number(stats[statKey]) || 0;
+    const next = setMaxVal !== null ? Math.max(prev, setMaxVal) : (prev + delta);
+    const updates = { [`stats/${statKey}`]: next };
+    database.ref(`kullanicilar/${safeNick}`).update(updates).then(() => {
+      if (!targetNickOverride) {
+        const merged = { ...d, stats: { ...stats, [statKey]: next } };
+        evaluateAndUnlockAchievements(merged, user, false);
+      }
+    });
+  });
 }

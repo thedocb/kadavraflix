@@ -1,0 +1,14 @@
+KADAVRAFLIX SYNC — BİRLİKTE İZLE EKLENTİSİ KURULUM REHBERİ
+==========================================================
+
+1. İndirdiğin ZIP dosyasına sağ tıkla -> "Tümünü Ayıkla" (Extract All) diyerek bir klasöre çıkar.
+2. Chrome, Edge, Opera veya Brave adres çubuğuna şunu yazıp Enter'a bas:
+   chrome://extensions
+3. Sağ üst köşedeki "Geliştirici modu" (Developer mode) anahtarını AÇIK yap.
+4. Sol üstte beliren "Paketlenmemiş öğe yükle" (Load unpacked) butonuna tıkla.
+5. Az önce çıkardığın klasörü (içinde manifest.json olan klasörü) seç.
+6. Kadavraflix sekmesini yenile (F5) — artık Birlikte İzle odalarında herkes otomatik senkron!
+
+NOT: Eğer Kadavraflix'i internet sitesi yerine doğrudan bilgisayarından dosya olarak (file:///) açıyorsan,
+chrome://extensions sayfasında Kadavraflix Sync kartındaki "Ayrıntılar" -> "Dosya URL'lerine erişime izin ver"
+seçeneğini açman gerekir. Normal web adresinde (https://...) buna gerek yoktur.
