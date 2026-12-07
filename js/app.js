@@ -4876,8 +4876,13 @@ window.adminToggleVipGrant = function(grant) {
   const safeNick = toSafeNick(nick);
   database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
     if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    database.ref('kullanicilar/' + safeNick).update({ vipGranted: !!grant }).then(() => {
-      showToast(grant ? `💎 ${nick} artık KADAVRA VIP!` : `${nick} admin VIP yetkisi kaldırıldı.`, true);
+    const u = snap.val() || {};
+    const curVip = getVipStatus(u, nick);
+    const payload = grant
+      ? { vipGranted: true, vipRevoked: null }
+      : { vipGranted: false, vipRevoked: curVip.allThreeDone ? true : null };
+    database.ref('kullanicilar/' + safeNick).update(payload).then(() => {
+      showToast(grant ? `💎 ${nick} artık KADAVRA VIP!` : `${nick} VIP statüsü kaldırıldı.`, true);
       if (grant) sendNotification(nick, 'like', '<strong>İstihbarat Merkezi</strong> sana 💎 <strong>KADAVRA VIP</strong> statüsü tanımladı!');
       openAdminPanel();
     });

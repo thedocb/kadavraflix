@@ -5998,13 +5998,15 @@ function getVipStatus(userData, nick = '') {
   const byReviews = reviews >= 20;
   const byStreak = streak >= 30;
   const byVotes = votes >= 20;
-  const byAdmin = !!d.vipGranted || !!d.infiniteKarma || isAdminUser(nick);
+  const byAdmin = !!d.vipGranted;
+  const revoked = !!d.vipRevoked;
   const allThreeDone = byReviews && byStreak && byVotes;
   const completedCount = (byReviews ? 1 : 0) + (byStreak ? 1 : 0) + (byVotes ? 1 : 0);
 
   return {
-    isVip: allThreeDone || byAdmin,
+    isVip: !revoked && (allThreeDone || byAdmin),
     allThreeDone,
+    revoked,
     completedCount,
     reviews, reviewsGoal: 20,
     streak, streakGoal: 30,
