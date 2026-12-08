@@ -212,7 +212,7 @@ async function _computeWrapped2026Stats(targetNick) {
       const val = c.val() || {};
       const k = c.key;
       const karmaScore = val.infiniteKarma ? 999999999 : (Number(val.karma) || 0);
-      const histLen = Object.keys(val.history || {}).length;
+      const histLen = Object.values(val.history || {}).filter(x => x && !(typeof x.durationWatchedSec === 'number' && x.durationWatchedSec > 0 && x.durationWatchedSec < 120)).length;
       const achLen = Object.keys(val.achievements || {}).length;
       const revLen = Number((val.stats || {}).reviewCount) || 0;
       const archiveScore = (achLen * 15) + (revLen * 10) + (histLen * 2);
@@ -284,8 +284,10 @@ async function _computeWrapped2026Stats(targetNick) {
     });
   }
 
-  // Watch history & realistic cinema hours (using actual watchedEpisodes for TV!)
-  const histItems = Object.values(userData.history || {}).filter(Boolean).map(i => ({ ...i }));
+  // Watch history & realistic cinema hours (excluding < 2 min test clicks!)
+  const histItems = Object.values(userData.history || {})
+    .filter(i => i && !(typeof i.durationWatchedSec === 'number' && i.durationWatchedSec > 0 && i.durationWatchedSec < 120))
+    .map(i => ({ ...i }));
   histItems.sort((a, b) => (Number(b.watchedAt || b.timestamp) || 0) - (Number(a.watchedAt || a.timestamp) || 0));
   const wlItems = Object.values(userData.watchlist || {}).filter(Boolean).map(i => ({ ...i }));
 
@@ -296,14 +298,36 @@ async function _computeWrapped2026Stats(targetNick) {
     if (showEps && typeof showEps === 'object') watchedEpCount += Object.keys(showEps).length;
   });
   const watchedCount = histItems.length;
+  let realMovieHours = 0;
+  histItems.filter(i => (i.media_type || 'movie') !== 'tv').forEach(i => {
+    if (typeof i.durationWatchedSec === 'number' && i.durationWatchedSec >= 120) {
+      realMovieHours += Math.min(3.5, Math.max(0.25, i.durationWatchedSec / 3600));
+    } else {
+      realMovieHours += 1.95;
+    }
+  });
   const tvHours = watchedEpCount > 0 ? (watchedEpCount * 0.78) : (tvCount * 2.2);
-  const estHours = Math.max(watchedCount > 0 ? 2 : 0, Math.round((moviesCount * 1.95) + tvHours));
+  const estHours = Math.max(watchedCount > 0 ? 1 : 0, Math.round(realMovieHours + tvHours));
 
-  // Build smart, ranked candidate pool for "İz Bırakanlar" (Reviews -> Curated Lists -> High-rated Watchlist/History!)
+  // Track user's explicit rating per movie so 5★/4★ dominate "İz Bırakanlar" and 1★/2★ disliked titles stay OUT!
+  const explicitRatingMap = new Map();
+  myQuickRatings.forEach(q => {
+    const sc = Number(q.score) || 0;
+    if (sc >= 1 && sc <= 5) explicitRatingMap.set(String(q.movieId), sc);
+  });
+  myReviews.forEach(rv => {
+    const sc = Number(rv.score) || 0;
+    if (sc >= 1 && sc <= 5) explicitRatingMap.set(String(rv.movieId), sc);
+  });
+  const dislikedIds = new Set();
+  explicitRatingMap.forEach((sc, mId) => { if (sc <= 2) dislikedIds.add(mId); });
+
+  // Build smart, rating-driven candidate pool for "İz Bırakanlar" (5★/4★ Ratings -> Lists -> Watchlist/Real History)
   const candidateMap = new Map();
   const pushCandidate = (item, priority, scoreBonus = 0, tagOverride = null) => {
     if (!item || !item.id) return;
     const key = String(item.id);
+    if (dislikedIds.has(key)) return;
     const existing = candidateMap.get(key);
     const rating = Number(item.vote_average) || 0;
     const weight = priority + scoreBonus + rating;
@@ -317,41 +341,51 @@ async function _computeWrapped2026Stats(targetNick) {
         vote_average: rating,
         genre_ids: Array.isArray(item.genre_ids) ? item.genre_ids : [],
         release_date: item.release_date || item.first_air_date || '',
-        sourceTag: tagOverride || (priority >= 300 ? 'İNCELEDİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN'),
+        sourceTag: tagOverride || (priority >= 300 ? 'FAVORİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN'),
         _weight: weight
       });
     }
   };
 
-  // Priority 1: User's own reviewed films (especially 4-5 stars!)
+  // Priority 1: User's own reviewed films (5★ & 4★ rise to the very top; 1-2★ skipped via dislikedIds)
   myReviews.forEach(rv => {
+    const sc = Number(rv.score) || 0;
+    if (sc <= 2) return;
+    const basePrio = sc === 5 ? 420 : sc === 4 ? 340 : 200;
+    const tag = sc === 5 ? '5★ BAŞYAPIT' : sc === 4 ? '4★ İNCELEME' : '3★ İNCELEDİN';
     pushCandidate({
       id: rv.movieId,
       title: rv.movieTitle,
       poster_path: rv.moviePoster,
       media_type: rv.mediaType || 'movie',
-      vote_average: (Number(rv.score) || 3) * 2
-    }, 300, (Number(rv.score) || 0) * 18 + (rv.votes || 0) * 5, 'İNCELEDİN');
+      vote_average: sc * 2
+    }, basePrio, sc * 20 + (rv.votes || 0) * 6, tag);
   });
 
-  // Priority 1.5: User's Quick 1-5★ Rated films (4-5★ rise right to the top!)
+  // Priority 1.5: User's Quick 1-5★ Rated films (from Detail Modal or Post-Watch "Nasıl Buldun?")
   myQuickRatings.forEach(q => {
     const sc = Number(q.score) || 0;
+    if (sc <= 2) return;
+    const basePrio = sc === 5 ? 395 : sc === 4 ? 315 : 175;
+    const tag = sc === 5 ? '5★ BAŞYAPIT' : sc === 4 ? '4★ FAVORİN' : '3★ PUANLADIN';
     pushCandidate({
       id: q.movieId,
       title: q.movieTitle,
       poster_path: q.moviePoster,
       media_type: q.mediaType || 'movie',
       vote_average: sc * 2
-    }, sc >= 4 ? 260 : 140, sc * 16, `${sc}★ PUANLADIN`);
+    }, basePrio, sc * 18, tag);
   });
 
   // Priority 2: User's Curated Lists
   myListMovies.forEach(m => pushCandidate(m, 210, 10));
 
-  // Priority 3: Watchlist & History (preferring high TMDB rating instead of random 5-sec test clicks)
+  // Priority 3: Watchlist & Verified Real Watch History (longer watch duration gets higher priority)
   wlItems.forEach(m => pushCandidate(m, 120, (Number(m.vote_average) || 0) * 2));
-  histItems.forEach(m => pushCandidate(m, 60, (Number(m.vote_average) || 0) * 3));
+  histItems.forEach(m => {
+    const durBonus = (typeof m.durationWatchedSec === 'number' && m.durationWatchedSec >= 1800) ? 28 : 0;
+    pushCandidate(m, 65, (Number(m.vote_average) || 0) * 3 + durBonus);
+  });
 
   const rankedCandidates = Array.from(candidateMap.values()).sort((a, b) => b._weight - a._weight);
 

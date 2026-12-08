@@ -35,8 +35,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w20" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w20" />
+  <link rel="stylesheet" href="css/style.css?v=2026w21" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w21" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -293,94 +293,113 @@
     </div>
   </div>
 
-  <!-- HIZLI PROFİL AYARLARI MODALI (GENİŞLETİLMİŞ ÖZELLEŞTİRME + ARKA PLAN ŞARKISI) -->
+  <!-- HIZLI PROFİL AYARLARI MODALI (3 SEKMELİ EDİTORYAL STÜDYO) -->
   <div id="profile-settings-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeProfileSettings()">
-    <div class="kf-modal-panel w-full max-w-md mx-4 p-7 max-h-[90vh] overflow-y-auto scrollbar-thin">
-      <button onclick="closeProfileSettings()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-3xl text-white tracking-widest mb-5 border-b border-white/10 pb-3">PROFİLİ DÜZENLE</h2>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">PROFİL FOTOĞRAFI (URL)</label>
-          <input type="text" id="ps-pp" class="kf-input text-xs" placeholder="https://..." />
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-0 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 pt-6 pb-4 border-b border-white/10 shrink-0 relative">
+        <button onclick="closeProfileSettings()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KADAVRAFLIX · PROFİL STÜDYOSU</p>
+        <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none pr-10">Profili Düzenle</h2>
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <button type="button" id="ps-tab-kimlik" onclick="switchProfileSettingsTab('kimlik')" class="kf-settings-tab active">👤 Kimlik</button>
+          <button type="button" id="ps-tab-gorunum" onclick="switchProfileSettingsTab('gorunum')" class="kf-settings-tab">🎨 Görünüm</button>
+          <button type="button" id="ps-tab-muzik" onclick="switchProfileSettingsTab('muzik')" class="kf-settings-tab">🎵 Müzik</button>
         </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">KAPAK GÖRSELİ (URL)</label>
-          <input type="text" id="ps-bg" class="kf-input text-xs" placeholder="https://..." />
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">KISA DURUM / RACON SÖZÜ</label>
-          <input type="text" id="ps-status" class="kf-input text-xs" placeholder="Örn: New Vegas'ta çip peşinde..." />
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">BİYOGRAFİ</label>
-          <textarea id="ps-bio" class="kf-input text-xs h-20 resize-none"></textarea>
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">FAVORİ 3 FİLM / DİZİ (VİRGÜLLE)</label>
-          <input type="text" id="ps-favs" class="kf-input text-xs" placeholder="Fight Club, Fringe, Steel Ball Run" />
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">LOKASYON</label>
-          <input type="text" id="ps-loc" class="kf-input text-xs" />
-        </div>
+      </div>
 
-        <!-- ARKA PLAN ŞARKISI -->
-        <div class="border border-white/10 bg-white/[0.02] rounded-lg p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[10px] text-red-400 font-mono uppercase tracking-widest font-bold">🎵 ARKA PLAN ŞARKISI</label>
-            <button type="button" onclick="document.getElementById('music-help-profile').classList.toggle('hidden')" class="font-mono text-[10px] text-sky-400 hover:underline">Nasıl eklerim?</button>
-          </div>
-          <div id="music-help-profile" class="hidden text-[11px] text-zinc-300 bg-black/60 border border-sky-500/30 rounded p-2.5 space-y-1 leading-relaxed">
-            <p><strong class="text-white">1. YouTube (En Kolay):</strong> Herhangi bir YouTube şarkı linkini yapıştır.</p>
-            <p><strong class="text-white">2. Ücretsiz MP3 (Catbox):</strong> <a href="https://catbox.moe" target="_blank" class="text-sky-400 underline">catbox.moe</a> sitesine üyeliksiz MP3 yükleyip verdiği direkt linki yapıştır.</p>
-            <p><strong class="text-white">3. Spotify:</strong> Spotify şarkı linki de çalışır.</p>
-          </div>
-          <input type="text" id="ps-music-url" class="kf-input text-xs" placeholder="YouTube, Spotify veya catbox.moe .mp3 linki..." />
-          <input type="text" id="ps-music-title" class="kf-input text-xs" placeholder="Şarkı adı (Örn: Gyro's Theme)" />
-          <select onchange="if(this.value){ const [u,t]=this.value.split('|'); document.getElementById('ps-music-url').value=u; document.getElementById('ps-music-title').value=t; }" class="kf-input text-xs bg-[#121218] cursor-pointer">
-            <option value="">— Veya Hazır Yeraltı Parçası Seç (Anında Çalışır) —</option>
-            <option value="synth:noir|Midnight Noir (Yeraltı Ambient)">🌑 Midnight Noir (Karanlık Sinema)</option>
-            <option value="synth:cyber|New Vegas Synthwave">☢️ New Vegas Synthwave</option>
-            <option value="synth:calamity|Calamity Rain & Drone">🎩 Calamity Rain & Drone (JoJo Mood)</option>
-            <option value="synth:lofi|Underground Lo-Fi Chords">🎧 Underground Lo-Fi Chords</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">ÖZEL VURGU RENGİ</label>
-            <input type="color" id="ps-accent" value="#e50914" class="h-9 w-14 rounded bg-transparent border border-white/15 cursor-pointer" />
+      <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-6 py-5 space-y-4">
+        <div id="ps-pane-kimlik" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1.5">PROFİL FOTOĞRAFI (URL)</label>
+              <input type="text" id="ps-pp" class="kf-input text-xs" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1.5">KAPAK GÖRSELİ (URL)</label>
+              <input type="text" id="ps-bg" class="kf-input text-xs" placeholder="https://..." />
+            </div>
           </div>
           <div>
-            <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">AVATAR ŞEKLİ</label>
-            <select id="ps-shape" class="kf-input text-xs bg-[#121218] cursor-pointer">
-              <option value="rounded">Yumuşak Kare</option>
-              <option value="circle">Daire</option>
-              <option value="square">Keskin Kare</option>
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1.5">BİYOGRAFİ</label>
+            <textarea id="ps-bio" class="kf-input text-xs h-20 resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1.5">LOKASYON</label>
+              <input type="text" id="ps-loc" class="kf-input text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1.5">KISA DURUM / RACON SÖZÜ</label>
+              <input type="text" id="ps-status" class="kf-input text-xs" placeholder="Örn: New Vegas'ta çip peşinde..." />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1.5">FAVORİ 3 FİLM / DİZİ (VİRGÜLLE)</label>
+            <input type="text" id="ps-favs" class="kf-input text-xs" placeholder="Fight Club, Fringe, Steel Ball Run" />
+          </div>
+        </div>
+
+        <div id="ps-pane-gorunum" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-2">ÖZEL VURGU RENGİ</label>
+              <input type="color" id="ps-accent" value="#e50914" class="h-10 w-14 rounded-lg bg-transparent border border-white/15 cursor-pointer" />
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-2">AVATAR ŞEKLİ</label>
+              <select id="ps-shape" class="kf-input text-xs bg-[#121218] cursor-pointer">
+                <option value="rounded">Yumuşak Kare</option>
+                <option value="circle">Daire</option>
+                <option value="square">Keskin Kare</option>
+              </select>
+            </div>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-2">GÖRÜNÜR RÜTBE TERCİHİ</label>
+            <select id="ps-rank-pref" class="kf-input text-xs bg-[#121218] cursor-pointer">
+              <option value="auto">[0] OTOMATİK</option>
+              <option value="faction">[1] SADECE YOL RÜTBEM</option>
+              <option value="market">[2] MARKET ROLÜM</option>
+              <option value="adminCustom">[3] BANA ÖZEL UNVAN</option>
+              <option value="admin">[4] KURUCU BARON</option>
+            </select>
+          </div>
+          <div id="ps-vip-box" class="hidden rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 p-4 space-y-2.5">
+            <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP ÖZELLİKLERİ</p>
+            <input type="text" id="ps-vip-tag" maxlength="16" class="kf-input text-xs" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" />
+            <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
+              <input type="checkbox" id="ps-vip-dual" class="accent-purple-500" />
+              <span>Çift Kozmetik Katman (Mega Tema + Ayrı Çerçeve birlikte)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="ps-pane-muzik" class="hidden space-y-4">
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] text-rose-400 font-mono uppercase tracking-widest font-bold">🎵 ARKA PLAN ŞARKISI</label>
+              <button type="button" onclick="document.getElementById('music-help-profile').classList.toggle('hidden')" class="font-mono text-[10px] text-sky-400 hover:underline cursor-pointer">Nasıl eklerim?</button>
+            </div>
+            <div id="music-help-profile" class="hidden text-[11px] text-zinc-300 bg-black/60 border border-sky-500/30 rounded-lg p-3 space-y-1 leading-relaxed">
+              <p><strong class="text-white">1. YouTube (En Kolay):</strong> Herhangi bir YouTube şarkı linkini yapıştır.</p>
+              <p><strong class="text-white">2. Ücretsiz MP3 (Catbox):</strong> <a href="https://catbox.moe" target="_blank" class="text-sky-400 underline">catbox.moe</a> sitesine üyeliksiz MP3 yükleyip verdiği direkt linki yapıştır.</p>
+              <p><strong class="text-white">3. Spotify:</strong> Spotify şarkı linki de çalışır.</p>
+            </div>
+            <input type="text" id="ps-music-url" class="kf-input text-xs" placeholder="YouTube, Spotify veya catbox.moe .mp3 linki..." />
+            <input type="text" id="ps-music-title" class="kf-input text-xs" placeholder="Şarkı adı (Örn: Gyro's Theme)" />
+            <select onchange="if(this.value){ const [u,t]=this.value.split('|'); document.getElementById('ps-music-url').value=u; document.getElementById('ps-music-title').value=t; }" class="kf-input text-xs bg-[#121218] cursor-pointer">
+              <option value="">— Veya Hazır Yeraltı Parçası Seç (Anında Çalışır) —</option>
+              <option value="synth:noir|Midnight Noir (Yeraltı Ambient)">🌑 Midnight Noir (Karanlık Sinema)</option>
+              <option value="synth:cyber|New Vegas Synthwave">☢️ New Vegas Synthwave</option>
+              <option value="synth:calamity|Calamity Rain & Drone">🎩 Calamity Rain & Drone (JoJo Mood)</option>
+              <option value="synth:lofi|Underground Lo-Fi Chords">🎧 Underground Lo-Fi Chords</option>
             </select>
           </div>
         </div>
+      </div>
 
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase mb-1">GÖRÜNÜR RÜTBE TERCİHİ</label>
-          <select id="ps-rank-pref" class="kf-input text-xs bg-[#121218] cursor-pointer">
-            <option value="auto">[0] OTOMATİK</option>
-            <option value="faction">[1] SADECE YOL RÜTBEM</option>
-            <option value="market">[2] MARKET ROLÜM</option>
-            <option value="adminCustom">[3] BANA ÖZEL UNVAN</option>
-            <option value="admin">[4] KURUCU BARON</option>
-          </select>
-        </div>
-        <div id="ps-vip-box" class="hidden border border-fuchsia-500/40 bg-fuchsia-950/15 rounded-lg p-3.5 space-y-2.5">
-          <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP ÖZELLİKLERİ</p>
-          <input type="text" id="ps-vip-tag" maxlength="16" class="kf-input text-xs" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" />
-          <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
-            <input type="checkbox" id="ps-vip-dual" class="accent-purple-500" />
-            <span>Çift Kozmetik Katman (Mega Tema + Ayrı Çerçeve birlikte)</span>
-          </label>
-        </div>
-
-        <button onclick="saveProfileSettings()" class="kf-btn kf-btn-primary w-full py-3 text-xl">KAYDET</button>
+      <div class="px-6 py-4 border-t border-white/10 bg-black/55 flex items-center justify-end shrink-0">
+        <button onclick="saveProfileSettings()" class="kf-btn kf-btn-primary w-full sm:w-auto px-8 py-2.5 text-xl">KAYDET</button>
       </div>
     </div>
   </div>
@@ -410,20 +429,22 @@
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">
     <div class="kf-modal-panel w-full max-w-6xl mx-4 p-7 max-h-[90vh] overflow-y-auto scrollbar-thin">
       <button onclick="closeRanksModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-4xl text-white tracking-widest mb-1">YERALTI SİCİL REHBERİ</h2>
-      <p class="font-mono text-xs text-zinc-400 mb-6">TÜM FRAKSİYONLAR VE KARMA RÜTBELERİ</p>
+      <div class="border-b border-white/10 pb-4 mb-6 pr-10">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON & KARMA RÜTBE AĞACI</p>
+        <h2 class="font-editorial italic text-4xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
+      </div>
       <div id="ranks-guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
   </div>
 
-  <script src="js/core.js?v=2026w20"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w20"></script>
-  <script src="js/profile.js?v=2026w20"></script>
-  <script src="js/wrapped.js?v=2026w20"></script>
-  <script src="js/features.js?v=2026w20"></script>
-  <script src="js/cinema_studio.js?v=2026w20"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w20"></script>
-  <script src="js/memes_and_qol.js?v=2026w20"></script>
-  <script src="js/veto_and_diary.js?v=2026w20"></script>
+  <script src="js/core.js?v=2026w21"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w21"></script>
+  <script src="js/profile.js?v=2026w21"></script>
+  <script src="js/wrapped.js?v=2026w21"></script>
+  <script src="js/features.js?v=2026w21"></script>
+  <script src="js/cinema_studio.js?v=2026w21"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w21"></script>
+  <script src="js/memes_and_qol.js?v=2026w21"></script>
+  <script src="js/veto_and_diary.js?v=2026w21"></script>
 </body>
 </html>

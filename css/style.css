@@ -654,9 +654,9 @@ body.watching-movie #theme-ambient-canvas {
 .kf-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(3, 3, 6, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(3, 2, 7, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -671,10 +671,15 @@ body.watching-movie #theme-ambient-canvas {
 }
 
 .kf-modal-panel {
-  background: #0c0c11;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.9);
+  background:
+    radial-gradient(ellipse 85% 38% at 50% 0%, rgba(168, 85, 247, 0.13) 0%, transparent 72%),
+    linear-gradient(168deg, rgba(21, 16, 35, 0.975) 0%, rgba(10, 8, 17, 0.99) 55%, rgba(7, 6, 12, 0.995) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow:
+    0 36px 96px rgba(0, 0, 0, 0.94),
+    0 0 0 1px rgba(168, 85, 247, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
   transform: translateY(14px) scale(0.985);
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
@@ -753,43 +758,108 @@ body.watching-movie #theme-ambient-canvas {
   z-index: 9500;
 }
 
-/* Top-Left Exit Trigger Zone — always easy to reach, never blocks iframe center/right */
+/* Top-Left Exit & TV Episode Trigger Zone — always easy to reach, never blocks iframe center/right */
 .player-exit-zone {
   position: fixed;
   top: 0;
   left: 0;
-  padding: 16px 20px;
+  padding: 14px 16px;
   z-index: 10020;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 16px);
 }
 
 .player-exit-btn {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.6rem 1.15rem;
-  background: rgba(10, 10, 14, 0.72);
+  gap: 0.5rem;
+  padding: 0.55rem 1.05rem;
+  background: rgba(10, 10, 14, 0.76);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(229, 9, 20, 0.55);
   border-radius: var(--radius-sm);
   color: #f4f4f6;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  opacity: 0.32;
+  opacity: 0.34;
   transition: opacity 220ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
 }
 
+.player-ep-nav {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: rgba(10, 8, 18, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  opacity: 0.34;
+  transition: opacity 220ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.player-ep-nav.hidden {
+  display: none !important;
+}
+
+.player-ep-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f4f6;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.player-ep-btn:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.35);
+  border-color: rgba(192, 132, 252, 0.7);
+  color: #ffffff;
+}
+
+.player-ep-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
 .player-exit-zone:hover .player-exit-btn,
+.player-exit-zone:hover .player-ep-nav,
 .player-exit-btn:hover,
 .player-exit-btn:focus-visible,
-#player-overlay.controls-awake .player-exit-btn {
+.player-ep-nav:hover,
+.player-ep-nav:focus-within,
+#player-overlay.controls-awake .player-exit-btn,
+#player-overlay.controls-awake .player-ep-nav {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .player-exit-btn,
+  .player-ep-nav {
+    opacity: 0.76;
+  }
 }
 
 .player-exit-btn:hover {
@@ -1738,4 +1808,85 @@ body.kf-barrel-roll {
 .kf-cs-respect {
   background: linear-gradient(135deg, rgba(39, 39, 42, 0.85), rgba(15, 15, 18, 0.95));
   border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================================
+   WAVE 21: EDITORIAL MODAL TABS, BARON PODIUM & POST-WATCH RATING BAR
+   ========================================================================== */
+
+.kf-settings-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  color: #a1a1aa;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.kf-settings-tab:hover {
+  color: #ffffff;
+  border-color: rgba(192, 132, 252, 0.4);
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.kf-settings-tab.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(225, 29, 72, 0.2));
+  border-color: rgba(216, 180, 254, 0.65);
+  box-shadow: 0 8px 24px -8px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.kf-podium-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 1rem 0.85rem 0.95rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+  overflow: hidden;
+}
+
+.kf-podium-card:hover {
+  transform: translateY(-4px);
+}
+
+.kf-postwatch-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 0px)));
+  transform: translate(-50%, 28px);
+  opacity: 0;
+  z-index: 8800;
+  width: min(460px, calc(100vw - 24px));
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 90% 60% at 10% 0%, rgba(217, 70, 239, 0.2) 0%, transparent 70%),
+    linear-gradient(165deg, rgba(22, 14, 38, 0.97), rgba(9, 7, 16, 0.99));
+  border: 1px solid rgba(217, 70, 239, 0.42);
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.92), 0 0 36px -10px rgba(217, 70, 239, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.kf-postwatch-bar.open {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .kf-postwatch-bar {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
 }

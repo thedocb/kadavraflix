@@ -228,6 +228,7 @@ function _getStaticCommands() {
     { icon: '🧰', title: 'Yeraltı Zulası', sub: '12 saatlik sandık açılışı', run: () => openKasaModal() },
     { icon: '💎', title: 'Kadavra VIP Merkezi', sub: 'Emekle kazanılan VIP statüsü', run: () => openVipModal() },
     { icon: '👤', title: 'Profilim', sub: 'Kendi yeraltı sicil dosyanı aç', run: () => openMyProfile() },
+    { icon: '🛡️', title: 'Reklamsız İzleme Rehberi (30 sn)', sub: 'PC uBlock Origin · Android Özel DNS · iPhone Brave/AdGuard', run: () => openAdFreeGuideModal() },
     { icon: '⚙️', title: 'Sistem Ayarları & Ses Mikseri', sub: 'Profil, müzik ve ses seviyesi ayarları', run: () => openSettings() }
   ];
   if (isAdm) {
@@ -536,4 +537,299 @@ window.onMixerVolChange = function(val) {
 window.onMixerNotifOnlyChange = function(checked) {
   if (typeof setSfxNotifOnly === 'function') setSfxNotifOnly(checked);
   showToast(checked ? '🔕 Yalnızca sinematik bildirim sesleri aktif.' : '🔊 Tüm sistem sesleri aktif.');
+};
+
+/* ==========================================================================
+   7. ⭐ ÇIKIŞTA "NASIL BULDUN?" MİNİ PUANLAMA BARI (8+ DK İZLEME SONRASI)
+   ========================================================================== */
+
+let _postWatchCtx = null;
+let _postWatchTimer = null;
+
+window.dismissPostWatchPrompt = function() {
+  if (_postWatchTimer) { clearTimeout(_postWatchTimer); _postWatchTimer = null; }
+  const bar = document.getElementById('kf-postwatch-bar');
+  if (bar) {
+    bar.classList.remove('open');
+    setTimeout(() => bar.remove(), 260);
+  }
+  _postWatchCtx = null;
+};
+
+window.showPostWatchRatingPrompt = async function(item) {
+  const me = getCurrentUser();
+  if (!me || !item || !item.id) return;
+  const mySafe = toSafeNick(me);
+  const movieId = String(item.id);
+
+  // Skip silently if user already quick-rated or reviewed this title
+  try {
+    const [qSnap, rSnap] = await Promise.all([
+      database.ref(`hizli_puanlar/${movieId}/${mySafe}`).once('value'),
+      database.ref(`yeralti_incelemeler/${movieId}/${mySafe}`).once('value')
+    ]);
+    if (qSnap.exists() || rSnap.exists()) return;
+  } catch (e) {
+    return;
+  }
+
+  dismissPostWatchPrompt();
+  _postWatchCtx = {
+    id: item.id,
+    title: item.title || item.name || 'Bilinmeyen Kayıt',
+    poster_path: item.poster_path || '',
+    media_type: item.media_type || 'movie',
+    raw: item
+  };
+
+  const posterUrl = item.poster_path ? `${IMG_BASE}w92${item.poster_path}` : '';
+  const el = document.createElement('div');
+  el.id = 'kf-postwatch-bar';
+  el.className = 'kf-postwatch-bar';
+  el.innerHTML = `
+    <div class="flex items-center gap-3.5 min-w-0">
+      ${posterUrl
+        ? `<img src="${escapeAttr(posterUrl)}" alt="" class="w-11 h-16 rounded-lg object-cover border border-white/15 shadow-lg shrink-0" />`
+        : `<div class="w-11 h-16 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center text-xl shrink-0">🎬</div>`}
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2 mb-0.5">
+          <span class="font-mono text-[9px] font-bold tracking-[0.26em] text-fuchsia-300 uppercase">SEANS SONRASI · NASIL BULDUN?</span>
+          <button type="button" onclick="dismissPostWatchPrompt()" class="text-zinc-500 hover:text-white text-xs leading-none px-1 cursor-pointer" title="Kapat">✕</button>
+        </div>
+        <p class="text-sm font-semibold text-white truncate leading-snug mb-2">${escapeHtml(_postWatchCtx.title)}</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1" id="kf-pw-stars">
+            ${[1, 2, 3, 4, 5].map(st => `
+              <button type="button" onclick="submitPostWatchQuickRate(${st})" onmouseenter="_hoverPostWatchStars(${st})" onmouseleave="_hoverPostWatchStars(0)" data-pwstar="${st}" class="text-2xl leading-none text-zinc-600 hover:scale-125 transition-transform cursor-pointer" title="${st}/5 Yıldız">★</button>
+            `).join('')}
+            <span class="font-mono text-[9px] text-emerald-400 ml-1.5">+25 ⚡</span>
+          </div>
+          <button type="button" onclick="openReviewFromPostWatch()" class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-purple-600/35 border border-white/12 hover:border-purple-400/50 text-zinc-200 transition-colors cursor-pointer">✍️ Not Yaz</button>
+        </div>
+      </div>
+    </div>`;
+
+  el.addEventListener('mouseenter', () => {
+    if (_postWatchTimer) { clearTimeout(_postWatchTimer); _postWatchTimer = null; }
+  });
+  el.addEventListener('mouseleave', () => {
+    if (!_postWatchTimer) _postWatchTimer = setTimeout(dismissPostWatchPrompt, 9000);
+  });
+
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('open'));
+  if (typeof playSfx === 'function') playSfx('tick', 0.45);
+  _postWatchTimer = setTimeout(dismissPostWatchPrompt, 15000);
+};
+
+window._hoverPostWatchStars = function(n) {
+  document.querySelectorAll('#kf-pw-stars [data-pwstar]').forEach(btn => {
+    const v = Number(btn.dataset.pwstar);
+    btn.classList.toggle('text-amber-400', v <= n);
+    btn.classList.toggle('text-zinc-600', v > n);
+  });
+};
+
+window.submitPostWatchQuickRate = async function(score) {
+  const me = getCurrentUser();
+  const ctx = _postWatchCtx;
+  if (!me || !ctx) return;
+  const cleanScore = Math.max(1, Math.min(5, Math.round(Number(score) || 0)));
+  const mySafe = toSafeNick(me);
+  const movieId = String(ctx.id);
+
+  try {
+    const ratingRef = database.ref(`hizli_puanlar/${movieId}/${mySafe}`);
+    const prevSnap = await ratingRef.once('value');
+    const isFirstTime = !prevSnap.exists();
+
+    await ratingRef.set({
+      score: cleanScore,
+      nick: me,
+      movieTitle: ctx.title || '',
+      moviePoster: ctx.poster_path || '',
+      mediaType: ctx.media_type || 'movie',
+      ts: Date.now()
+    });
+
+    if (typeof playSfx === 'function') playSfx('coin', 0.65);
+
+    if (cleanScore === 5) {
+      if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('absolute_cinema', ctx.title || '');
+      if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_absolute_5');
+    } else if (cleanScore === 1) {
+      if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('weide', ctx.title || '');
+      if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_weide_1');
+    }
+
+    if (isFirstTime) {
+      database.ref(`kullanicilar/${mySafe}`).once('value').then(uSnap => {
+        if (!uSnap.exists()) return;
+        const u = uSnap.val() || {};
+        const reward = Math.round(25 * getKarmaMultiplier(u, me));
+        if (!u.infiniteKarma) {
+          database.ref(`kullanicilar/${mySafe}`).update({ karma: (u.karma || 0) + reward });
+          if (typeof showMojaveFloatingKarma === 'function') showMojaveFloatingKarma(reward);
+          if (typeof logKarmaEvent === 'function') logKarmaEvent('puan', reward, `Hızlı Puan: ${ctx.title} (${cleanScore}★)`);
+        }
+      });
+      showToast(`⭐ ${cleanScore}/5 KAYDEDİLDİ! (+25 ⚡ · Wrapped'a işlendi)`, true);
+    } else {
+      showToast(`⭐ Puanın güncellendi: ${cleanScore}/5`, true);
+    }
+
+    if (typeof initClubAvgCache === 'function') setTimeout(initClubAvgCache, 500);
+    if (typeof currentItem !== 'undefined' && currentItem && String(currentItem.id) === movieId && typeof loadMovieClubRating === 'function') {
+      loadMovieClubRating(currentItem, currentItem.media_type);
+    }
+  } catch (e) {
+    showToast('Puan kaydedilemedi.');
+  }
+  dismissPostWatchPrompt();
+};
+
+window.openReviewFromPostWatch = function() {
+  const ctx = _postWatchCtx;
+  dismissPostWatchPrompt();
+  if (!ctx) return;
+  const scrollToReview = () => {
+    setTimeout(() => {
+      document.getElementById('movie-reviews-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('review-text-input')?.focus();
+    }, 320);
+  };
+  const modalOpen = document.getElementById('modal-overlay')?.classList.contains('open');
+  if (modalOpen && typeof currentItem !== 'undefined' && currentItem && String(currentItem.id) === String(ctx.id)) {
+    scrollToReview();
+  } else if (typeof openModal === 'function' && ctx.raw) {
+    openModal(ctx.raw, ctx.media_type || 'movie');
+    scrollToReview();
+  }
+};
+
+/* ==========================================================================
+   8. 🛡️ REKLAMSIZ İZLEME REHBERİ (PC · ANDROİD · iPHONE · 30 SN KURULUM)
+   ========================================================================== */
+
+let _adFreeGuideTab = 'pc';
+
+function _detectDefaultAdFreeTab() {
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  return 'pc';
+}
+
+function _ensureAdFreeGuideModal() {
+  if (document.getElementById('adfree-guide-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'adfree-guide-modal';
+  wrap.className = 'kf-modal-backdrop z-[6200] hidden';
+  wrap.onclick = (e) => { if (e.target === wrap) closeAdFreeGuideModal(); };
+  wrap.innerHTML = `
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 md:p-8 max-h-[90vh] flex flex-col border-emerald-500/35">
+      <button type="button" onclick="closeAdFreeGuideModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-emerald-400 uppercase mb-1">POP-UP & YENİ SEKME SONU · 30 SANİYELİK KURULUM</p>
+        <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none">Reklamsız İzleme Rehberi</h2>
+        <p class="text-xs text-zinc-400 mt-1.5">Oynatıcıdaki pop-up ve yeni sekme reklamları video kaynağından gelir. Aşağıdaki 30 saniyelik ayarla <strong>sıfır reklamla</strong> film izleyebilirsin.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4 shrink-0">
+        <button type="button" id="adfree-tab-pc" onclick="switchAdFreeTab('pc')" class="kf-settings-tab py-2.5 text-xs">💻 PC / Laptop</button>
+        <button type="button" id="adfree-tab-android" onclick="switchAdFreeTab('android')" class="kf-settings-tab py-2.5 text-xs">🤖 Android</button>
+        <button type="button" id="adfree-tab-ios" onclick="switchAdFreeTab('ios')" class="kf-settings-tab py-2.5 text-xs">🍎 iPhone / iPad</button>
+      </div>
+
+      <div id="adfree-guide-body" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-3"></div>
+    </div>`;
+  document.body.appendChild(wrap);
+}
+
+window.openAdFreeGuideModal = function(tab) {
+  _ensureAdFreeGuideModal();
+  switchAdFreeTab(tab || _detectDefaultAdFreeTab());
+  openBackdropModal('adfree-guide-modal');
+};
+
+window.closeAdFreeGuideModal = function() {
+  closeBackdropModal('adfree-guide-modal');
+};
+
+window.copyAdGuardDns = function() {
+  const host = 'dns.adguard-dns.com';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(host).then(() => showToast(`📋 Kopyalandı: ${host}`, true));
+  } else {
+    showToast(`Adres: ${host}`, true);
+  }
+};
+
+window.switchAdFreeTab = function(tab) {
+  _adFreeGuideTab = tab;
+  ['pc', 'android', 'ios'].forEach(k => {
+    const b = document.getElementById('adfree-tab-' + k);
+    if (b) b.classList.toggle('active', k === tab);
+  });
+  const body = document.getElementById('adfree-guide-body');
+  if (!body) return;
+
+  if (tab === 'pc') {
+    body.innerHTML = `
+      <div class="rounded-xl p-4 bg-emerald-950/20 border border-emerald-500/35 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold tracking-widest uppercase">ÖNERİLEN · EN TEMİZ ÇÖZÜM</span>
+            <h3 class="font-display text-2xl text-white tracking-wider mt-1">uBLOCK ORIGIN (EKLENTİ)</h3>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-400">ÜCRETSİZ · AÇIK KAYNAK</span>
+        </div>
+        <p class="text-xs text-zinc-300 leading-relaxed">Oynatıcıdaki tüm gizli tıklama tuzaklarını ve pop-up sekmeleri anında keser, videoyu bozmaz.</p>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" target="_blank" rel="noopener" class="kf-btn kf-btn-primary px-3.5 py-2 text-xs">Chrome / Edge (uBO Lite) →</a>
+          <a href="https://addons.mozilla.org/firefox/addon/ublock-origin/" target="_blank" rel="noopener" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">Firefox (uBlock Origin) →</a>
+        </div>
+        <p class="font-mono text-[10px] text-zinc-400">İpucu: Chrome'da uBlock Origin Lite kurduktan sonra eklenti ikonuna tıklayıp filtre seviyesini <strong>"Tam / Complete"</strong> yaparsan hiçbir yeni sekme açılmaz.</p>
+      </div>
+
+      <div class="rounded-xl p-4 bg-white/[0.025] border border-white/10 space-y-2">
+        <h4 class="font-display text-xl text-white tracking-wider">🦁 ALTERNATİF: BRAVE TARAYICI</h4>
+        <p class="text-xs text-zinc-300 leading-relaxed">Eklenti kurmakla uğraşmak istemiyorsan <strong>Brave</strong> dahili reklam kalkanıyla gelir. Siteyi Brave'den açtığın an sıfır pop-up ile izleyebilirsin.</p>
+      </div>`;
+  } else if (tab === 'android') {
+    body.innerHTML = `
+      <div class="rounded-xl p-4 bg-emerald-950/20 border border-emerald-500/35 space-y-3">
+        <div>
+          <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold tracking-widest uppercase">UYGULAMA İNDİRMEDEN · 20 SANİYE</span>
+          <h3 class="font-display text-2xl text-white tracking-wider mt-1">ÖZEL DNS (ADGUARD DNS)</h3>
+        </div>
+        <p class="text-xs text-zinc-300 leading-relaxed">Chrome'da veya Ana Ekrana eklediğin Kadavraflix uygulamasında pop-up reklamları telefon genelinde keser. Pil tüketmez.</p>
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-black/65 border border-emerald-400/40">
+          <code class="font-mono text-xs sm:text-sm text-emerald-300 font-bold select-all">dns.adguard-dns.com</code>
+          <button type="button" onclick="copyAdGuardDns()" class="kf-btn kf-btn-primary px-3 py-1.5 text-xs shrink-0">📋 KOPYALA</button>
+        </div>
+        <ol class="space-y-2 text-xs text-zinc-300 leading-relaxed list-decimal list-inside">
+          <li>Telefonun <strong>Ayarlar</strong> uygulamasını aç → <strong>Ağ ve İnternet</strong> (veya <strong>Bağlantılar → Diğer bağlantı ayarları</strong>).</li>
+          <li><strong>Özel DNS</strong> (Private DNS) seçeneğine dokun → <strong>Özel DNS sağlayıcı ana makine adı</strong>'nı seç.</li>
+          <li>Kopyaladığın <code class="text-emerald-300">dns.adguard-dns.com</code> adresini yapıştırıp <strong>Kaydet</strong>'e bas.</li>
+        </ol>
+      </div>
+      <div class="rounded-xl p-4 bg-white/[0.025] border border-white/10 space-y-1.5">
+        <h4 class="font-display text-xl text-white tracking-wider">🦁 VEYA BRAVE / FIREFOX MOBİL</h4>
+        <p class="text-xs text-zinc-300 leading-relaxed">Android'de <strong>Brave</strong> veya eklenti destekli <strong>Firefox + uBlock Origin</strong> ile de sıfır pop-up izleyebilirsin.</p>
+      </div>`;
+  } else {
+    body.innerHTML = `
+      <div class="rounded-xl p-4 bg-emerald-950/20 border border-emerald-500/35 space-y-3">
+        <div>
+          <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold tracking-widest uppercase">iOS EN KOLAY YOL · 20 SANİYE</span>
+          <h3 class="font-display text-2xl text-white tracking-wider mt-1">🦁 BRAVE TARAYICI (APP STORE)</h3>
+        </div>
+        <p class="text-xs text-zinc-300 leading-relaxed">iPhone/iPad'de Safari pop-up'ları bazen geçirebilir. App Store'dan ücretsiz <strong>Brave Browser</strong> indirip Kadavraflix'i oradan açtığında dahili kalkan tüm yeni sekme tuzaklarını engeller.</p>
+      </div>
+      <div class="rounded-xl p-4 bg-white/[0.025] border border-white/10 space-y-2">
+        <h4 class="font-display text-xl text-white tracking-wider">🛡️ SAFARİ'DEN VAZGEÇEMEYENLER İÇİN</h4>
+        <p class="text-xs text-zinc-300 leading-relaxed">App Store'dan ücretsiz <strong>AdGuard for Safari</strong> uygulamasını kurup <em>Ayarlar → Safari → Genişletmeler</em> altından aktif edebilirsin.</p>
+      </div>`;
+  }
 };

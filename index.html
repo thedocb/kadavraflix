@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w20" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w20" />
+  <link rel="stylesheet" href="css/style.css?v=2026w21" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w21" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -702,12 +702,18 @@
 
     <div id="modal-box" onclick="event.stopPropagation()">
       <!-- Üst Sabit Bar -->
-      <div class="sticky top-0 z-30 flex items-center justify-between px-4 md:px-10 py-3.5 bg-gradient-to-b from-[#060608] via-[#060608]/92 to-transparent" style="padding-top:calc(12px + env(safe-area-inset-top, 0px));">
+      <div class="sticky top-0 z-30 flex items-center justify-between gap-2 px-4 md:px-10 py-3.5 bg-gradient-to-b from-[#060608] via-[#060608]/92 to-transparent" style="padding-top:calc(12px + env(safe-area-inset-top, 0px));">
         <button onclick="closeModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-base md:text-lg">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
           <span>GERİ DÖN</span>
         </button>
-        <span class="font-mono text-[11px] text-zinc-500 uppercase tracking-widest hidden sm:inline">ESC İLE KAPAT</span>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="openAdFreeGuideModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/55 hover:bg-emerald-600/30 border border-emerald-500/35 hover:border-emerald-400/70 font-mono text-[10px] text-emerald-200 transition-colors cursor-pointer" title="Pop-up reklamları 30 saniyede tamamen engelle">
+            <span>🛡️</span>
+            <span>REKLAMSIZ İZLE</span>
+          </button>
+          <span class="font-mono text-[11px] text-zinc-500 uppercase tracking-widest hidden sm:inline">ESC İLE KAPAT</span>
+        </div>
       </div>
 
       <!-- İçerik (Mobilde: Poster + Başlık yan yana, Oynat & Puanlama hemen altında sıfır kaydırmayla!) -->
@@ -803,12 +809,19 @@
        IFRAME PLAYER EKRANI (SOL ÜSTTE "SİSTEMDEN ÇIK" — KULLANICI REVİZYONU)
        ====================================================================== -->
   <div id="player-overlay" class="hidden flex-col items-center justify-center">
-    <!-- SOL ÜST ÇIKIŞ ALANI (İframe'i engellemez, her zaman rahatça erişilir) -->
+    <!-- SOL ÜST ÇIKIŞ & DİZİ BÖLÜM DEĞİŞTİRİCİ ALANI (İframe'i engellemez, geri tuşunu bozmaz) -->
     <div class="player-exit-zone">
       <button onclick="closePlayer()" class="player-exit-btn">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
         <span>SİSTEMDEN ÇIK</span>
       </button>
+
+      <div id="player-ep-nav" class="player-ep-nav hidden">
+        <button type="button" id="player-ep-prev-btn" onclick="playerStepEpisode(-1)" class="player-ep-btn" title="Önceki Bölüm">⏮️ <span class="hidden sm:inline">ÖNCEKİ</span></button>
+        <span id="player-ep-label" class="font-mono text-[11px] font-bold text-fuchsia-200 px-2 tracking-wider select-none">S1 · B1</span>
+        <button type="button" id="player-ep-next-btn" onclick="playerStepEpisode(1)" class="player-ep-btn" title="Sonraki Bölüm"><span class="hidden sm:inline">SONRAKİ</span> ⏭️</button>
+        <button type="button" id="player-ep-mark-btn" onclick="playerMarkCurrentEpisodeWatched()" class="player-ep-btn !bg-emerald-950/50 !border-emerald-500/35 hover:!bg-emerald-600/40" title="Bu bölümü izlendi olarak işaretle">✓ İŞARETLE</button>
+      </div>
     </div>
 
     <!-- AAA 35mm Yeraltı Sinema Projektörü & Perde Açılış İntrosu (Tıkla & Geç) -->
@@ -852,13 +865,13 @@
   <div id="observer-modal" class="kf-modal-backdrop z-[6500] hidden" onclick="if(event.target===this) closeObserverModal()">
     <div class="kf-modal-panel w-full max-w-2xl mx-4 p-7 md:p-9 max-h-[85vh] flex flex-col border-red-900/50">
       <button onclick="closeObserverModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <div class="flex items-center gap-3 border-b border-white/10 pb-4 mb-5">
-        <div class="w-11 h-11 rounded-lg bg-red-600/15 border border-red-600/40 flex items-center justify-center text-red-500">
+      <div class="flex items-center gap-3.5 border-b border-white/10 pb-4 mb-5 pr-10">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-600/25 to-purple-700/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0 shadow-[0_0_24px_rgba(225,29,72,0.22)]">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </div>
         <div>
-          <h2 class="font-display text-3xl text-white tracking-widest leading-none">OBSERVER PROTOKOLLERİ</h2>
-          <p class="font-mono text-[11px] text-zinc-500 mt-1">SİSTEM DUYURULARI & YERALTI DİREKTİFLERİ</p>
+          <p class="font-mono text-[10px] tracking-[0.32em] text-rose-400 uppercase mb-0.5">YERALTI DİREKTİFLERİ · SİSTEM BİLDİRİMİ</p>
+          <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none">Observer Protokolleri</h2>
         </div>
       </div>
 
@@ -876,135 +889,187 @@
   </div>
 
   <!-- ======================================================================
-       AYARLAR MODALI
+       AYARLAR MODALI (4 SEKMELİ EDİTORYAL 35MM STÜDYO)
        ====================================================================== -->
   <div id="settings-modal" class="kf-modal-backdrop z-[3500] hidden" onclick="if(event.target===this) closeSettings()">
-    <div class="kf-modal-panel w-full max-w-md mx-4 p-7 max-h-[90vh] overflow-y-auto scrollbar-thin">
-      <button onclick="closeSettings()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-3xl text-white tracking-widest mb-6 border-b border-white/10 pb-3">LEJYON AYARLARI</h2>
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-0 max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Üst Başlık & Sekme Şeridi -->
+      <div class="px-6 pt-6 pb-4 border-b border-white/10 shrink-0 relative">
+        <button onclick="closeSettings()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KADAVRAFLIX · KİŞİSEL STÜDYO</p>
+        <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none pr-10">Lejyon Ayarları</h2>
 
-      <div class="space-y-4">
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">PROFİL FOTOĞRAFI (URL)</label>
-          <input type="text" id="pp-input" class="kf-input text-xs" placeholder="https://..." />
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+          <button type="button" id="settings-tab-kimlik" onclick="switchSettingsTab('kimlik')" class="kf-settings-tab active">👤 Kimlik</button>
+          <button type="button" id="settings-tab-gorunum" onclick="switchSettingsTab('gorunum')" class="kf-settings-tab">🎨 Görünüm</button>
+          <button type="button" id="settings-tab-ses" onclick="switchSettingsTab('ses')" class="kf-settings-tab">🎵 Müzik & Ses</button>
+          <button type="button" id="settings-tab-hesap" onclick="switchSettingsTab('hesap')" class="kf-settings-tab">🔐 Hesap</button>
         </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">ARKA PLAN KAPAK GÖRSELİ (URL)</label>
-          <input type="text" id="bg-input" class="kf-input text-xs" placeholder="https://..." />
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">BİYOGRAFİ</label>
-          <textarea id="bio-input" class="kf-input text-xs h-20 resize-none" placeholder="Kendinden bahset..."></textarea>
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">LOKASYON</label>
-          <input type="text" id="loc-input" class="kf-input text-xs" placeholder="Yeraltı" />
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">KISA DURUM / RACON SÖZÜ</label>
-          <input type="text" id="status-input" class="kf-input text-xs" placeholder="Örn: New Vegas'ta çip peşinde..." />
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">FAVORİ 3 FİLM / DİZİ (VİRGÜLLE)</label>
-          <input type="text" id="fav-movies-input" class="kf-input text-xs" placeholder="Örn: Fight Club, Fringe, Steel Ball Run" />
-        </div>
+      </div>
 
-        <!-- ARKA PLAN ŞARKISI BÖLÜMÜ -->
-        <div class="border border-white/10 bg-white/[0.02] rounded-lg p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[10px] text-red-400 font-mono uppercase tracking-widest font-bold">🎵 PROFİL ARKA PLAN ŞARKISI</label>
-            <button type="button" onclick="document.getElementById('music-help-index').classList.toggle('hidden')" class="font-mono text-[10px] text-sky-400 hover:underline">Nasıl eklerim?</button>
-          </div>
-          <div id="music-help-index" class="hidden text-[11px] text-zinc-300 bg-black/60 border border-sky-500/30 rounded p-2.5 space-y-1 leading-relaxed">
-            <p><strong class="text-white">1. En Kolayı (YouTube):</strong> Herhangi bir YouTube şarkısının linkini direkt yapıştır.</p>
-            <p><strong class="text-white">2. Kendi MP3 Dosyan:</strong> Ücretsiz ve üyeliksiz <a href="https://catbox.moe" target="_blank" class="text-sky-400 underline">catbox.moe</a> sitesine MP3 yükle, verdiği <code>.mp3</code> linkini buraya yapıştır.</p>
-            <p><strong class="text-white">3. Spotify:</strong> Spotify şarkı paylaşım linkini direkt yapıştır.</p>
-          </div>
-          <input type="text" id="music-url-input" class="kf-input text-xs" placeholder="YouTube, Spotify veya catbox.moe .mp3 linki..." />
-          <input type="text" id="music-title-input" class="kf-input text-xs" placeholder="Şarkı adı (Örn: Kavinsky - Nightcall)" />
-          <select onchange="if(this.value){ const [u,t]=this.value.split('|'); document.getElementById('music-url-input').value=u; document.getElementById('music-title-input').value=t; }" class="kf-input text-xs bg-[#121218] cursor-pointer">
-            <option value="">— Veya Hazır Yeraltı Parçası Seç (Anında Çalışır) —</option>
-            <option value="synth:noir|Midnight Noir (Yeraltı Ambient)">🌑 Midnight Noir (Karanlık Sinema)</option>
-            <option value="synth:cyber|New Vegas Synthwave">☢️ New Vegas Synthwave</option>
-            <option value="synth:calamity|Calamity Rain & Drone">🎩 Calamity Rain & Drone (JoJo Mood)</option>
-            <option value="synth:lofi|Underground Lo-Fi Chords">🎧 Underground Lo-Fi Chords</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">ÖZEL VURGU RENGİ</label>
-            <div class="flex items-center gap-2">
-              <input type="color" id="accent-color-input" value="#e50914" class="h-9 w-12 rounded bg-transparent border border-white/15 cursor-pointer" />
-              <span class="font-mono text-[10px] text-zinc-500">Temasız profilde</span>
+      <!-- Kaydırılabilir Sekme İçerikleri -->
+      <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-6 py-5 space-y-5">
+        <!-- SEKME 1: KİMLİK -->
+        <div id="settings-pane-kimlik" class="space-y-4">
+          <!-- Canlı Mini Profil Kartı Önizlemesi -->
+          <div id="settings-preview-bg" class="rounded-xl border border-white/15 p-4 flex items-center gap-3.5 bg-cover bg-center relative overflow-hidden">
+            <img id="settings-preview-pp" src="" alt="" class="w-14 h-14 rounded-xl object-cover border-2 border-[#0e0a1a] bg-zinc-900 shadow-xl shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="font-mono text-[9px] tracking-[0.26em] text-fuchsia-300 uppercase">CANLI PROFİL ÖNİZLEMESİ</p>
+              <p id="settings-preview-name" class="font-display text-2xl text-white tracking-wider truncate leading-tight">—</p>
+              <p id="settings-preview-sub" class="font-mono text-[10px] text-zinc-300 truncate mt-0.5">📍 Yeraltı</p>
             </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">PROFİL FOTOĞRAFI (URL)</label>
+              <input type="text" id="pp-input" oninput="updateSettingsLivePreview()" class="kf-input text-xs" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">ARKA PLAN KAPAK GÖRSELİ (URL)</label>
+              <input type="text" id="bg-input" oninput="updateSettingsLivePreview()" class="kf-input text-xs" placeholder="https://..." />
+            </div>
+          </div>
+
           <div>
-            <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">AVATAR ŞEKLİ</label>
-            <select id="avatar-shape-input" class="kf-input text-xs bg-[#121218] cursor-pointer">
-              <option value="rounded">Yumuşak Kare</option>
-              <option value="circle">Daire</option>
-              <option value="square">Keskin Kare</option>
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">BİYOGRAFİ</label>
+            <textarea id="bio-input" class="kf-input text-xs h-20 resize-none" placeholder="Kendinden bahset..."></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">LOKASYON</label>
+              <input type="text" id="loc-input" oninput="updateSettingsLivePreview()" class="kf-input text-xs" placeholder="Yeraltı" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">KISA DURUM / RACON SÖZÜ</label>
+              <input type="text" id="status-input" oninput="updateSettingsLivePreview()" class="kf-input text-xs" placeholder="Örn: New Vegas'ta çip peşinde..." />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">FAVORİ 3 FİLM / DİZİ (VİRGÜLLE)</label>
+            <input type="text" id="fav-movies-input" class="kf-input text-xs" placeholder="Örn: Fight Club, Fringe, Steel Ball Run" />
+          </div>
+        </div>
+
+        <!-- SEKME 2: GÖRÜNÜM & VIP -->
+        <div id="settings-pane-gorunum" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-2">ÖZEL VURGU RENGİ</label>
+              <div class="flex items-center gap-3">
+                <input type="color" id="accent-color-input" value="#e50914" class="h-10 w-14 rounded-lg bg-transparent border border-white/15 cursor-pointer" />
+                <span class="font-mono text-[10px] text-zinc-400 leading-snug">Temasız profil sayfasında vurgu rengi</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
+              <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-2">AVATAR ŞEKLİ</label>
+              <select id="avatar-shape-input" onchange="updateSettingsLivePreview()" class="kf-input text-xs bg-[#121218] cursor-pointer">
+                <option value="rounded">Yumuşak Kare</option>
+                <option value="circle">Daire</option>
+                <option value="square">Keskin Kare</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-2">GÖRÜNÜR RÜTBE TERCİHİ</label>
+            <select id="rank-pref-input" class="kf-input text-xs cursor-pointer bg-[#121218]">
+              <option value="auto">[0] OTOMATİK (EN GÜÇLÜYÜ GÖSTER)</option>
+              <option value="faction">[1] SADECE YOL RÜTBEM</option>
+              <option value="market">[2] MARKET ROLÜM</option>
+              <option value="adminCustom">[3] BANA ÖZEL UNVAN</option>
+              <option value="admin">[4] KURUCU BARON</option>
             </select>
           </div>
-        </div>
-        <div>
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">GÖRÜNÜR RÜTBE TERCİHİ</label>
-          <select id="rank-pref-input" class="kf-input text-xs cursor-pointer bg-[#121218]">
-            <option value="auto">[0] OTOMATİK (EN GÜÇLÜYÜ GÖSTER)</option>
-            <option value="faction">[1] SADECE YOL RÜTBEM</option>
-            <option value="market">[2] MARKET ROLÜM</option>
-            <option value="adminCustom">[3] BANA ÖZEL UNVAN</option>
-            <option value="admin">[4] KURUCU BARON</option>
-          </select>
-        </div>
 
-        <div id="vip-settings-container" class="hidden border border-fuchsia-500/40 bg-fuchsia-950/15 rounded-lg p-3.5 space-y-2.5">
-          <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP KİMLİK ÖZELLEŞTİRME</p>
-          <div class="flex gap-2">
-            <input type="text" id="vip-prefix-input" placeholder="İKON (💎)" class="kf-input w-1/3 text-xs" />
-            <input type="text" id="vip-color-input" placeholder="text-fuchsia-300" class="kf-input flex-1 text-xs" />
+          <div id="vip-settings-container" class="hidden rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 p-4 space-y-3">
+            <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP KİMLİK ÖZELLEŞTİRME</p>
+            <div class="flex gap-2">
+              <input type="text" id="vip-prefix-input" placeholder="İKON (💎)" class="kf-input w-1/3 text-xs" />
+              <input type="text" id="vip-color-input" placeholder="text-fuchsia-300" class="kf-input flex-1 text-xs" />
+            </div>
+            <input type="text" id="vip-custom-tag-input" maxlength="16" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" class="kf-input text-xs" />
+            <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
+              <input type="checkbox" id="vip-dual-layer-input" class="accent-purple-500" />
+              <span>Çift Kozmetik Katman (Mega Tema üstüne ayrı Çerçeve tak)</span>
+            </label>
           </div>
-          <input type="text" id="vip-custom-tag-input" maxlength="16" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" class="kf-input text-xs" />
-          <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
-            <input type="checkbox" id="vip-dual-layer-input" class="accent-purple-500" />
-            <span>Çift Kozmetik Katman (Mega Tema üstüne ayrı Çerçeve tak)</span>
-          </label>
+
+          <button type="button" onclick="closeSettings(); openKarmaMarket();" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 !text-purple-300 !border-purple-500/40">
+            <span>🛒 Kara Borsa — Temalar, Çerçeveler & Giriş Şovları</span>
+            <span>AÇ →</span>
+          </button>
         </div>
 
-        <!-- SES MİKSERİ (SFX SEVİYESİ & BİLDİRİM MODU) -->
-        <div class="border border-white/10 bg-white/[0.02] rounded-lg p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[10px] text-purple-300 font-mono uppercase tracking-widest font-bold">🎛️ SES MİKSERİ (SFX)</label>
-            <div class="flex items-center gap-2">
-              <span id="sfx-volume-pct" class="font-mono text-[10px] text-zinc-300 font-bold">75%</span>
-              <button type="button" onclick="playSfx('notif')" class="font-mono text-[9px] px-2 py-0.5 rounded bg-white/10 hover:bg-purple-600 text-zinc-200 cursor-pointer">🔊 TEST</button>
+        <!-- SEKME 3: MÜZİK & SES -->
+        <div id="settings-pane-ses" class="hidden space-y-4">
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] text-rose-400 font-mono uppercase tracking-widest font-bold">🎵 PROFİL ARKA PLAN ŞARKISI</label>
+              <button type="button" onclick="document.getElementById('music-help-index').classList.toggle('hidden')" class="font-mono text-[10px] text-sky-400 hover:underline cursor-pointer">Nasıl eklerim?</button>
+            </div>
+            <div id="music-help-index" class="hidden text-[11px] text-zinc-300 bg-black/60 border border-sky-500/30 rounded-lg p-3 space-y-1 leading-relaxed">
+              <p><strong class="text-white">1. En Kolayı (YouTube):</strong> Herhangi bir YouTube şarkısının linkini direkt yapıştır.</p>
+              <p><strong class="text-white">2. Kendi MP3 Dosyan:</strong> Ücretsiz ve üyeliksiz <a href="https://catbox.moe" target="_blank" class="text-sky-400 underline">catbox.moe</a> sitesine MP3 yükle, verdiği <code>.mp3</code> linkini buraya yapıştır.</p>
+              <p><strong class="text-white">3. Spotify:</strong> Spotify şarkı paylaşım linkini direkt yapıştır.</p>
+            </div>
+            <input type="text" id="music-url-input" class="kf-input text-xs" placeholder="YouTube, Spotify veya catbox.moe .mp3 linki..." />
+            <input type="text" id="music-title-input" class="kf-input text-xs" placeholder="Şarkı adı (Örn: Kavinsky - Nightcall)" />
+            <select onchange="if(this.value){ const [u,t]=this.value.split('|'); document.getElementById('music-url-input').value=u; document.getElementById('music-title-input').value=t; }" class="kf-input text-xs bg-[#121218] cursor-pointer">
+              <option value="">— Veya Hazır Yeraltı Parçası Seç (Anında Çalışır) —</option>
+              <option value="synth:noir|Midnight Noir (Yeraltı Ambient)">🌑 Midnight Noir (Karanlık Sinema)</option>
+              <option value="synth:cyber|New Vegas Synthwave">☢️ New Vegas Synthwave</option>
+              <option value="synth:calamity|Calamity Rain & Drone">🎩 Calamity Rain & Drone (JoJo Mood)</option>
+              <option value="synth:lofi|Underground Lo-Fi Chords">🎧 Underground Lo-Fi Chords</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] text-purple-300 font-mono uppercase tracking-widest font-bold">🎛️ SES MİKSERİ (SFX)</label>
+              <div class="flex items-center gap-2">
+                <span id="sfx-volume-pct" class="font-mono text-[10px] text-zinc-200 font-bold">75%</span>
+                <button type="button" onclick="playSfx('notif')" class="font-mono text-[9px] px-2.5 py-1 rounded bg-white/10 hover:bg-purple-600 text-zinc-200 cursor-pointer">🔊 TEST</button>
+              </div>
+            </div>
+            <input type="range" id="sfx-volume-slider" min="0" max="100" value="75" oninput="onMixerVolChange(this.value)" class="w-full accent-purple-500 cursor-pointer" />
+            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+              <input type="checkbox" id="sfx-notif-only-chk" onchange="onMixerNotifOnlyChange(this.checked)" class="accent-purple-500" />
+              <span>Yalnızca sinematik bildirim & başarım sesleri çalsın</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SEKME 4: HESAP & ARAÇLAR -->
+        <div id="settings-pane-hesap" class="hidden space-y-4">
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+            <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-2">ŞİFRE DEĞİŞTİR</label>
+            <div class="flex gap-2">
+              <input type="password" id="new-pass-input" class="kf-input text-xs flex-1" placeholder="Yeni şifre..." />
+              <button onclick="changePassword()" class="kf-btn kf-btn-outline-accent px-5 text-base shrink-0">YENİLE</button>
             </div>
           </div>
-          <input type="range" id="sfx-volume-slider" min="0" max="100" value="75" oninput="onMixerVolChange(this.value)" class="w-full accent-purple-500 cursor-pointer" />
-          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
-            <input type="checkbox" id="sfx-notif-only-chk" onchange="onMixerNotifOnlyChange(this.checked)" class="accent-purple-500" />
-            <span>Yalnızca sinematik bildirim & başarım sesleri çalsın</span>
-          </label>
-        </div>
 
-        <button onclick="updateProfileSettings()" class="kf-btn kf-btn-white w-full py-3 text-xl">KAYITLARI GÜNCELLE</button>
-
-        <div class="border-t border-white/10 pt-4">
-          <label class="block text-[10px] text-zinc-400 font-mono uppercase tracking-widest mb-1.5">ŞİFRE DEĞİŞTİR</label>
-          <div class="flex gap-2">
-            <input type="password" id="new-pass-input" class="kf-input text-xs" placeholder="Yeni şifre..." />
-            <button onclick="changePassword()" class="kf-btn kf-btn-outline-accent px-4 text-base">YENİLE</button>
+          <div class="space-y-2.5">
+            <button type="button" onclick="closeSettings(); openAdFreeGuideModal();" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 !text-emerald-300 !border-emerald-500/35 hover:!bg-emerald-950/35">
+              <span>🛡️ Reklamsız İzleme Rehberi (PC & Mobil · 30 sn)</span>
+              <span>AÇ →</span>
+            </button>
+            <div id="admin-btn-container" class="hidden">
+              <button onclick="closeSettings(); openAdminPanel();" class="kf-btn kf-btn-primary w-full py-2.5 text-lg">🛡️ İSTİHBARAT PANELİ (ADMİN)</button>
+            </div>
+            <button onclick="changeFactionRequest()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm !text-red-400 !border-red-900/60 hover:!bg-red-950/40">⚠️ YOLUNU DEĞİŞTİR (KARMAYI SIFIRLAR)</button>
           </div>
         </div>
+      </div>
 
-        <div class="border-t border-white/10 pt-4 space-y-2.5">
-          <button onclick="changeFactionRequest()" class="kf-btn kf-btn-ghost w-full py-2.5 text-base !text-red-400 !border-red-900/60 hover:!bg-red-950/40">YOLUNU DEĞİŞTİR (KARMAYI SIFIRLAR)</button>
-          <button onclick="closeSettings(); openKarmaMarket();" class="kf-btn kf-btn-ghost w-full py-2.5 text-lg !text-purple-400 !border-purple-700/50">KARA BORSA (MARKET)</button>
-          <div id="admin-btn-container" class="hidden">
-            <button onclick="closeSettings(); openAdminPanel();" class="kf-btn kf-btn-primary w-full py-2.5 text-lg">İSTİHBARAT PANELİ</button>
-          </div>
-        </div>
+      <!-- Alt Sabit Kaydet Çubuğu -->
+      <div class="px-6 py-4 border-t border-white/10 bg-black/55 flex items-center justify-between gap-3 shrink-0">
+        <span class="font-mono text-[10px] text-zinc-500 hidden sm:inline">TÜM SEKMELER TEK TIKLA KAYDEDİLİR</span>
+        <button onclick="updateProfileSettings()" class="kf-btn kf-btn-white w-full sm:w-auto px-8 py-2.5 text-xl">KAYITLARI GÜNCELLE</button>
       </div>
     </div>
   </div>
@@ -1211,8 +1276,9 @@
   <div id="kasa-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeKasaModal()">
     <div id="kasa-modal-panel" class="kf-modal-panel w-full max-w-xl mx-4 p-7 md:p-8 text-center relative overflow-hidden">
       <button onclick="closeKasaModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9 z-30">✕</button>
-      <h2 id="kasa-modal-title" class="font-display text-4xl text-emerald-400 tracking-widest mb-1">YERALTI ZULASI</h2>
-      <p class="font-mono text-[11px] text-zinc-400 mb-5">12 SAATTE BİR ZIRHLI KASAYI KIR — 50.000 KARMAYA KADAR ÖDÜL</p>
+      <p class="font-mono text-[10px] tracking-[0.34em] text-emerald-400 uppercase mb-1">12 SAATTE BİR ZIRHLI SANDIK</p>
+      <h2 id="kasa-modal-title" class="font-editorial italic text-4xl text-white leading-none mb-1.5">Yeraltı Zulası</h2>
+      <p class="font-mono text-[11px] text-zinc-400 mb-5">50.000 KARMAYA KADAR ÖDÜL · SÜPER KASA ŞANSI</p>
 
       <!-- Holographic CS:GO-Grade Roller Track -->
       <div id="kasa-anim-container" class="relative w-full h-36 bg-[#050608] border-2 border-emerald-500/45 rounded-xl overflow-hidden mb-5 hidden flex items-center shadow-[inset_0_0_50px_rgba(0,0,0,1)]">
@@ -1282,30 +1348,40 @@
        GÜNLÜK RACON & SERİ MODALI
        ====================================================================== -->
   <div id="daily-modal" class="kf-modal-backdrop z-[5000] hidden" onclick="if(event.target===this) closeDailyModal()">
-    <div class="kf-modal-panel w-full max-w-xl mx-4 p-7 md:p-8">
+    <div class="kf-modal-panel w-full max-w-xl mx-4 p-7 md:p-8 max-h-[90vh] flex flex-col">
       <button onclick="closeDailyModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-4xl text-sky-400 tracking-widest mb-1">GÜNLÜK RACONLAR</h2>
-      <p class="font-mono text-xs text-zinc-400 mb-5">HER GÜN GİRİŞ YAP, 7. GÜNDE ÖZEL ZULA KAZAN</p>
-
-      <div id="streak-card" class="bg-black/50 border border-sky-500/30 rounded-lg p-4 mb-5">
-        <p class="font-mono text-[10px] text-zinc-400 tracking-widest mb-3 uppercase">7 GÜNLÜK GİRİŞ SERİSİ</p>
-        <div id="streak-days-container" class="grid grid-cols-7 gap-2"></div>
+      <div class="border-b border-white/10 pb-4 mb-5 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-sky-400 uppercase mb-1">7 GÜNLÜK GİRİŞ SERİSİ & GÜNLÜK GÖREVLER</p>
+        <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none">Günlük Raconlar</h2>
       </div>
 
-      <div id="daily-tasks-container" class="space-y-2.5"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1">
+        <div id="streak-card" class="bg-gradient-to-br from-sky-950/35 to-black/55 border border-sky-500/30 rounded-xl p-4 mb-5">
+          <p class="font-mono text-[10px] text-sky-300 tracking-widest mb-3 uppercase">7 GÜNLÜK SERİ · 7. GÜNDE ÖZEL ZULA</p>
+          <div id="streak-days-container" class="grid grid-cols-7 gap-2"></div>
+        </div>
+
+        <div id="daily-tasks-container" class="space-y-2.5"></div>
+      </div>
     </div>
   </div>
 
   <!-- ======================================================================
-       LEADERBOARD (BARONLAR TOP 10)
+       LEADERBOARD (BARONLAR KÜRSÜSÜ — TOP 3 PODYUM + TOP 10)
        ====================================================================== -->
   <div id="leaderboard-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeLeaderboard()">
-    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-7 md:p-8 max-h-[88vh] flex flex-col">
+    <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-8 max-h-[90vh] flex flex-col border-amber-500/30">
       <button onclick="closeLeaderboard()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-4xl text-amber-400 tracking-widest text-center border-b border-white/10 pb-4 mb-5">MEKANIN SAHİPLERİ</h2>
-      <div id="leaderboard-list" class="flex-1 overflow-y-auto scrollbar-thin pr-1 space-y-2.5"></div>
-      <div class="pt-4 mt-4 border-t border-white/10 flex justify-center">
-        <button onclick="closeLeaderboard(); openKarmaMarket('top3')" class="kf-btn w-full py-2.5 text-lg bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-black border border-amber-500/40">🏆 TOP 3 BARONLAR ÖDÜLLERİNİ GÖR →</button>
+      <div class="border-b border-white/10 pb-4 mb-5 pr-10 shrink-0 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="font-mono text-[10px] tracking-[0.34em] text-amber-400 uppercase mb-1">KADAVRAFLIX · MEKANIN SAHİPLERİ</p>
+          <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Baronlar Kürsüsü</h2>
+        </div>
+        <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 tracking-widest">CANLI TOP 10</span>
+      </div>
+      <div id="leaderboard-list" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1"></div>
+      <div class="pt-4 mt-4 border-t border-white/10 flex justify-center shrink-0">
+        <button onclick="closeLeaderboard(); openKarmaMarket('top3')" class="kf-btn w-full py-2.5 text-lg bg-gradient-to-r from-amber-500/15 via-fuchsia-500/15 to-amber-500/15 hover:from-amber-400 hover:to-amber-400 text-amber-200 hover:text-black border border-amber-500/40">🏆 TOP 3 BARONLAR ÖDÜLLERİNİ GÖR →</button>
       </div>
     </div>
   </div>
@@ -1314,15 +1390,21 @@
        HESAP DÖKÜMÜ (KARMA GEÇMİŞİ)
        ====================================================================== -->
   <div id="karma-info-modal" class="kf-modal-backdrop z-[6000] hidden" onclick="if(event.target===this) closeKarmaInfo()">
-    <div class="kf-modal-panel w-full max-w-lg mx-4 p-7 max-h-[88vh] flex flex-col">
+    <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 max-h-[88vh] flex flex-col border-amber-500/25">
       <button onclick="closeKarmaInfo()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-3xl text-amber-400 tracking-widest mb-4">HESAP DÖKÜMÜ</h2>
-      <div class="bg-black/60 border border-amber-500/30 rounded-lg p-4 mb-5 flex items-center justify-between">
-        <span class="font-mono text-xs text-zinc-400">GÜNCEL BAKİYE</span>
-        <span id="karma-total-display" class="font-display text-4xl text-white">0</span>
+      <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-amber-400 uppercase mb-1">YERALTI CÜZDAN KAYITLARI</p>
+        <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none">Hesap Dökümü</h2>
       </div>
-      <h3 class="font-mono text-[11px] text-zinc-500 uppercase tracking-widest mb-3">SON İŞLEMLER</h3>
-      <div id="karma-history-feed" class="flex-1 overflow-y-auto scrollbar-thin pr-1 space-y-2.5"></div>
+      <div class="bg-gradient-to-r from-amber-950/35 via-black/65 to-purple-950/30 border border-amber-500/35 rounded-xl p-4 mb-5 flex items-center justify-between shrink-0">
+        <div>
+          <span class="font-mono text-[10px] tracking-widest text-amber-300/80 uppercase block">GÜNCEL BAKİYE</span>
+          <span class="font-mono text-[10px] text-zinc-500">Sezon Aktif Karma</span>
+        </div>
+        <span id="karma-total-display" class="font-display text-4xl text-amber-300 leading-none">0</span>
+      </div>
+      <h3 class="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.26em] mb-2.5 shrink-0">SON İŞLEMLER</h3>
+      <div id="karma-history-feed" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-2"></div>
     </div>
   </div>
 
@@ -1330,9 +1412,12 @@
        ARŞİVE EKLE MODALI
        ====================================================================== -->
   <div id="add-collection-modal" class="kf-modal-backdrop z-[5000] hidden" onclick="if(event.target===this) closeAddToCollectionModal()">
-    <div class="kf-modal-panel w-full max-w-md mx-4 p-7">
+    <div class="kf-modal-panel w-full max-w-md mx-4 p-6 md:p-7">
       <button onclick="closeAddToCollectionModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-3xl text-white tracking-widest mb-5 border-b border-white/10 pb-3">ARŞİVE ZIMBALA</h2>
+      <div class="border-b border-white/10 pb-3.5 mb-5 pr-10">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-amber-400 uppercase mb-1">ORTAK FİLM KOLEKSİYONLARI</p>
+        <h2 class="font-editorial italic text-3xl text-white leading-none">Arşive Zımbala</h2>
+      </div>
       <div id="existing-collections" class="mb-5 space-y-2 max-h-44 overflow-y-auto scrollbar-thin"></div>
       <div class="border-t border-white/10 pt-4 space-y-3">
         <p class="font-mono text-[10px] text-amber-400 uppercase tracking-widest">YENİ ORTAK ARŞİV OLUŞTUR</p>
@@ -1360,8 +1445,10 @@
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">
     <div class="kf-modal-panel w-full max-w-6xl mx-4 p-7 md:p-9 max-h-[90vh] overflow-y-auto scrollbar-thin">
       <button onclick="closeRanksModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 class="font-display text-4xl text-white tracking-widest mb-1">YERALTI SİCİL REHBERİ</h2>
-      <p class="font-mono text-xs text-zinc-400 mb-6">SİSTEME KAYITLI TÜM FRAKSİYONLAR VE KARMA RÜTBELERİ</p>
+      <div class="border-b border-white/10 pb-4 mb-6 pr-10">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON & KARMA RÜTBE AĞACI</p>
+        <h2 class="font-editorial italic text-4xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
+      </div>
       <div id="ranks-guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
   </div>
@@ -1493,6 +1580,11 @@
           </div>
         </div>
       </div>
+
+      <button type="button" onclick="openAdFreeGuideModal()" class="w-full mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-950/35 hover:bg-emerald-900/40 border border-emerald-500/35 hover:border-emerald-400/65 font-mono text-[11px] text-emerald-200 flex items-center justify-between transition-colors shrink-0 cursor-pointer">
+        <span>🛡️ Pop-up & yeni sekme reklamları bozuyor mu? <strong>Reklamsız İzleme Rehberi (30 sn)</strong></span>
+        <span class="shrink-0 ml-2">AÇ →</span>
+      </button>
 
       <p class="font-mono text-[10px] text-zinc-400 tracking-widest uppercase mb-2.5 shrink-0">AÇIK SEANS ODALARI (BİR FİLM DETAYINDAN YENİ ODA KURABİLİRSİN)</p>
       <div id="wp-active-rooms-list" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-2.5"></div>
@@ -1632,14 +1724,14 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w20"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w20"></script>
-  <script src="js/app.js?v=2026w20"></script>
-  <script src="js/wrapped.js?v=2026w20"></script>
-  <script src="js/features.js?v=2026w20"></script>
-  <script src="js/cinema_studio.js?v=2026w20"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w20"></script>
-  <script src="js/memes_and_qol.js?v=2026w20"></script>
-  <script src="js/veto_and_diary.js?v=2026w20"></script>
+  <script src="js/core.js?v=2026w21"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w21"></script>
+  <script src="js/app.js?v=2026w21"></script>
+  <script src="js/wrapped.js?v=2026w21"></script>
+  <script src="js/features.js?v=2026w21"></script>
+  <script src="js/cinema_studio.js?v=2026w21"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w21"></script>
+  <script src="js/memes_and_qol.js?v=2026w21"></script>
+  <script src="js/veto_and_diary.js?v=2026w21"></script>
 </body>
 </html>

@@ -1003,9 +1003,9 @@ function setupSliders() {
    HISTORY & WATCHLIST
    ========================================================================== */
 
-function saveToHistory(item, type, episode = null) {
+function saveToHistory(item, type, episode = null, durationWatchedSec = 0) {
   const user = getCurrentUser();
-  if (!user) return;
+  if (!user || !item || !item.id) return;
   const safeNick = toSafeNick(user);
   const histData = {
     id: item.id,
@@ -1016,9 +1016,12 @@ function saveToHistory(item, type, episode = null) {
     overview: item.overview || '',
     vote_average: item.vote_average || 0,
     release_date: item.release_date || item.first_air_date || '',
-    media_type: type,
+    media_type: type || item.media_type || 'movie',
     watchedAt: Date.now()
   };
+  if (durationWatchedSec > 0) {
+    histData.durationWatchedSec = Math.round(durationWatchedSec);
+  }
   if (episode) {
     histData.lastSeason = episode.season_number;
     histData.lastEpisode = episode.episode_number;
@@ -1046,7 +1049,12 @@ function loadHistory() {
     if (!snap.exists()) { section.classList.add('hidden'); return; }
 
     const hist = [];
-    snap.forEach(c => { if (c.val() && c.val().poster_path) hist.push(c.val()); });
+    snap.forEach(c => {
+      const v = c.val();
+      if (!v || !v.poster_path) return;
+      if (typeof v.durationWatchedSec === 'number' && v.durationWatchedSec > 0 && v.durationWatchedSec < 120) return;
+      hist.push(v);
+    });
     hist.sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
     if (!hist.length) { section.classList.add('hidden'); return; }
 
@@ -1172,7 +1180,9 @@ async function loadPersonalizedRecommendations() {
     const snap = await database.ref(`kullanicilar/${toSafeNick(user)}`).once('value');
     if (!snap.exists()) return;
     const d = snap.val() || {};
-    const hist = d.history ? Object.values(d.history).filter(x => x && x.id) : [];
+    const hist = d.history
+      ? Object.values(d.history).filter(x => x && x.id && !(typeof x.durationWatchedSec === 'number' && x.durationWatchedSec > 0 && x.durationWatchedSec < 120))
+      : [];
     const watch = d.watchlist ? Object.values(d.watchlist).filter(x => x && x.id) : [];
     hist.sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
     watch.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
@@ -1550,7 +1560,160 @@ function _startPlayerProjectorCanvas(totalMs = 2400) {
   draw();
 }
 
-function openPlayer(item, episode) {
+let _playerActiveItem = null;
+let _playerActiveEpisode = null;
+let _playerTvSeasons = [];
+let _playerSessionSeconds = 0;
+let _playerCumulativeItemSec = 0;
+let _playerHistoryCommitted = false;
+let _playerTayfaBroadcasted = false;
+let _playerHistoryPushed = false;
+const MIN_REAL_WATCH_SEC = 120; // 2 dk altı aç-kapa test tıklamaları geçmişe / Wrapped'a yazılmaz!
+const POST_WATCH_PROMPT_MIN_SEC = 480; // 8+ dk izleme sonrası çıkışta "Nasıl Buldun?" barı çıkar
+
+// Replaces iframe node cleanly BEFORE assigning src so switching episodes NEVER pollutes window.history (Back button works cleanly!)
+function _replaceSoloPlayerIframe(url) {
+  const oldFrame = document.getElementById('player-frame');
+  if (!oldFrame) return;
+  const newFrame = document.createElement('iframe');
+  newFrame.id = 'player-frame';
+  newFrame.className = oldFrame.className;
+  newFrame.setAttribute('allowfullscreen', '');
+  newFrame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+  if (url) {
+    newFrame.src = url;
+  }
+  if (oldFrame.parentNode) oldFrame.parentNode.replaceChild(newFrame, oldFrame);
+}
+
+window.addEventListener('popstate', () => {
+  const overlay = document.getElementById('player-overlay');
+  if (overlay && !overlay.classList.contains('hidden')) {
+    _playerHistoryPushed = false;
+    closePlayer({ fromPopstate: true });
+  }
+});
+
+function _updatePlayerEpisodeBarUI() {
+  const bar = document.getElementById('player-ep-nav');
+  if (!bar) return;
+  const isTv = !!(_playerActiveItem && _playerActiveItem.media_type === 'tv' && _playerActiveEpisode);
+  bar.classList.toggle('hidden', !isTv);
+  if (!isTv) return;
+
+  const s = Number(_playerActiveEpisode.season_number) || 1;
+  const e = Number(_playerActiveEpisode.episode_number) || 1;
+  const lbl = document.getElementById('player-ep-label');
+  if (lbl) lbl.textContent = `S${s} · B${e}`;
+
+  const prevBtn = document.getElementById('player-ep-prev-btn');
+  const nextBtn = document.getElementById('player-ep-next-btn');
+  const seasons = _playerTvSeasons.length ? _playerTvSeasons : (currentSeasons || []);
+  const firstSeasonNum = seasons.length ? Number(seasons[0].season_number) : 1;
+  if (prevBtn) prevBtn.disabled = (s <= firstSeasonNum && e <= 1);
+
+  let hasNext = true;
+  if (seasons.length) {
+    const idx = seasons.findIndex(x => Number(x.season_number) === s);
+    if (idx >= 0) {
+      const curEpMax = Number(seasons[idx].episode_count) || 999;
+      if (e >= curEpMax && idx >= seasons.length - 1) hasNext = false;
+    }
+  }
+  if (nextBtn) nextBtn.disabled = !hasNext;
+
+  const markBtn = document.getElementById('player-ep-mark-btn');
+  if (markBtn) {
+    const epKey = `S${s}E${e}`;
+    const already = !!(_liveUserData && _liveUserData.watchedEpisodes && _liveUserData.watchedEpisodes[_playerActiveItem.id] && _liveUserData.watchedEpisodes[_playerActiveItem.id][epKey]);
+    markBtn.textContent = already ? '✓ İZLENDİ' : '✓ İŞARETLE';
+    markBtn.classList.toggle('!border-emerald-400', already);
+    markBtn.classList.toggle('!text-emerald-300', already);
+  }
+}
+
+window.playerStepEpisode = async function(delta) {
+  if (!_playerActiveItem || _playerActiveItem.media_type !== 'tv' || !_playerActiveEpisode) return;
+  let seasons = _playerTvSeasons.length ? _playerTvSeasons : (currentSeasons || []);
+  if (!seasons.length) {
+    try {
+      const det = await tmdb(`/tv/${_playerActiveItem.id}`);
+      seasons = (det.seasons || []).filter(s => s.season_number > 0);
+      _playerTvSeasons = seasons;
+    } catch (e) {}
+  }
+
+  let s = Number(_playerActiveEpisode.season_number) || 1;
+  let e = Number(_playerActiveEpisode.episode_number) || 1;
+
+  // If moving forward after watching >= 3 min of current ep, auto-mark previous ep watched
+  if (delta > 0 && _playerSessionSeconds >= 180) {
+    const user = getCurrentUser();
+    if (user) {
+      database.ref(`kullanicilar/${toSafeNick(user)}/watchedEpisodes/${_playerActiveItem.id}/S${s}E${e}`).set(Date.now());
+    }
+  }
+
+  // Persist current watched seconds before switching if >= 2 min
+  if (_playerHistoryCommitted) {
+    saveToHistory(_playerActiveItem, 'tv', _playerActiveEpisode, _playerSessionSeconds);
+  }
+
+  if (delta > 0) {
+    const idx = seasons.findIndex(x => Number(x.season_number) === s);
+    const maxEp = (idx >= 0 && Number(seasons[idx].episode_count)) ? Number(seasons[idx].episode_count) : 999;
+    if (e < maxEp) {
+      e += 1;
+    } else if (idx >= 0 && idx + 1 < seasons.length) {
+      s = Number(seasons[idx + 1].season_number);
+      e = 1;
+    } else {
+      showToast('Dizinin son bölümündesin!');
+      return;
+    }
+  } else if (delta < 0) {
+    if (e > 1) {
+      e -= 1;
+    } else {
+      const idx = seasons.findIndex(x => Number(x.season_number) === s);
+      if (idx > 0) {
+        s = Number(seasons[idx - 1].season_number);
+        e = Math.max(1, Number(seasons[idx - 1].episode_count) || 1);
+      } else {
+        showToast('İlk bölümdesin.');
+        return;
+      }
+    }
+  }
+
+  openPlayer(_playerActiveItem, { season_number: s, episode_number: e }, { skipIntro: true });
+  showToast(`⏭️ S${s} B${e} AÇILDI`);
+};
+
+window.playerMarkCurrentEpisodeWatched = function() {
+  const user = getCurrentUser();
+  if (!user || !_playerActiveItem || _playerActiveItem.media_type !== 'tv' || !_playerActiveEpisode) return;
+  const safeNick = toSafeNick(user);
+  const s = Number(_playerActiveEpisode.season_number) || 1;
+  const e = Number(_playerActiveEpisode.episode_number) || 1;
+  const epKey = `S${s}E${e}`;
+  database.ref(`kullanicilar/${safeNick}/watchedEpisodes/${_playerActiveItem.id}/${epKey}`).set(Date.now()).then(() => {
+    saveToHistory(_playerActiveItem, 'tv', _playerActiveEpisode, Math.max(MIN_REAL_WATCH_SEC, _playerSessionSeconds));
+    _playerHistoryCommitted = true;
+    showToast(`✓ S${s} B${e} İZLENDİ İŞARETLENDİ`, true);
+    const markBtn = document.getElementById('player-ep-mark-btn');
+    if (markBtn) {
+      markBtn.textContent = '✓ İZLENDİ';
+      markBtn.classList.add('!border-emerald-400', '!text-emerald-300');
+    }
+    const activeTab = document.querySelector('.season-tab.active');
+    if (activeTab && activeTab.dataset.season && currentItem && String(currentItem.id) === String(_playerActiveItem.id)) {
+      loadEpisodes(_playerActiveItem.id, parseInt(activeTab.dataset.season, 10));
+    }
+  });
+};
+
+function openPlayer(item, episode, opts = {}) {
   _isDemoFilmIntro = false;
   const imdb = item.imdb_id;
   if (!imdb) {
@@ -1558,9 +1721,47 @@ function openPlayer(item, episode) {
     return;
   }
 
-  saveToHistory(item, item.media_type, episode);
-  broadcastToTayfa(item, episode);
-  if (typeof setPresenceActivity === 'function') setPresenceActivity('izliyor', item.title || item.name || '');
+  const sameItemSwitch = !!(_playerActiveItem && String(_playerActiveItem.id) === String(item.id) && opts && opts.skipIntro);
+  if (!sameItemSwitch) {
+    _playerCumulativeItemSec = 0;
+  }
+
+  _playerActiveItem = { ...item };
+  _playerActiveEpisode = (item.media_type === 'tv')
+    ? { season_number: (episode && episode.season_number) || 1, episode_number: (episode && episode.episode_number) || 1 }
+    : null;
+  _playerSessionSeconds = 0;
+  _playerHistoryCommitted = false;
+  _playerTayfaBroadcasted = false;
+
+  // Push exactly ONE synthetic history state on player open (never on episode switching) so Back always returns cleanly to site!
+  if (!_playerHistoryPushed && window.history && typeof window.history.pushState === 'function') {
+    try {
+      window.history.pushState({ kadavraPlayer: true }, '');
+      _playerHistoryPushed = true;
+    } catch (e) {}
+  }
+
+  // Cache seasons for TV so Next/Prev knows exact season episode counts
+  if (item.media_type === 'tv') {
+    if (currentItem && String(currentItem.id) === String(item.id) && Array.isArray(currentSeasons) && currentSeasons.length) {
+      _playerTvSeasons = [...currentSeasons];
+    } else if (!_playerTvSeasons.length || !item._seasonsLoadedId || String(item._seasonsLoadedId) !== String(item.id)) {
+      _playerTvSeasons = [];
+      tmdb(`/tv/${item.id}`).then(det => {
+        if (_playerActiveItem && String(_playerActiveItem.id) === String(item.id)) {
+          _playerTvSeasons = (det.seasons || []).filter(s => s.season_number > 0);
+          _playerActiveItem._seasonsLoadedId = item.id;
+          _updatePlayerEpisodeBarUI();
+        }
+      }).catch(() => {});
+    }
+  } else {
+    _playerTvSeasons = [];
+  }
+
+  const epTitleSuffix = _playerActiveEpisode ? ` (S${_playerActiveEpisode.season_number} B${_playerActiveEpisode.episode_number})` : '';
+  if (typeof setPresenceActivity === 'function') setPresenceActivity('izliyor', (item.title || item.name || '') + epTitleSuffix);
 
   const overlay = document.getElementById('player-overlay');
   overlay.classList.remove('hidden');
@@ -1568,95 +1769,116 @@ function openPlayer(item, episode) {
   document.body.style.overflow = 'hidden';
   document.body.classList.add('watching-movie');
   stopAmbientThemeCanvas();
+  _updatePlayerEpisodeBarUI();
 
-  // Keep top-left exit button brightly visible for 4s on entry so it's immediately clear
+  // Keep top-left controls brightly visible for 4.5s on entry / episode switch
   if (_playerWakeTimer) clearTimeout(_playerWakeTimer);
-  _playerWakeTimer = setTimeout(() => overlay.classList.remove('controls-awake'), 4000);
+  _playerWakeTimer = setTimeout(() => overlay.classList.remove('controls-awake'), 4500);
 
-  // AAA 35mm Underground Cinema Projector Intro + Aperture Curtain Reveal
+  // AAA 35mm Underground Cinema Projector Intro (skipped on instant episode zapping!)
   const loader = document.getElementById('player-loader');
-  const logoImg = document.getElementById('player-movie-logo');
-  const titleText = document.getElementById('player-movie-title');
-  const badge = document.getElementById('player-telemetry-badge');
-  const cL = document.getElementById('player-curtain-l');
-  const cR = document.getElementById('player-curtain-r');
-  const stage = document.getElementById('player-intro-stage');
-
-  loader.classList.remove('crt-off');
-  loader.style.display = 'flex';
-  if (cL) cL.style.transform = 'translateX(0%)';
-  if (cR) cR.style.transform = 'translateX(0%)';
-  if (stage) { stage.style.opacity = '1'; stage.style.transform = 'scale(1)'; }
-
-  const epTag = (item.media_type === 'tv' && episode) ? ` // S${episode.season_number} E${episode.episode_number}` : '';
-  if (badge) badge.textContent = `35MM PROJEKTÖR // ${imdb.toUpperCase()}${epTag}`;
-
-  if (item.logo_path) {
-    logoImg.src = `https://image.tmdb.org/t/p/w500${item.logo_path}`;
-    logoImg.classList.remove('hidden');
-    titleText.classList.add('hidden');
-  } else {
-    logoImg.classList.add('hidden');
-    titleText.textContent = item.title || item.name || 'GİZLİ DOSYA';
-    titleText.classList.remove('hidden');
-  }
-
   if (_playerLoaderTimer1) clearTimeout(_playerLoaderTimer1);
   if (_playerLoaderTimer2) clearTimeout(_playerLoaderTimer2);
 
-  _startPlayerProjectorCanvas(2350);
-  playSfx('projector', 0.85);
+  if (opts && opts.skipIntro) {
+    _stopPlayerProjectorLoop();
+    if (loader) loader.style.display = 'none';
+  } else {
+    const logoImg = document.getElementById('player-movie-logo');
+    const titleText = document.getElementById('player-movie-title');
+    const badge = document.getElementById('player-telemetry-badge');
+    const cL = document.getElementById('player-curtain-l');
+    const cR = document.getElementById('player-curtain-r');
+    const stage = document.getElementById('player-intro-stage');
 
-  if (window.gsap && stage) {
-    _playerIntroGsapTl = gsap.timeline();
-    _playerIntroGsapTl.from(stage, { scale: 0.84, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0.05);
+    loader.classList.remove('crt-off');
+    loader.style.display = 'flex';
+    if (cL) cL.style.transform = 'translateX(0%)';
+    if (cR) cR.style.transform = 'translateX(0%)';
+    if (stage) { stage.style.opacity = '1'; stage.style.transform = 'scale(1)'; }
+
+    const epTag = _playerActiveEpisode ? ` // S${_playerActiveEpisode.season_number} E${_playerActiveEpisode.episode_number}` : '';
+    if (badge) badge.textContent = `35MM PROJEKTÖR // ${imdb.toUpperCase()}${epTag}`;
+
+    if (item.logo_path) {
+      logoImg.src = `https://image.tmdb.org/t/p/w500${item.logo_path}`;
+      logoImg.classList.remove('hidden');
+      titleText.classList.add('hidden');
+    } else {
+      logoImg.classList.add('hidden');
+      titleText.textContent = item.title || item.name || 'GİZLİ DOSYA';
+      titleText.classList.remove('hidden');
+    }
+
+    _startPlayerProjectorCanvas(2350);
+    playSfx('projector', 0.85);
+
+    if (window.gsap && stage) {
+      _playerIntroGsapTl = gsap.timeline();
+      _playerIntroGsapTl.from(stage, { scale: 0.84, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0.05);
+    }
+
+    _playerLoaderTimer1 = setTimeout(() => {
+      skipPlayerLoader();
+    }, 2450);
   }
 
-  _playerLoaderTimer1 = setTimeout(() => {
-    skipPlayerLoader();
-  }, 2450);
-
-  // EXACT ORIGINAL IFRAME EMBED URLS (UNTOUCHED)
+  // EXACT ORIGINAL IFRAME EMBED URLS (UNTOUCHED) — loaded via clean DOM swap so browser Back never rewinds episodes!
   let url = '';
   if (item.media_type === 'tv') {
-    const s = episode ? episode.season_number : 1;
-    const e = episode ? episode.episode_number : 1;
+    const s = _playerActiveEpisode ? _playerActiveEpisode.season_number : 1;
+    const e = _playerActiveEpisode ? _playerActiveEpisode.episode_number : 1;
     url = `https://streamimdb.ru/embed/tv?imdb=${imdb}&season=${s}&episode=${e}`;
   } else {
     url = `https://streamimdb.ru/embed/movie?imdb=${imdb}`;
   }
-  document.getElementById('player-frame').src = url;
+  _replaceSoloPlayerIframe(url);
 
   const user = getCurrentUser();
   if (user) {
     const hr = new Date().getHours();
     if (hr >= 0 && hr < 5) incrementUserStat('midnightWatch', 1);
     if (typeof checkDemonHourSecret === 'function') checkDemonHourSecret();
-    setTimeout(() => evaluateAndUnlockAchievements(_liveUserData, user, false), 1200);
     const safeNick = toSafeNick(user);
     watchTicksSession = 0;
     isAFK = false;
     clearInterval(karmaTimer);
     if (window.episodeWatchInterval) clearInterval(window.episodeWatchInterval);
-    let secondsWatched = 0;
 
-    if (item.media_type === 'tv' && episode) {
-      const epKey = `S${episode.season_number}E${episode.episode_number}`;
-      window.episodeWatchInterval = setInterval(() => {
-        if (!isAFK) {
-          secondsWatched++;
-          if (secondsWatched === 600) {
-            database.ref(`kullanicilar/${safeNick}/watchedEpisodes/${item.id}/${epKey}`).set(Date.now());
-            showToast('BÖLÜM OTOMATİK İZLENDİ İŞARETLENDİ', true);
-            clearInterval(window.episodeWatchInterval);
-            const activeTab = document.querySelector('.season-tab.active');
-            if (activeTab && activeTab.dataset.season) {
-              loadEpisodes(item.id, parseInt(activeTab.dataset.season, 10));
-            }
-          }
+    // Unified 1-second watch tracker:
+    // - 45s: broadcasts to Tayfa (prevents 1-second test-click spam)
+    // - 120s (2 min): commits real watch to History (keeps Home, Profile, Diary & Wrapped 100% clean!)
+    // - every 60s after: updates real durationWatchedSec
+    // - 600s (10 min): auto-marks TV episode watched
+    window.episodeWatchInterval = setInterval(() => {
+      if (isAFK) return;
+      _playerSessionSeconds++;
+      _playerCumulativeItemSec++;
+      if (!_playerTayfaBroadcasted && _playerSessionSeconds >= 45) {
+        _playerTayfaBroadcasted = true;
+        broadcastToTayfa(_playerActiveItem, _playerActiveEpisode);
+      }
+      if (!_playerHistoryCommitted && _playerSessionSeconds >= MIN_REAL_WATCH_SEC) {
+        _playerHistoryCommitted = true;
+        saveToHistory(_playerActiveItem, _playerActiveItem.media_type, _playerActiveEpisode, _playerSessionSeconds);
+        setTimeout(() => evaluateAndUnlockAchievements(_liveUserData, user, false), 800);
+      } else if (_playerHistoryCommitted && _playerSessionSeconds % 60 === 0) {
+        database.ref(`kullanicilar/${safeNick}/history/tmdb_${_playerActiveItem.id}`).update({
+          durationWatchedSec: _playerSessionSeconds,
+          watchedAt: Date.now()
+        }).catch(() => {});
+      }
+      if (_playerActiveItem.media_type === 'tv' && _playerActiveEpisode && _playerSessionSeconds === 600) {
+        const epKey = `S${_playerActiveEpisode.season_number}E${_playerActiveEpisode.episode_number}`;
+        database.ref(`kullanicilar/${safeNick}/watchedEpisodes/${_playerActiveItem.id}/${epKey}`).set(Date.now());
+        showToast('BÖLÜM OTOMATİK İZLENDİ İŞARETLENDİ', true);
+        _updatePlayerEpisodeBarUI();
+        const activeTab = document.querySelector('.season-tab.active');
+        if (activeTab && activeTab.dataset.season && currentItem && String(currentItem.id) === String(_playerActiveItem.id)) {
+          loadEpisodes(_playerActiveItem.id, parseInt(activeTab.dataset.season, 10));
         }
-      }, 1000);
-    }
+      }
+    }, 1000);
 
     karmaTimer = setInterval(() => {
       if (isAFK) return;
@@ -1682,20 +1904,65 @@ function openPlayer(item, episode) {
   }
 }
 
-function closePlayer() {
+function closePlayer(opts = {}) {
+  const finishedItem = _playerActiveItem ? { ..._playerActiveItem } : null;
+  const finishedEp = _playerActiveEpisode ? { ..._playerActiveEpisode } : null;
+  const finishedSecs = _playerSessionSeconds;
+  const cumulativeSecs = Math.max(finishedSecs, _playerCumulativeItemSec);
+  const wasCommitted = _playerHistoryCommitted;
+  const user = getCurrentUser();
+
+  if (wasCommitted && finishedItem && user) {
+    database.ref(`kullanicilar/${toSafeNick(user)}/history/tmdb_${finishedItem.id}`).update({
+      durationWatchedSec: Math.max(MIN_REAL_WATCH_SEC, cumulativeSecs),
+      watchedAt: Date.now()
+    }).catch(() => {});
+  }
+
   _isDemoFilmIntro = false;
+  _playerActiveItem = null;
+  _playerActiveEpisode = null;
+  _playerSessionSeconds = 0;
+  _playerCumulativeItemSec = 0;
+  _playerHistoryCommitted = false;
+  _playerTayfaBroadcasted = false;
+
   const overlay = document.getElementById('player-overlay');
   if (!overlay) return;
   overlay.classList.add('hidden');
   overlay.classList.remove('flex', 'controls-awake');
-  const pf = document.getElementById('player-frame');
-  if (pf) pf.src = '';
+  document.getElementById('player-ep-nav')?.classList.add('hidden');
+  _replaceSoloPlayerIframe('');
+
+  // Cleanly pop our single synthetic player history entry when exited via UI button
+  if (!opts.fromPopstate && _playerHistoryPushed) {
+    _playerHistoryPushed = false;
+    try {
+      if (window.history && window.history.state && window.history.state.kadavraPlayer) {
+        window.history.back();
+      }
+    } catch (e) {}
+  } else {
+    _playerHistoryPushed = false;
+  }
 
   const modalOpen = document.getElementById('modal-overlay')?.classList.contains('open');
   if (!modalOpen) document.body.style.overflow = '';
   document.body.classList.remove('watching-movie');
   if (document.body.dataset.theme && !document.getElementById('theme-ambient-canvas')) {
     startAmbientThemeCanvas(document.body.dataset.theme);
+  }
+
+  // Sync TV episode list / Play label in open detail modal if user stepped episodes inside player
+  if (modalOpen && finishedItem && finishedItem.media_type === 'tv' && finishedEp && currentItem && String(currentItem.id) === String(finishedItem.id)) {
+    const playLbl = document.getElementById('modal-play-label');
+    if (playLbl && wasCommitted) {
+      playLbl.textContent = `DEVAM ET · S${finishedEp.season_number} B${finishedEp.episode_number}`;
+    }
+    const activeTab = document.querySelector('.season-tab.active');
+    if (activeTab && activeTab.dataset.season) {
+      loadEpisodes(finishedItem.id, parseInt(activeTab.dataset.season, 10));
+    }
   }
 
   clearInterval(karmaTimer);
@@ -1708,6 +1975,11 @@ function closePlayer() {
   const afkDiv = document.getElementById('afk-check-box');
   if (afkDiv) afkDiv.remove();
   if (typeof setPresenceActivity === 'function') setPresenceActivity('geziyor', '');
+
+  // After watching >= 8 minutes, gently prompt "Nasıl Buldun?" 1-click rating if not yet rated!
+  if (finishedItem && cumulativeSecs >= POST_WATCH_PROMPT_MIN_SEC && typeof showPostWatchRatingPrompt === 'function') {
+    setTimeout(() => showPostWatchRatingPrompt(finishedItem), 450);
+  }
 }
 
 function showAFKCheck() {
@@ -2833,10 +3105,49 @@ function markAllNotifsRead() {
    SETTINGS, FACTION MODAL & RANKS GUIDE
    ========================================================================== */
 
+function switchSettingsTab(tab) {
+  ['kimlik', 'gorunum', 'ses', 'hesap'].forEach(k => {
+    const pane = document.getElementById('settings-pane-' + k);
+    const btn = document.getElementById('settings-tab-' + k);
+    if (pane) pane.classList.toggle('hidden', k !== tab);
+    if (btn) btn.classList.toggle('active', k === tab);
+  });
+}
+
+function updateSettingsLivePreview() {
+  const user = getCurrentUser() || 'ÜYE';
+  const ppVal = (document.getElementById('pp-input')?.value || '').trim();
+  const bgVal = (document.getElementById('bg-input')?.value || '').trim();
+  const statusVal = (document.getElementById('status-input')?.value || '').trim();
+  const locVal = (document.getElementById('loc-input')?.value || '').trim() || 'Yeraltı';
+  const shapeVal = document.getElementById('avatar-shape-input')?.value || 'rounded';
+
+  const ppImg = document.getElementById('settings-preview-pp');
+  const bgBox = document.getElementById('settings-preview-bg');
+  const nameEl = document.getElementById('settings-preview-name');
+  const subEl = document.getElementById('settings-preview-sub');
+
+  if (ppImg) {
+    ppImg.src = ppVal || getAvatar(user);
+    ppImg.onerror = () => { ppImg.src = getAvatar(user); };
+    ppImg.className = `w-14 h-14 object-cover border-2 border-[#0e0a1a] bg-zinc-900 shadow-xl shrink-0 ${
+      shapeVal === 'circle' ? 'rounded-full' : shapeVal === 'square' ? 'rounded-none' : 'rounded-xl'
+    }`;
+  }
+  if (bgBox) {
+    bgBox.style.backgroundImage = bgVal
+      ? `linear-gradient(to right, rgba(9,7,16,0.72), rgba(9,7,16,0.45)), url('${bgVal.replace(/'/g, '%27')}')`
+      : 'linear-gradient(135deg, rgba(88,28,135,0.45), rgba(159,18,57,0.32), rgba(10,8,17,0.95))';
+  }
+  if (nameEl) nameEl.textContent = user;
+  if (subEl) subEl.textContent = statusVal ? `📍 ${locVal} · “${statusVal}”` : `📍 ${locVal} · Yeraltı Sinema Kulübü`;
+}
+
 function openSettings() {
   const user = getCurrentUser();
   if (!user) return;
   const safeNick = toSafeNick(user);
+  switchSettingsTab('kimlik');
   database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
     const d = snap.val() || {};
     document.getElementById('pp-input').value = d.pp || '';
@@ -2864,6 +3175,7 @@ function openSettings() {
     } else {
       vipBox.classList.add('hidden');
     }
+    updateSettingsLivePreview();
   });
   document.getElementById('admin-btn-container')?.classList.toggle('hidden', !isAdminUser(user));
   if (typeof syncSoundMixerUI === 'function') syncSoundMixerUI();
@@ -4791,8 +5103,10 @@ function playCoinFlipShow(hostNick, chalNick, hostSide, isHostWinner, winAmount,
 
 function openLeaderboard() {
   const list = document.getElementById('leaderboard-list');
-  list.innerHTML = '<p class="text-center text-zinc-500 font-mono text-xs py-6">Sıralama yükleniyor...</p>';
+  list.innerHTML = '<p class="text-center text-zinc-500 font-mono text-xs py-10">Kürsü hazırlanıyor...</p>';
   openBackdropModal('leaderboard-modal');
+
+  const meSafe = toSafeNick(getCurrentUser());
 
   database.ref('kullanicilar').once('value').then(snap => {
     if (!snap.exists()) return;
@@ -4800,47 +5114,113 @@ function openLeaderboard() {
     snap.forEach(c => {
       const u = c.val();
       if (!u || (u.banned && u.banned.active)) return;
+      const nick = c.key.replace(/_/g, '.');
       users.push({
-        nick: c.key.replace(/_/g, '.'),
+        safeKey: c.key,
+        nick,
         karma: u.infiniteKarma ? 999999999 : (u.karma || 0),
         displayKarma: formatKarma(u.karma, u.infiniteKarma),
         pp: u.pp || getAvatar(c.key),
         nameAura: (u.marketAktif || {}).nameEffects || null,
         userBadge: (u.marketAktif || {}).badges || null,
-        vipCustomTag: getVipStatus(u, c.key.replace(/_/g, '.')).isVip ? (u.vipCustomTag || '') : ''
+        vipCustomTag: getVipStatus(u, nick).isVip ? (u.vipCustomTag || '') : ''
       });
     });
     users.sort((a, b) => b.karma - a.karma);
-    const titles = { 1: 'THE ONE-EYED KING', 2: 'THE HONORABLE ONE', 3: 'PRINCE OF DARKNESS', 4: 'LORD OF THE ABYSS', 5: 'GRAND ARCHITECT' };
 
-    list.innerHTML = '';
-    users.slice(0, 10).forEach((u, i) => {
-      const rank = i + 1;
-      const minBaronK = TOP3_MIN_KARMA[rank] || 0;
-      const meetsBaronFloor = rank <= 3 && (u.karma >= minBaronK);
-      const color = rank === 1 ? 'text-fuchsia-300' : rank === 2 ? 'text-purple-300' : rank === 3 ? 'text-rose-400' : 'text-zinc-500';
-      const auraCls = getNameAuraClass(u.nameAura);
-      const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
-      const subLabel = rank <= 3
-        ? (meetsBaronFloor ? titles[rank] : `TAHT ADAYI · BARON BARAJI: ${minBaronK.toLocaleString('tr-TR')} ⚡`)
-        : (titles[rank] || 'ELİT LEJYONER');
-      list.innerHTML += `
-        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-surface p-3.5 flex items-center justify-between hover:border-purple-400/55 cursor-pointer">
-          <div class="flex items-center gap-3.5 min-w-0">
-            <span class="font-display text-3xl w-9 text-center ${color}">#${rank}</span>
-            <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-11 h-11 rounded-md object-cover border border-white/15 shrink-0" />
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <p class="font-display text-2xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
-                ${badgeHtml}
-              </div>
-              <p class="font-mono text-[10px] ${meetsBaronFloor ? color : 'text-zinc-500'} mt-0.5">${subLabel}</p>
+    const titles = {
+      1: 'THE ONE-EYED KING',
+      2: 'THE HONORABLE ONE',
+      3: 'PRINCE OF DARKNESS',
+      4: 'LORD OF THE ABYSS',
+      5: 'GRAND ARCHITECT'
+    };
+
+    const top3 = users.slice(0, 3);
+    const rest = users.slice(3, 10);
+    const myRankIdx = users.findIndex(u => u.safeKey === meSafe);
+
+    const podiumOrder = [
+      { idx: 1, rank: 2, orderCls: 'order-2 sm:order-1 sm:mt-5', medal: '🥈', accent: 'text-purple-300', ring: 'border-purple-400/70 shadow-[0_0_24px_rgba(192,132,252,0.3)]', cardBg: 'bg-gradient-to-b from-purple-950/35 via-[#110d1e] to-[#0a0812] border border-purple-400/35 hover:border-purple-300/70' },
+      { idx: 0, rank: 1, orderCls: 'order-1 sm:order-2', medal: '👑', accent: 'text-amber-300', ring: 'border-amber-400/85 shadow-[0_0_32px_rgba(251,191,36,0.42)]', cardBg: 'bg-gradient-to-b from-amber-500/18 via-fuchsia-950/30 to-[#0a0812] border border-amber-400/50 hover:border-amber-300 shadow-[0_14px_40px_-14px_rgba(251,191,36,0.35)]' },
+      { idx: 2, rank: 3, orderCls: 'order-3 sm:order-3 sm:mt-7', medal: '🥉', accent: 'text-rose-300', ring: 'border-rose-400/65 shadow-[0_0_22px_rgba(244,63,94,0.28)]', cardBg: 'bg-gradient-to-b from-rose-950/35 via-[#130b14] to-[#0a0812] border border-rose-500/35 hover:border-rose-400/70' }
+    ];
+
+    let html = '';
+
+    if (top3.length) {
+      html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 items-end">`;
+      podiumOrder.forEach(cfg => {
+        const u = top3[cfg.idx];
+        if (!u) return;
+        const minBaronK = TOP3_MIN_KARMA[cfg.rank] || 0;
+        const meetsFloor = u.karma >= minBaronK;
+        const isMe = u.safeKey === meSafe;
+        const auraCls = getNameAuraClass(u.nameAura);
+        const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
+        const avatarSize = cfg.rank === 1 ? 'w-20 h-20' : 'w-16 h-16';
+
+        html += `
+          <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-podium-card ${cfg.cardBg} ${cfg.orderCls}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/55 border border-white/10 ${cfg.accent}">${cfg.medal} #${cfg.rank}</span>
+              ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/60 text-fuchsia-200">SEN</span>` : ''}
             </div>
-          </div>
-          <span class="font-display text-2xl text-purple-300 shrink-0">${u.displayKarma}</span>
-        </div>
-      `;
-    });
+            <div class="relative inline-block mb-2.5">
+              <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="${avatarSize} rounded-2xl object-cover border-2 ${cfg.ring} mx-auto bg-zinc-900" />
+            </div>
+            <p class="font-display text-2xl sm:text-[1.65rem] text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
+            ${badgeHtml ? `<div class="flex justify-center mt-1">${badgeHtml}</div>` : ''}
+            <p class="font-mono text-[9px] ${meetsFloor ? cfg.accent : 'text-zinc-500'} tracking-wider uppercase truncate mt-1.5" title="${meetsFloor ? titles[cfg.rank] : `Baron barajı: ${minBaronK.toLocaleString('tr-TR')}`}">
+              ${meetsFloor ? titles[cfg.rank] : `BARAJ: ${(minBaronK / 1000).toFixed(0)}K ⚡`}
+            </p>
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-center gap-1.5">
+              <span class="font-display text-2xl ${cfg.accent} leading-none">${u.displayKarma}</span>
+              <span class="font-mono text-[9px] text-zinc-500">⚡</span>
+            </div>
+          </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (rest.length) {
+      html += `<div class="rounded-xl border border-white/10 bg-black/30 divide-y divide-white/[0.06] overflow-hidden">`;
+      rest.forEach((u, i) => {
+        const rank = i + 4;
+        const isMe = u.safeKey === meSafe;
+        const auraCls = getNameAuraClass(u.nameAura);
+        const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
+        const subLabel = titles[rank] || 'ELİT LEJYONER';
+        html += `
+          <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-purple-600/18 hover:bg-purple-600/25' : 'hover:bg-white/[0.04]'}">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="font-mono text-xs font-bold w-7 text-center text-zinc-500">#${rank}</span>
+              <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-zinc-900" />
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="font-display text-xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
+                  ${badgeHtml}
+                  ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200">SEN</span>` : ''}
+                </div>
+                <p class="font-mono text-[9px] text-zinc-500 tracking-wider uppercase mt-0.5">${subLabel}</p>
+              </div>
+            </div>
+            <span class="font-display text-xl text-purple-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
+          </div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (myRankIdx >= 10) {
+      const me = users[myRankIdx];
+      html += `
+        <div class="mt-3 px-4 py-2.5 rounded-xl bg-purple-950/35 border border-purple-400/35 flex items-center justify-between font-mono text-xs">
+          <span class="text-purple-200">SENİN SIRAN: <strong class="text-white">#${myRankIdx + 1}</strong> / ${users.length}</span>
+          <span class="text-amber-300 font-bold">${me.displayKarma} ⚡</span>
+        </div>`;
+    }
+
+    list.innerHTML = html || '<p class="text-center font-mono text-xs text-zinc-500 py-8">Henüz sıralama kaydı yok.</p>';
   });
 }
 

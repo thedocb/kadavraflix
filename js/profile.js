@@ -844,7 +844,7 @@ function renderProfileUI(data, isMe) {
   histDiv.innerHTML = '';
   let histCount = 0;
   if (data.history) {
-    const hist = Object.values(data.history).filter(x => x && x.poster_path);
+    const hist = Object.values(data.history).filter(x => x && x.poster_path && !(typeof x.durationWatchedSec === 'number' && x.durationWatchedSec > 0 && x.durationWatchedSec < 120));
     hist.sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
     histCount = hist.length;
     hist.slice(0, 6).forEach(item => {
@@ -1090,8 +1090,18 @@ function removeMovieFromCollection(colId, movieId) { if (confirm('Bu kaydı arş
    EXPANDED PROFILE SETTINGS & RANKS GUIDE
    ========================================================================== */
 
+function switchProfileSettingsTab(tab) {
+  ['kimlik', 'gorunum', 'muzik'].forEach(k => {
+    const pane = document.getElementById('ps-pane-' + k);
+    const btn = document.getElementById('ps-tab-' + k);
+    if (pane) pane.classList.toggle('hidden', k !== tab);
+    if (btn) btn.classList.toggle('active', k === tab);
+  });
+}
+
 function openProfileSettings() {
   if (!targetUserData) return;
+  switchProfileSettingsTab('kimlik');
   document.getElementById('ps-pp').value = targetUserData.pp || '';
   document.getElementById('ps-bg').value = targetUserData.bg || '';
   document.getElementById('ps-status').value = targetUserData.statusText || '';

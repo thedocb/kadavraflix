@@ -612,6 +612,7 @@ window.renderProfileWatchDiary = function(targetSafeNick, userData, ownerNick = 
       const mId = String(h.id);
       const rv = revByMovie.get(mId);
       const qr = quickByMovie.get(mId);
+      if (!rv && !qr && typeof h.durationWatchedSec === 'number' && h.durationWatchedSec > 0 && h.durationWatchedSec < 120) return;
       const ts = Number(h.watchedAt || h.timestamp || (rv && rv.timestamp) || (qr && qr.ts)) || Date.now();
       entryMap.set(mId, {
         id: h.id,
