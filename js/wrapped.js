@@ -196,10 +196,11 @@ async function _hydrateMediaItemMeta(item) {
 
 async function _computeWrapped2026Stats(targetNick) {
   const safeNick = toSafeNick(targetNick);
-  const [usersSnap, reviewsSnap, listsSnap] = await Promise.all([
+  const [usersSnap, reviewsSnap, listsSnap, quickSnap] = await Promise.all([
     database.ref('kullanicilar').once('value'),
     database.ref('yeralti_incelemeler').once('value'),
-    database.ref('kullanici_listeleri').once('value')
+    database.ref('kullanici_listeleri').once('value'),
+    database.ref('hizli_puanlar').once('value')
   ]);
 
   let userData = null;
@@ -250,8 +251,24 @@ async function _computeWrapped2026Stats(targetNick) {
   myReviews.sort((a, b) => (b.votes - a.votes) || ((Number(b.score) || 0) - (Number(a.score) || 0)) || ((b.timestamp || 0) - (a.timestamp || 0)));
   const topReview = myReviews[0] || null;
   const totalSukus = myReviews.reduce((acc, r) => acc + r.votes, 0);
-  const avgReviewScore = myReviews.length
-    ? (myReviews.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / myReviews.length)
+
+  // Quick 1-5★ club ratings by this user
+  const myQuickRatings = [];
+  if (quickSnap && quickSnap.exists()) {
+    quickSnap.forEach(mNode => {
+      const q = mNode.child(safeNick).val();
+      if (q && q.score) {
+        myQuickRatings.push({ ...q, movieId: mNode.key });
+      }
+    });
+  }
+
+  const allScoresForAvg = new Map();
+  myQuickRatings.forEach(q => allScoresForAvg.set(String(q.movieId), Number(q.score) || 0));
+  myReviews.forEach(r => allScoresForAvg.set(String(r.movieId), Number(r.score) || 0));
+  const scoreVals = Array.from(allScoresForAvg.values()).filter(v => v >= 1 && v <= 5);
+  const avgReviewScore = scoreVals.length
+    ? (scoreVals.reduce((acc, v) => acc + v, 0) / scoreVals.length)
     : 0;
 
   // Curated lists by this user
@@ -284,7 +301,7 @@ async function _computeWrapped2026Stats(targetNick) {
 
   // Build smart, ranked candidate pool for "İz Bırakanlar" (Reviews -> Curated Lists -> High-rated Watchlist/History!)
   const candidateMap = new Map();
-  const pushCandidate = (item, priority, scoreBonus = 0) => {
+  const pushCandidate = (item, priority, scoreBonus = 0, tagOverride = null) => {
     if (!item || !item.id) return;
     const key = String(item.id);
     const existing = candidateMap.get(key);
@@ -300,7 +317,7 @@ async function _computeWrapped2026Stats(targetNick) {
         vote_average: rating,
         genre_ids: Array.isArray(item.genre_ids) ? item.genre_ids : [],
         release_date: item.release_date || item.first_air_date || '',
-        sourceTag: priority >= 300 ? 'İNCELEDİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN',
+        sourceTag: tagOverride || (priority >= 300 ? 'İNCELEDİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN'),
         _weight: weight
       });
     }
@@ -314,7 +331,19 @@ async function _computeWrapped2026Stats(targetNick) {
       poster_path: rv.moviePoster,
       media_type: rv.mediaType || 'movie',
       vote_average: (Number(rv.score) || 3) * 2
-    }, 300, (Number(rv.score) || 0) * 18 + (rv.votes || 0) * 5);
+    }, 300, (Number(rv.score) || 0) * 18 + (rv.votes || 0) * 5, 'İNCELEDİN');
+  });
+
+  // Priority 1.5: User's Quick 1-5★ Rated films (4-5★ rise right to the top!)
+  myQuickRatings.forEach(q => {
+    const sc = Number(q.score) || 0;
+    pushCandidate({
+      id: q.movieId,
+      title: q.movieTitle,
+      poster_path: q.moviePoster,
+      media_type: q.mediaType || 'movie',
+      vote_average: sc * 2
+    }, sc >= 4 ? 260 : 140, sc * 16, `${sc}★ PUANLADIN`);
   });
 
   // Priority 2: User's Curated Lists

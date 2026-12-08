@@ -1389,3 +1389,148 @@ body.watching-movie #mobile-bottom-nav {
 .roulette-spinning {
   animation: roulettePulse 260ms ease-in-out infinite;
 }
+
+/* ==========================================================================
+   WAVE 14: SİNEMATİK BİLDİRİM BANNERI, @MENTION & SERİ KOLEKSİYONLARI
+   ========================================================================== */
+
+#kf-cinematic-alert-stack {
+  position: fixed;
+  top: 78px;
+  right: 18px;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(390px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  #kf-cinematic-alert-stack {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+@keyframes kfAlertIn {
+  0% { opacity: 0; transform: translateX(36px) scale(0.96); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes kfAlertOut {
+  0% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(34px) scale(0.96); }
+}
+
+@keyframes kfAlertDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.kf-cinematic-alert {
+  position: relative;
+  pointer-events: auto;
+  background: linear-gradient(135deg, rgba(14, 10, 24, 0.96), rgba(8, 6, 15, 0.96));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), 0 0 36px -14px var(--alert-accent, #a855f7);
+  animation: kfAlertIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kf-cinematic-alert.kf-ca-out {
+  animation: kfAlertOut 240ms ease forwards;
+}
+
+.kf-ca-edge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3.5px;
+  background: var(--alert-accent, #a855f7);
+  box-shadow: 0 0 14px var(--alert-accent, #a855f7);
+}
+
+.kf-ca-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px 15px 17px;
+}
+
+.kf-ca-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.kf-ca-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.kf-ca-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  animation-name: kfAlertDrain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Chat @Mention Badges */
+.kf-mention {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.kf-mention:hover {
+  background: rgba(56, 189, 248, 0.32);
+  color: #ffffff;
+}
+
+.kf-mention-me {
+  background: rgba(217, 70, 239, 0.25);
+  border-color: rgba(232, 121, 249, 0.65);
+  color: #f5d0fe;
+  box-shadow: 0 0 12px rgba(217, 70, 239, 0.3);
+}
+
+/* Saga Shelf Cards & Hidden Scrollbar Strip */
+.saga-shelf-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

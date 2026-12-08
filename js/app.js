@@ -344,6 +344,7 @@ function girisBasarili(user, pass, isAuto = false) {
     if ((d.karma || 0) >= 500 && !d.yol) {
       openFactionModal();
     }
+    if (typeof renderHomeSagasShelf === 'function') renderHomeSagasShelf();
   });
 
   syncAdminUI(user);
@@ -398,6 +399,7 @@ function girisBasarili(user, pass, isAuto = false) {
   listenNotifications();
   listenAnnouncements();
   if (typeof initCinemaStudio === 'function') initCinemaStudio();
+  if (typeof initCinematicPulse === 'function') initCinematicPulse();
   checkDailyStatus();
   init();
   handleDeepLinkOpen();
@@ -405,6 +407,7 @@ function girisBasarili(user, pass, isAuto = false) {
 
 function logoutUser() {
   if (confirm('Mekandan çıkıyorsun. Emin misin?')) {
+    if (typeof removeMyOnlinePresence === 'function') removeMyOnlinePresence();
     localStorage.removeItem('kadavra_vip_user');
     localStorage.removeItem('kadavra_vip_pass');
     localStorage.removeItem('kadavra_my_theme');
@@ -1204,6 +1207,7 @@ async function openModal(item, type) {
   document.getElementById('review-text-input').value = '';
   updateReviewCounter();
   loadMovieReviews(item.id);
+  if (typeof loadMovieClubRating === 'function') loadMovieClubRating(item, type);
 
   document.getElementById('modal-seasons-wrap').classList.add('hidden');
   document.getElementById('modal-similar-wrap')?.classList.add('hidden');
@@ -1519,6 +1523,7 @@ function openPlayer(item, episode) {
 
   saveToHistory(item, item.media_type, episode);
   broadcastToTayfa(item, episode);
+  if (typeof setPresenceActivity === 'function') setPresenceActivity('izliyor', item.title || item.name || '');
 
   const overlay = document.getElementById('player-overlay');
   overlay.classList.remove('hidden');
@@ -1663,6 +1668,7 @@ function closePlayer() {
 
   const afkDiv = document.getElementById('afk-check-box');
   if (afkDiv) afkDiv.remove();
+  if (typeof setPresenceActivity === 'function') setPresenceActivity('geziyor', '');
 }
 
 function showAFKCheck() {
@@ -2559,6 +2565,9 @@ function sendChatMessage() {
     _scrollBoxToBottom(document.getElementById('chat-messages'), true);
     progressTask('t2');
     incrementUserStat('chatCount', 1);
+    if (typeof notifyChatMentions === 'function') {
+      notifyChatMentions(text, user, _activeChatRoom === 'vip' ? 'VIP Salonu' : 'Kulüp Sohbeti');
+    }
   }).catch(err => {
     console.error('Chat send error:', err);
     showToast('Mesaj gönderilemedi. Bağlantıyı kontrol et.', true);
@@ -2651,7 +2660,7 @@ function listenChat() {
                 ${canDelete ? `<button onclick="deleteChatMessage('${escapeAttr(msg._key)}')" class="text-zinc-500 hover:text-red-500 text-xs font-mono">✕</button>` : ''}
               </div>
             </div>
-            <p class="text-sm text-zinc-100 break-words leading-snug">${formatSpoilerText(msg.text || '')}</p>
+            <p class="text-sm text-zinc-100 break-words leading-snug">${typeof formatChatTextWithMentions === 'function' ? formatChatTextWithMentions(msg.text || '') : formatSpoilerText(msg.text || '')}</p>
             <div class="mt-2 flex items-center justify-end gap-2">
               <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 hover:border-purple-400/70 transition-colors ${likeCount > 0 ? 'text-fuchsia-300' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
             </div>
@@ -2676,6 +2685,9 @@ function listenChat() {
   });
 }
 
+let _notifInitialLoaded = false;
+const _knownNotifKeys = new Set();
+
 function listenNotifications() {
   document.getElementById('notif-btn')?.classList.remove('hidden');
   const user = getCurrentUser();
@@ -2691,6 +2703,7 @@ function listenNotifications() {
     if (!snap.exists()) {
       box.innerHTML = '<p class="text-xs text-zinc-500 font-mono text-center py-8">Henüz yeni rapor yok.</p>';
       badge.classList.add('hidden');
+      _notifInitialLoaded = true;
       return;
     }
 
@@ -2703,10 +2716,27 @@ function listenNotifications() {
     });
     notifs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
+    if (!_notifInitialLoaded) {
+      notifs.forEach(n => _knownNotifKeys.add(n._key));
+      _notifInitialLoaded = true;
+    } else {
+      const freshUnread = [];
+      notifs.forEach(n => {
+        if (!_knownNotifKeys.has(n._key)) {
+          _knownNotifKeys.add(n._key);
+          if (!n.read) freshUnread.push(n);
+        }
+      });
+      if (freshUnread.length > 0 && typeof onLiveNotificationArrived === 'function') {
+        freshUnread.slice(0, 2).forEach(n => onLiveNotificationArrived(n));
+      } else if (unread > lastUnreadCount) {
+        playSfx('notif');
+      }
+    }
+
     if (unread > 0) {
       badge.textContent = unread;
       badge.classList.remove('hidden');
-      if (unread > lastUnreadCount) playSfx('notif');
     } else {
       badge.classList.add('hidden');
     }
@@ -4781,6 +4811,7 @@ let latestAnnTimestamp = 0;
 
 window.openObserverModal = function() {
   if (!getCurrentUser()) { showToast('Önce giriş yap!'); return; }
+  if (typeof markObserverSeen === 'function') markObserverSeen();
   openBackdropModal('observer-modal');
 };
 
@@ -4816,11 +4847,19 @@ function listenAnnouncements() {
     snap.forEach(c => ann.push({ ...c.val(), _key: c.key }));
 
     const newest = ann[ann.length - 1];
-    if (!isFirstAnnLoad && newest && newest.timestamp > latestAnnTimestamp) {
-      playSfx('observer');
-      showToast('DİKKAT: OBSERVER SİSTEME MÜDAHALE ETTİ!', true);
+    if (newest) {
+      if (isFirstAnnLoad) {
+        if (typeof onObserverAnnouncementEvent === 'function') onObserverAnnouncementEvent(newest, true);
+      } else if (newest.timestamp > latestAnnTimestamp) {
+        if (typeof onObserverAnnouncementEvent === 'function') {
+          onObserverAnnouncementEvent(newest, false);
+        } else {
+          playSfx('observer');
+          showToast('DİKKAT: OBSERVER SİSTEME MÜDAHALE ETTİ!', true);
+        }
+      }
+      latestAnnTimestamp = newest.timestamp;
     }
-    if (newest) latestAnnTimestamp = newest.timestamp;
     isFirstAnnLoad = false;
 
     ann.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -6574,6 +6613,7 @@ window.enterWatchPartyRoom = function(rawCode) {
     const myMemberRef = database.ref(`watch_rooms/${code}/members/${safeNick}`);
     myMemberRef.set({ nick: user, joinedAt: Date.now() });
     try { myMemberRef.onDisconnect().remove(); } catch (e) {}
+    if (typeof setPresenceActivity === 'function') setPresenceActivity('odada', room.title || code);
 
     // Show fullscreen split Watch Party overlay & pause heavy ambient theme canvas
     const overlay = document.getElementById('watch-party-overlay');
@@ -7013,6 +7053,7 @@ window.leaveWatchParty = function(silent = false) {
   document.getElementById('wp-countdown-banner')?.classList.add('hidden');
   document.body.style.overflow = '';
   document.body.classList.remove('watching-movie');
+  if (typeof setPresenceActivity === 'function') setPresenceActivity('geziyor', '');
   if (document.body.dataset.theme && !document.getElementById('theme-ambient-canvas')) {
     startAmbientThemeCanvas(document.body.dataset.theme);
   }

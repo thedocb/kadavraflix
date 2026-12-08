@@ -1190,20 +1190,36 @@ window.renderProfileRatingHistogram = function(targetSafeNick) {
   const labelEl = document.getElementById('up-rating-persona');
   if (!card || !barsDiv) return;
 
-  database.ref('yeralti_incelemeler').once('value').then(snap => {
+  Promise.all([
+    database.ref('yeralti_incelemeler').once('value'),
+    database.ref('hizli_puanlar').once('value')
+  ]).then(([revSnap, quickSnap]) => {
     const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    let total = 0, sum = 0;
-    if (snap.exists()) {
-      snap.forEach(mNode => {
+    const perMovieScore = new Map();
+
+    if (quickSnap.exists()) {
+      quickSnap.forEach(mNode => {
+        const q = mNode.child(targetSafeNick).val();
+        if (q) {
+          const sc = Math.max(1, Math.min(5, Math.round(Number(q.score) || 0)));
+          if (sc >= 1 && sc <= 5) perMovieScore.set(String(mNode.key), sc);
+        }
+      });
+    }
+    if (revSnap.exists()) {
+      revSnap.forEach(mNode => {
         mNode.forEach(rNode => {
           const rv = rNode.val();
           if (rv && (rv.authorSafe === targetSafeNick || toSafeNick(rv.author) === targetSafeNick)) {
             const sc = Math.max(1, Math.min(5, Math.round(Number(rv.score) || 0)));
-            if (sc >= 1 && sc <= 5) { counts[sc]++; total++; sum += sc; }
+            if (sc >= 1 && sc <= 5) perMovieScore.set(String(mNode.key), sc);
           }
         });
       });
     }
+
+    let total = 0, sum = 0;
+    perMovieScore.forEach(sc => { counts[sc]++; total++; sum += sc; });
 
     if (total === 0) {
       card.classList.add('hidden');
@@ -1219,13 +1235,13 @@ window.renderProfileRatingHistogram = function(targetSafeNick) {
           : 'CÖMERT SİNEMASEVER';
 
     if (avgEl) avgEl.textContent = `★ ${avg.toFixed(1)}`;
-    if (labelEl) labelEl.textContent = `${tag} · ${total} İNCELEME`;
+    if (labelEl) labelEl.textContent = `${tag} · ${total} PUAN`;
 
     barsDiv.innerHTML = [1, 2, 3, 4, 5].map(star => {
       const cnt = counts[star];
       const hPct = cnt > 0 ? Math.max(12, Math.round((cnt / maxCnt) * 100)) : 4;
       return `
-        <div class="flex-1 flex flex-col items-center gap-1.5" title="${star} Yıldız: ${cnt} inceleme">
+        <div class="flex-1 flex flex-col items-center gap-1.5" title="${star} Yıldız: ${cnt} film">
           <span class="font-mono text-[9px] text-zinc-400">${cnt > 0 ? cnt : ''}</span>
           <div class="w-full h-16 flex items-end">
             <div class="w-full rounded-t transition-all duration-700 ${cnt > 0 ? 'bg-gradient-to-t from-purple-700 via-fuchsia-500 to-rose-400' : 'bg-white/10'}" style="height:${hPct}%;"></div>
