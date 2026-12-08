@@ -920,8 +920,9 @@ function createMediaCard(item, type, extra = {}) {
     ? `<span class="absolute bottom-2 left-2 z-20 px-1.5 py-0.5 rounded bg-black/80 border border-fuchsia-400/50 font-mono text-[9px] font-bold text-fuchsia-200 backdrop-blur-sm">KDF ★${escapeHtml(clubAvg.avg)}</span>`
     : '';
 
+  const safeJsTitle = escapeAttr(String(title).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
   const quickWlBtn = (!extra.topRightAction && item.id)
-    ? `<button type="button" onclick="event.stopPropagation(); quickToggleWatchlistCard('${escapeAttr(String(item.id))}', '${escapeAttr(type)}', '${escapeAttr(title)}', '${escapeAttr(item.poster_path || '')}', '${escapeAttr(String(item.vote_average || 0))}', '${escapeAttr(item.release_date || item.first_air_date || '')}', this)" title="${inWatchlist ? 'Hedef Listesinde' : 'Hedef Listesine Ekle'}" class="absolute top-2 right-2 z-30 w-7 h-7 rounded-md bg-black/75 border border-white/25 hover:border-purple-400 hover:bg-purple-600 text-white text-sm font-bold flex items-center justify-center transition-all cursor-pointer ${inWatchlist ? '!bg-emerald-600 !border-emerald-400 opacity-100' : 'opacity-0 group-hover:opacity-100'}">${inWatchlist ? '✓' : '+'}</button>`
+    ? `<button type="button" onclick="event.stopPropagation(); quickToggleWatchlistCard('${escapeAttr(String(item.id))}', '${escapeAttr(type)}', '${safeJsTitle}', '${escapeAttr(item.poster_path || '')}', '${escapeAttr(String(item.vote_average || 0))}', '${escapeAttr(item.release_date || item.first_air_date || '')}', this)" title="${inWatchlist ? 'Hedef Listesinde' : 'Hedef Listesine Ekle'}" class="media-card-quick-wl ${inWatchlist ? 'is-saved !bg-emerald-600 !border-emerald-400 opacity-100' : 'opacity-0 group-hover:opacity-100'} absolute top-2 right-2 z-30 w-7 h-7 rounded-md bg-black/75 border border-white/25 hover:border-purple-400 hover:bg-purple-600 text-white text-sm font-bold flex items-center justify-center transition-all cursor-pointer">${inWatchlist ? '✓' : '+'}</button>`
     : (extra.topRightAction || '');
 
   const div = document.createElement('div');
@@ -1235,6 +1236,7 @@ async function openModal(item, type) {
   `;
 
   overlay.classList.add('open');
+  document.body.classList.add('modal-open');
   document.body.style.overflow = 'hidden';
   checkWatchlistStatus(item.id);
   setReviewScore(0);
@@ -1331,6 +1333,7 @@ function closeModal() {
   const overlay = document.getElementById('modal-overlay');
   if (!overlay || !overlay.classList.contains('open')) return;
   overlay.classList.remove('open');
+  document.body.classList.remove('modal-open');
   document.body.style.overflow = '';
   if (_activeMovieReviewsRef) {
     _activeMovieReviewsRef.off('value');
@@ -1613,7 +1616,7 @@ function openPlayer(item, episode) {
     skipPlayerLoader();
   }, 2450);
 
-  // EXACT ORIGINAL IFRAME EMBED URLS (UNTOUCHED)
+  // EXACT ORIGINAL IFRAME EMBED URLS (UNTOUCHED) + POPUP / NEW-TAB SHIELD
   let url = '';
   if (item.media_type === 'tv') {
     const s = episode ? episode.season_number : 1;
@@ -1622,7 +1625,8 @@ function openPlayer(item, episode) {
   } else {
     url = `https://streamimdb.ru/embed/movie?imdb=${imdb}`;
   }
-  document.getElementById('player-frame').src = url;
+  _currentSoloEmbedUrl = url;
+  _applyPlayerIframeSrc('player-frame', url);
 
   const user = getCurrentUser();
   if (user) {
@@ -1679,13 +1683,75 @@ function openPlayer(item, episode) {
   }
 }
 
+let _popupShieldEnabled = localStorage.getItem('kadavra_popup_shield') !== '0';
+let _currentSoloEmbedUrl = '';
+let _currentWpEmbedUrl = '';
+
+function _syncPopupShieldButtons() {
+  const soloBtn = document.getElementById('player-shield-btn');
+  const wpBtn = document.getElementById('wp-shield-btn');
+  if (soloBtn) {
+    soloBtn.textContent = _popupShieldEnabled ? '🛡️ KALKAN: AÇIK' : '⚠️ KALKAN: KAPALI';
+    soloBtn.classList.toggle('!border-emerald-500/60', _popupShieldEnabled);
+    soloBtn.classList.toggle('!text-emerald-200', _popupShieldEnabled);
+    soloBtn.classList.toggle('!border-amber-500/60', !_popupShieldEnabled);
+    soloBtn.classList.toggle('!text-amber-200', !_popupShieldEnabled);
+  }
+  if (wpBtn) {
+    wpBtn.textContent = _popupShieldEnabled ? '🛡️ KALKAN' : '⚠️ KALKAN KAPALI';
+    wpBtn.classList.toggle('!border-emerald-500/50', _popupShieldEnabled);
+    wpBtn.classList.toggle('!text-emerald-300', _popupShieldEnabled);
+    wpBtn.classList.toggle('!border-amber-500/50', !_popupShieldEnabled);
+    wpBtn.classList.toggle('!text-amber-300', !_popupShieldEnabled);
+  }
+}
+
+function _applyPlayerIframeSrc(frameId, url) {
+  const oldFrame = document.getElementById(frameId);
+  if (!oldFrame) return;
+  const newFrame = document.createElement('iframe');
+  newFrame.id = oldFrame.id;
+  newFrame.className = oldFrame.className;
+  newFrame.setAttribute('allowfullscreen', '');
+  newFrame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+  newFrame.setAttribute('referrerpolicy', 'origin');
+  if (_popupShieldEnabled && url) {
+    newFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
+  }
+  newFrame.src = url || '';
+  if (oldFrame.parentNode) oldFrame.parentNode.replaceChild(newFrame, oldFrame);
+  _syncPopupShieldButtons();
+}
+
+window.togglePlayerPopupShield = function() {
+  _popupShieldEnabled = !_popupShieldEnabled;
+  localStorage.setItem('kadavra_popup_shield', _popupShieldEnabled ? '1' : '0');
+  _syncPopupShieldButtons();
+  const soloOpen = !document.getElementById('player-overlay')?.classList.contains('hidden');
+  const wpOpen = !document.getElementById('watch-party-overlay')?.classList.contains('hidden');
+  if (soloOpen && _currentSoloEmbedUrl) {
+    _applyPlayerIframeSrc('player-frame', _currentSoloEmbedUrl);
+  }
+  if (wpOpen && _currentWpEmbedUrl) {
+    _applyPlayerIframeSrc('wp-player-frame', _currentWpEmbedUrl);
+  }
+  showToast(
+    _popupShieldEnabled
+      ? '🛡️ Sekme Kalkanı AÇILDI — yeni sekme reklamları engellendi!'
+      : '⚠️ Sekme Kalkanı KAPATILDI — video açılmıyorsa bu modda dene.',
+    true
+  );
+};
+
 function closePlayer() {
   _isDemoFilmIntro = false;
+  _currentSoloEmbedUrl = '';
   const overlay = document.getElementById('player-overlay');
   if (!overlay) return;
   overlay.classList.add('hidden');
   overlay.classList.remove('flex', 'controls-awake');
-  document.getElementById('player-frame').src = '';
+  const pf = document.getElementById('player-frame');
+  if (pf) pf.src = '';
 
   const modalOpen = document.getElementById('modal-overlay')?.classList.contains('open');
   if (!modalOpen) document.body.style.overflow = '';
@@ -6718,13 +6784,14 @@ window.enterWatchPartyRoom = function(rawCode) {
     if (titleEl) titleEl.textContent = (room.title || 'SEANS ODASI') + epTag;
     if (codeEl) codeEl.textContent = code;
 
-    // Load EXACT untouched streamimdb.ru embed URL
+    // Load EXACT untouched streamimdb.ru embed URL (+ popup shield)
     const frame = document.getElementById('wp-player-frame');
     if (frame) {
       const embedUrl = room.media_type === 'tv'
         ? `https://streamimdb.ru/embed/tv?imdb=${room.imdb_id}&season=${room.season || 1}&episode=${room.episode || 1}`
         : `https://streamimdb.ru/embed/movie?imdb=${room.imdb_id}`;
-      frame.src = embedUrl;
+      _currentWpEmbedUrl = embedUrl;
+      _applyPlayerIframeSrc('wp-player-frame', embedUrl);
     }
 
     // Track achievement stat & midnight watch
@@ -7136,6 +7203,7 @@ window.leaveWatchParty = function(silent = false) {
     overlay.classList.remove('flex');
   }
   const frame = document.getElementById('wp-player-frame');
+  _currentWpEmbedUrl = '';
   if (frame) frame.src = '';
   document.getElementById('wp-countdown-banner')?.classList.add('hidden');
   document.body.style.overflow = '';
