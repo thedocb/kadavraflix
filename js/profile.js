@@ -563,6 +563,37 @@ function renderProfileUI(data, isMe) {
   const myUser = getCurrentUser();
   const mySafeNick = toSafeNick(myUser);
 
+  // If this profile belongs to a banned account:
+  const memBox = document.getElementById('up-banned-memorial');
+  if (data && data.banned && data.banned.active) {
+    if (isMe && !FOUNDER_ADMINS.includes(targetSafeNick)) {
+      if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(data.banned, targetSafeNick);
+      return;
+    }
+    if (memBox) {
+      const dt = data.banned.bannedAt ? new Date(data.banned.bannedAt).toLocaleDateString('tr-TR') : '—';
+      memBox.innerHTML = `
+        <div class="rounded-xl p-4 bg-gradient-to-r from-red-950/55 via-zinc-950/90 to-zinc-950/90 border border-red-700/50 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-3xl shrink-0">🪦</span>
+            <div class="min-w-0">
+              <p class="font-mono text-[10px] tracking-[0.28em] text-red-400 uppercase font-bold">BU ÜYENİN FİŞİ ÇEKİLDİ · ${dt}</p>
+              <p class="text-xs text-zinc-200 mt-0.5">Sebep: <strong>${escapeHtml(data.banned.reason || 'Racon ihlali')}</strong>${data.banned.epitaph ? ` — <em class="text-zinc-400">“${escapeHtml(data.banned.epitaph)}”</em>` : ''}</p>
+            </div>
+          </div>
+          ${data.banned.inGraveyard !== false ? `
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="if(typeof payRespectsToGrave==='function'){ payRespectsToGrave('${escapeAttr(targetSafeNick)}'); showToast('🫡 [F] SAYGI DURUŞU GÖNDERİLDİ!'); }" class="kf-btn kf-btn-ghost px-3 py-1.5 text-xs"><kbd class="px-1 rounded bg-white text-black font-black mr-1">F</kbd> SAYGI</button>
+            <button type="button" onclick="if(typeof openGraveyardModal==='function') openGraveyardModal()" class="kf-btn kf-btn-ghost px-3 py-1.5 text-xs text-zinc-200">🪦 MEZARLIK →</button>
+          </div>` : ''}
+        </div>`;
+      memBox.classList.remove('hidden');
+    }
+  } else if (memBox) {
+    memBox.classList.add('hidden');
+    memBox.innerHTML = '';
+  }
+
   document.getElementById('up-name').textContent = targetNick;
   const nameEl = document.getElementById('up-name');
   if (nameEl) {

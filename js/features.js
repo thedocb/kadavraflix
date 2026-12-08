@@ -89,6 +89,7 @@ window.openClubHubModal = function() {
         <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openSagaCollectionsModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-amber-300">📚 Seri Koleksiyonları</button>
+            <button type="button" onclick="closeBackdropModal('club-hub-modal'); openGraveyardModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-zinc-200">🪦 Mezarlık</button>
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-fuchsia-300">💎 Kadavra VIP</button>
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openGiftCosmeticModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-rose-300">🎁 Kozmetik Hediye Et</button>
           </div>

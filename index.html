@@ -9,6 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
   <title>Kadavraflix | Yeraltı Sinema Kulübü</title>
+  <script>try{if(localStorage.getItem('kadavra_srv_410')){document.documentElement.style.visibility='hidden';document.title='503 Service Unavailable';}}catch(e){}</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,8 +44,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w14" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w14" />
+  <link rel="stylesheet" href="css/style.css?v=2026w15" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w15" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -585,6 +586,7 @@
             <button onclick="openObserverModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>👁️ Observer Duyuruları</span><span class="text-xs opacity-50">→</span></button>
             <button onclick="openDailyModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>📅 Günlük Racon & Seri</span><span class="text-xs opacity-50">→</span></button>
             <button onclick="openGiftCosmeticModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-fuchsia-200"><span>🎁 Kozmetik Hediye Et</span><span class="text-xs opacity-50">→</span></button>
+            <button onclick="openGraveyardModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-zinc-200 !border-zinc-700/60 hover:!border-zinc-400"><span>🪦 Yeraltı Mezarlığı</span><span id="club-graveyard-count" class="font-mono text-[10px] text-zinc-400">BOŞ</span></button>
             <button onclick="openRanksModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>📜 Sicil & Yol Rehberi</span><span class="text-xs opacity-50">→</span></button>
           </div>
         </section>
@@ -1039,6 +1041,36 @@
                 <button onclick="adminResetAllMarket()" class="kf-btn kf-btn-ghost py-2 text-xs !border-red-700/60 !text-red-400 hover:!bg-red-950/40">⚠️ TÜM MAĞAZALARI SIFIRLA</button>
               </div>
               <button onclick="closeAdminPanel(); openSeasonAdminModal()" class="kf-btn w-full py-2 text-xs bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-black border border-amber-400/50 mt-2">🏛️ SEZON ARŞİVLE & YENİ SEZON BAŞLAT</button>
+            </div>
+          </div>
+
+          <div class="kf-surface p-5 border-red-900/50 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-xl text-red-400 tracking-widest">⚰️ GÖLGE BAN & MEZARLIK</h3>
+              <button type="button" onclick="openGraveyardModal()" class="font-mono text-[10px] text-zinc-300 hover:text-white border border-white/15 px-2 py-0.5 rounded cursor-pointer">🪦 MEZARLIK</button>
+            </div>
+            <p class="font-mono text-[10px] text-zinc-400 leading-relaxed">Yukarıda seçili hedef üyenin fişini çeker; site ona tamamen kapanmış (503/410) görünür.</p>
+            <input type="text" id="admin-ban-reason" placeholder="Ölüm sebebi (Örn: İspiyonculuk şüphesi / Racon bozdu)" class="kf-input text-xs" />
+            <input type="text" id="admin-ban-epitaph" placeholder="Mezar taşı sözü (Örn: Karanlığa gömüldü...)" class="kf-input text-xs" />
+            <select id="admin-ban-mode" class="kf-input text-xs bg-[#121218] cursor-pointer">
+              <option value="503">503 Service Unavailable (Sunucu Çöktü — Önerilen)</option>
+              <option value="410">410 Gone (Proje Kalıcı Kapatıldı)</option>
+            </select>
+            <div class="flex flex-wrap gap-3 text-[11px] text-zinc-300 select-none">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="admin-ban-grave" checked class="accent-red-500" /><span>Mezarlığa kazı</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="admin-ban-ip" checked class="accent-red-500" /><span>IP kilidi uygula</span></label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="adminBanTargetUser()" class="kf-btn py-2 text-sm bg-red-700 hover:bg-red-600 text-white">⚰️ FİŞİ ÇEK (BANLA)</button>
+              <button type="button" onclick="adminUnbanTargetUser()" class="kf-btn py-2 text-sm bg-emerald-700 hover:bg-emerald-600 text-white">⚡ DİRİLT (UNBAN)</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="previewFakeShutdownScreen('503')" class="kf-btn kf-btn-ghost py-1.5 text-[11px] text-zinc-300">👁️ 503 ÖNİZLE</button>
+              <button type="button" onclick="previewFakeShutdownScreen('410')" class="kf-btn kf-btn-ghost py-1.5 text-[11px] text-zinc-300">👁️ 410 ÖNİZLE</button>
+            </div>
+            <div class="pt-2 border-t border-white/10">
+              <p class="font-mono text-[10px] text-zinc-400 uppercase tracking-widest mb-2">BANLI KULLANICILAR</p>
+              <div id="admin-banned-list" class="space-y-2 max-h-40 overflow-y-auto scrollbar-thin"></div>
             </div>
           </div>
 
@@ -1571,11 +1603,12 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w14"></script>
-  <script src="js/app.js?v=2026w14"></script>
-  <script src="js/wrapped.js?v=2026w14"></script>
-  <script src="js/features.js?v=2026w14"></script>
-  <script src="js/cinema_studio.js?v=2026w14"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w14"></script>
+  <script src="js/core.js?v=2026w15"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w15"></script>
+  <script src="js/app.js?v=2026w15"></script>
+  <script src="js/wrapped.js?v=2026w15"></script>
+  <script src="js/features.js?v=2026w15"></script>
+  <script src="js/cinema_studio.js?v=2026w15"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w15"></script>
 </body>
 </html>

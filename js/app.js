@@ -267,6 +267,8 @@ function handleAuth() {
         showAuthError('SİCİL BULUNAMADI.');
       } else if (snap.val().sifre !== pass) {
         showAuthError('PAROLA HATALI.');
+      } else if (snap.val().banned && snap.val().banned.active && !FOUNDER_ADMINS.includes(safeNick)) {
+        if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(snap.val().banned, safeNick);
       } else {
         girisBasarili(nick, pass, false);
       }
@@ -281,6 +283,10 @@ function autoLoginCheck() {
     const safeNick = toSafeNick(savedUser);
     database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
       if (snap.exists() && snap.val().sifre === savedPass) {
+        if (snap.val().banned && snap.val().banned.active && !FOUNDER_ADMINS.includes(safeNick)) {
+          if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(snap.val().banned, safeNick);
+          return;
+        }
         girisBasarili(savedUser, savedPass, true);
       }
     });
@@ -400,6 +406,7 @@ function girisBasarili(user, pass, isAuto = false) {
   listenAnnouncements();
   if (typeof initCinemaStudio === 'function') initCinemaStudio();
   if (typeof initCinematicPulse === 'function') initCinematicPulse();
+  if (typeof attachLiveBanListener === 'function') attachLiveBanListener(safeNick);
   checkDailyStatus();
   init();
   handleDeepLinkOpen();
@@ -537,6 +544,7 @@ function loadMembersShowcase() {
     if (snap.exists()) {
       snap.forEach(c => {
         const d = c.val() || {};
+        if (d.banned && d.banned.active) return;
         const nick = c.key.replace(/_/g, '.');
         members.push({
           nick,
@@ -4717,6 +4725,7 @@ function openLeaderboard() {
     const users = [];
     snap.forEach(c => {
       const u = c.val();
+      if (!u || (u.banned && u.banned.active)) return;
       users.push({
         nick: c.key.replace(/_/g, '.'),
         karma: u.infiniteKarma ? 999999999 : (u.karma || 0),
@@ -4940,6 +4949,9 @@ function openAdminPanel() {
       const vipBadge = vipSt.isVip
         ? `<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200">💎 VIP ${vipSt.allThreeDone ? '(3/3)' : '(ADMİN)'}</span>`
         : (u.vipRevoked ? '<span class="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-950/60 border border-red-500/40 text-red-300">VIP İPTAL</span>' : '');
+      const banBadge = (u.banned && u.banned.active)
+        ? `<span class="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-700/40 border border-red-500 text-red-200 font-bold">⚰️ BANLI (${escapeHtml(u.banned.mode || '503')})</span>`
+        : '';
       const achIds = Object.keys(u.achievements || {});
       const achCount = achIds.length;
       const unlockedPills = achIds.length
@@ -4952,7 +4964,7 @@ function openAdminPanel() {
       html += `
         <div class="kf-surface p-3.5">
           <div class="flex justify-between items-center cursor-pointer gap-2" onclick="_adminSelectTarget('${escapeAttr(exactKey)}', '${escapeAttr(nick)}')">
-            <span class="font-display text-xl text-white tracking-wider truncate">${escapeHtml(nick)} ▾${vipBadge}</span>
+            <span class="font-display text-xl text-white tracking-wider truncate">${escapeHtml(nick)} ▾${vipBadge}${banBadge}</span>
             <span class="font-mono text-xs text-amber-400 font-bold shrink-0">🏆 ${achCount} · ⚡ ${formatKarma(u.karma, u.infiniteKarma)}</span>
           </div>
           <p class="font-mono text-[10px] text-zinc-500 mt-1">Son giriş: ${date}</p>
@@ -5005,6 +5017,7 @@ function openAdminPanel() {
   }
 
   refreshAdminListUI();
+  if (typeof refreshAdminBannedList === 'function') refreshAdminBannedList();
   openBackdropModal('admin-modal');
 }
 
