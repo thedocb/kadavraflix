@@ -5142,6 +5142,51 @@ window.adminResetAllAchievements = function() {
   });
 };
 
+window.adminResetUserMarket = async function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  const nick = document.getElementById('admin-target-nick').value.trim();
+  if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
+  if (!confirm(`"${nick}" kullanıcısının Kara Borsa'dan satın aldığı TÜM kozmetikler ve kuşanılmış tema/çerçeve/giriş şovları sıfırlanacak. Emin misin?`)) return;
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast(`"${nick}" kullanıcısı bulunamadı.`, true); return; }
+  await database.ref('kullanicilar/' + target.key).update({
+    marketSatinAlimlar: null,
+    marketAktif: null,
+    ozelRol: null
+  });
+  if (target.key === toSafeNick(getCurrentUser())) {
+    localStorage.removeItem('kadavra_my_theme');
+    localStorage.removeItem('kadavra_my_clickfx');
+    applyBodyTheme(null);
+    setActiveClickVfx(null, false);
+  }
+  showToast(`🛒 ${nick} mağaza satın alımları ve aktif kozmetikleri sıfırlandı!`, true);
+  openAdminPanel();
+};
+
+window.adminResetAllMarket = function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  if (!confirm('DİKKAT: Kulüpteki TÜM üyelerin Kara Borsa satın alımları ve aktif kozmetikleri sıfırlanacak! Devam etmek istiyor musun?')) return;
+  if (!confirm('SON ONAY: Tüm kulübün mağaza envanteri temizlensin mi?')) return;
+  database.ref('kullanicilar').once('value').then(snap => {
+    if (!snap.exists()) return;
+    const updates = {};
+    snap.forEach(c => {
+      updates[`${c.key}/marketSatinAlimlar`] = null;
+      updates[`${c.key}/marketAktif`] = null;
+      updates[`${c.key}/ozelRol`] = null;
+    });
+    database.ref('kullanicilar').update(updates).then(() => {
+      localStorage.removeItem('kadavra_my_theme');
+      localStorage.removeItem('kadavra_my_clickfx');
+      applyBodyTheme(null);
+      setActiveClickVfx(null, false);
+      showToast('⚠️ TÜM KULÜBÜN KARA BORSA ENVANTERİ SIFIRLANDI!', true);
+      openAdminPanel();
+    });
+  });
+};
+
 function adminAddRefCode() {
   const code = document.getElementById('admin-new-ref').value.trim();
   if (!code) return;
