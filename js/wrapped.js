@@ -263,10 +263,46 @@ async function _computeWrapped2026Stats(targetNick) {
     });
   }
 
-  const allScoresForAvg = new Map();
-  myQuickRatings.forEach(q => allScoresForAvg.set(String(q.movieId), Number(q.score) || 0));
-  myReviews.forEach(r => allScoresForAvg.set(String(r.movieId), Number(r.score) || 0));
-  const scoreVals = Array.from(allScoresForAvg.values()).filter(v => v >= 1 && v <= 5);
+  // Unified explicit rating map (1★–5★ from both Reviews & Quick Ratings; newest timestamp wins!)
+  const explicitRatingEntryMap = new Map();
+  myQuickRatings.forEach(q => {
+    const sc = Math.max(0, Math.min(5, Math.round(Number(q.score) || 0)));
+    if (sc < 1 || sc > 5) return;
+    const key = String(q.movieId);
+    const ts = Number(q.ts || q.timestamp || q.updatedAt || 0);
+    explicitRatingEntryMap.set(key, {
+      id: q.movieId,
+      score: sc,
+      ts,
+      title: q.movieTitle || '',
+      poster_path: q.moviePoster || '',
+      media_type: q.mediaType || 'movie',
+      reviewText: '',
+      votes: 0,
+      hasReview: false
+    });
+  });
+  myReviews.forEach(rv => {
+    const sc = Math.max(0, Math.min(5, Math.round(Number(rv.score) || 0)));
+    if (sc < 1 || sc > 5) return;
+    const key = String(rv.movieId);
+    const ts = Number(rv.timestamp || rv.ts || 0);
+    const prev = explicitRatingEntryMap.get(key);
+    const useReviewScore = !prev || ts >= (prev.ts || 0);
+    explicitRatingEntryMap.set(key, {
+      id: rv.movieId,
+      score: useReviewScore ? sc : prev.score,
+      ts: Math.max(ts, prev?.ts || 0),
+      title: rv.movieTitle || prev?.title || '',
+      poster_path: rv.moviePoster || prev?.poster_path || '',
+      media_type: rv.mediaType || prev?.media_type || 'movie',
+      reviewText: String(rv.text || '').replace(/\|\|/g, '').trim() || prev?.reviewText || '',
+      votes: Math.max(Number(rv.votes) || 0, Number(prev?.votes) || 0),
+      hasReview: true
+    });
+  });
+
+  const scoreVals = Array.from(explicitRatingEntryMap.values()).map(e => e.score).filter(v => v >= 1 && v <= 5);
   const avgReviewScore = scoreVals.length
     ? (scoreVals.reduce((acc, v) => acc + v, 0) / scoreVals.length)
     : 0;
@@ -309,50 +345,67 @@ async function _computeWrapped2026Stats(targetNick) {
   const tvHours = watchedEpCount > 0 ? (watchedEpCount * 0.78) : (tvCount * 2.2);
   const estHours = Math.max(watchedCount > 0 ? 1 : 0, Math.round(realMovieHours + tvHours));
 
-  // Track user's explicit rating per movie so 5★/4★ dominate "İz Bırakanlar" and 1★/2★ disliked titles stay OUT!
-  const explicitRatingMap = new Map();
-  myQuickRatings.forEach(q => {
-    const sc = Number(q.score) || 0;
-    if (sc >= 1 && sc <= 5) explicitRatingMap.set(String(q.movieId), sc);
-  });
-  myReviews.forEach(rv => {
-    const sc = Number(rv.score) || 0;
-    if (sc >= 1 && sc <= 5) explicitRatingMap.set(String(rv.movieId), sc);
-  });
-  const dislikedIds = new Set();
-  explicitRatingMap.forEach((sc, mId) => { if (sc <= 2) dislikedIds.add(mId); });
-
-  // Build smart, rating-driven candidate pool for "İz Bırakanlar" (5★/4★ Ratings -> Lists -> Watchlist/Real History)
+  // Build smart, rating-driven candidate pool:
+  // 5★/4★ rise to the top of "İz Bırakanlar", while 1★/2★ remain INCLUDED in Wrapped (pool, DNA, picker & "Yılın Hayal Kırıklığı")!
   const candidateMap = new Map();
   const pushCandidate = (item, priority, scoreBonus = 0, tagOverride = null) => {
     if (!item || !item.id) return;
     const key = String(item.id);
-    if (dislikedIds.has(key)) return;
+    const explicit = explicitRatingEntryMap.get(key);
+    const userScore = explicit ? explicit.score : 0;
     const existing = candidateMap.get(key);
     const rating = Number(item.vote_average) || 0;
-    const weight = priority + scoreBonus + rating;
-    if (!existing || weight > existing._weight) {
+    // If user explicitly rated 1★ or 2★, keep it in Wrapped but cap weight below 3★ & unrated watched favorites
+    const isLowExplicit = userScore >= 1 && userScore <= 2;
+    let effectiveWeight = priority + scoreBonus + rating;
+    let effectiveTag = tagOverride || (priority >= 300 ? 'FAVORİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN');
+    if (isLowExplicit) {
+      effectiveWeight = Math.min(effectiveWeight, userScore === 2 ? 48 : 30) + (explicit.hasReview ? 4 : 0);
+      effectiveTag = userScore === 1 ? '1★ HAYAL KIRIKLIĞI' : '2★ SARMADI';
+    }
+
+    const incomingTitle = item.title || item.name || item.movieTitle || '';
+    const incomingPoster = item.poster_path || item.moviePoster || '';
+    const incomingBackdrop = item.backdrop_path || '';
+    const incomingGenres = Array.isArray(item.genre_ids) && item.genre_ids.length ? item.genre_ids : [];
+    const incomingDate = item.release_date || item.first_air_date || '';
+
+    if (!existing) {
       candidateMap.set(key, {
         id: item.id,
-        title: item.title || item.name || item.movieTitle || '',
-        poster_path: item.poster_path || item.moviePoster || '',
-        backdrop_path: item.backdrop_path || '',
+        title: incomingTitle,
+        poster_path: incomingPoster,
+        backdrop_path: incomingBackdrop,
         media_type: item.media_type || item.mediaType || 'movie',
         vote_average: rating,
-        genre_ids: Array.isArray(item.genre_ids) ? item.genre_ids : [],
-        release_date: item.release_date || item.first_air_date || '',
-        sourceTag: tagOverride || (priority >= 300 ? 'FAVORİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN'),
-        _weight: weight
+        genre_ids: incomingGenres,
+        release_date: incomingDate,
+        userScore,
+        sourceTag: effectiveTag,
+        _weight: effectiveWeight
       });
+    } else {
+      // Always merge missing rich metadata (poster, backdrop, genres, date) without disturbing rating rank
+      if (!existing.title && incomingTitle) existing.title = incomingTitle;
+      if (!_isValidPosterPath(existing.poster_path) && _isValidPosterPath(incomingPoster)) existing.poster_path = incomingPoster;
+      if (!_isValidPosterPath(existing.backdrop_path) && _isValidPosterPath(incomingBackdrop)) existing.backdrop_path = incomingBackdrop;
+      if ((!existing.genre_ids || !existing.genre_ids.length) && incomingGenres.length) existing.genre_ids = incomingGenres;
+      if (!existing.release_date && incomingDate) existing.release_date = incomingDate;
+      if (!existing.vote_average && rating) existing.vote_average = rating;
+      if (userScore) existing.userScore = userScore;
+      if (effectiveWeight > existing._weight) {
+        existing._weight = effectiveWeight;
+        existing.sourceTag = effectiveTag;
+      }
     }
   };
 
-  // Priority 1: User's own reviewed films (5★ & 4★ rise to the very top; 1-2★ skipped via dislikedIds)
+  // Priority 1: User's own reviewed films (ALL 1★–5★ kept; 5★/4★ lead, 1★/2★ kept at lower rank)
   myReviews.forEach(rv => {
-    const sc = Number(rv.score) || 0;
-    if (sc <= 2) return;
-    const basePrio = sc === 5 ? 420 : sc === 4 ? 340 : 200;
-    const tag = sc === 5 ? '5★ BAŞYAPIT' : sc === 4 ? '4★ İNCELEME' : '3★ İNCELEDİN';
+    const sc = Math.max(0, Math.min(5, Math.round(Number(rv.score) || 0)));
+    if (sc < 1) return;
+    const basePrio = sc === 5 ? 420 : sc === 4 ? 340 : sc === 3 ? 200 : sc === 2 ? 42 : 24;
+    const tag = sc === 5 ? '5★ BAŞYAPIT' : sc === 4 ? '4★ İNCELEME' : sc === 3 ? '3★ İNCELEDİN' : sc === 2 ? '2★ SARMADI' : '1★ HAYAL KIRIKLIĞI';
     pushCandidate({
       id: rv.movieId,
       title: rv.movieTitle,
@@ -362,12 +415,12 @@ async function _computeWrapped2026Stats(targetNick) {
     }, basePrio, sc * 20 + (rv.votes || 0) * 6, tag);
   });
 
-  // Priority 1.5: User's Quick 1-5★ Rated films (from Detail Modal or Post-Watch "Nasıl Buldun?")
+  // Priority 1.5: User's Quick 1-5★ Rated films (ALL 1★–5★ kept)
   myQuickRatings.forEach(q => {
-    const sc = Number(q.score) || 0;
-    if (sc <= 2) return;
-    const basePrio = sc === 5 ? 395 : sc === 4 ? 315 : 175;
-    const tag = sc === 5 ? '5★ BAŞYAPIT' : sc === 4 ? '4★ FAVORİN' : '3★ PUANLADIN';
+    const sc = Math.max(0, Math.min(5, Math.round(Number(q.score) || 0)));
+    if (sc < 1) return;
+    const basePrio = sc === 5 ? 395 : sc === 4 ? 315 : sc === 3 ? 175 : sc === 2 ? 36 : 18;
+    const tag = sc === 5 ? '5★ BAŞYAPIT' : sc === 4 ? '4★ FAVORİN' : sc === 3 ? '3★ PUANLADIN' : sc === 2 ? '2★ SARMADI' : '1★ HAYAL KIRIKLIĞI';
     pushCandidate({
       id: q.movieId,
       title: q.movieTitle,
@@ -387,10 +440,58 @@ async function _computeWrapped2026Stats(targetNick) {
     pushCandidate(m, 65, (Number(m.vote_average) || 0) * 3 + durBonus);
   });
 
+  // Build dedicated Low-Rated ("Yılın Hayal Kırıklığı") showcase from all 1★–2★ rated titles
+  const lowRatedList = [];
+  explicitRatingEntryMap.forEach((entry, key) => {
+    if (entry.score <= 2) {
+      const cand = candidateMap.get(key);
+      lowRatedList.push({
+        id: entry.id,
+        title: entry.title || cand?.title || '',
+        poster_path: _isValidPosterPath(entry.poster_path) ? entry.poster_path : (cand?.poster_path || ''),
+        backdrop_path: cand?.backdrop_path || '',
+        media_type: entry.media_type || cand?.media_type || 'movie',
+        genre_ids: cand?.genre_ids || [],
+        release_date: cand?.release_date || '',
+        score: entry.score,
+        userScore: entry.score,
+        reviewText: entry.reviewText || '',
+        votes: entry.votes || 0,
+        hasReview: !!entry.hasReview,
+        ts: entry.ts || 0
+      });
+    }
+  });
+  lowRatedList.sort((a, b) =>
+    (a.score - b.score) ||
+    ((b.reviewText ? 1 : 0) - (a.reviewText ? 1 : 0)) ||
+    (b.votes - a.votes) ||
+    (b.ts - a.ts)
+  );
+
   const rankedCandidates = Array.from(candidateMap.values()).sort((a, b) => b._weight - a._weight);
 
-  // Hydrate top 10 candidates via TMDB so posters, backdrops & genres are 100% present & valid!
-  await Promise.all(rankedCandidates.slice(0, 10).map(_hydrateMediaItemMeta));
+  // Hydrate top 12 candidates AND top 3 lowest-rated picks via TMDB so posters, backdrops & genres are 100% present!
+  const hydrateTargets = new Map();
+  rankedCandidates.slice(0, 12).forEach(c => hydrateTargets.set(String(c.id), c));
+  lowRatedList.slice(0, 3).forEach(l => {
+    const existingCand = candidateMap.get(String(l.id));
+    hydrateTargets.set(String(l.id), existingCand || l);
+  });
+  await Promise.all(Array.from(hydrateTargets.values()).map(_hydrateMediaItemMeta));
+
+  // Sync hydrated TMDB metadata back into lowRatedList items
+  lowRatedList.forEach(l => {
+    const c = candidateMap.get(String(l.id));
+    if (c) {
+      if (!l.title && c.title) l.title = c.title;
+      if (!_isValidPosterPath(l.poster_path) && _isValidPosterPath(c.poster_path)) l.poster_path = c.poster_path;
+      if (!_isValidPosterPath(l.backdrop_path) && _isValidPosterPath(c.backdrop_path)) l.backdrop_path = c.backdrop_path;
+      if ((!l.genre_ids || !l.genre_ids.length) && Array.isArray(c.genre_ids)) l.genre_ids = c.genre_ids;
+      if (!l.release_date && c.release_date) l.release_date = c.release_date;
+    }
+  });
+  const lowestRated = lowRatedList[0] || null;
 
   // Filter valid poster pool
   const validPool = rankedCandidates.filter(c => _isValidPosterPath(c.poster_path));
@@ -415,10 +516,10 @@ async function _computeWrapped2026Stats(targetNick) {
   // Hydrate backdrop for #1 hero pick if missing
   if (chosenTop3[0]) await _hydrateMediaItemMeta(chosenTop3[0]);
 
-  // Compute Cinematic DNA (Top 3 Normalized to 100% — NO weird 14% / 12% / 12%!)
+  // Compute Cinematic DNA (Top 3 Normalized to 100% — includes all watched & rated films, 1★–5★!)
   const genreCounts = {};
   const decadeCounts = {};
-  const dnaSample = rankedCandidates.slice(0, 28);
+  const dnaSample = rankedCandidates.slice(0, 36);
   dnaSample.forEach(item => {
     (item.genre_ids || []).forEach(gid => {
       const name = WRAPPED_TMDB_GENRES_TR[gid];
@@ -485,6 +586,10 @@ async function _computeWrapped2026Stats(targetNick) {
     favDecade,
     featuredTop3: chosenTop3,
     posterPool: validPool,
+    lowestRated,
+    lowRatedList: lowRatedList.slice(0, 6),
+    lowRatedCount: lowRatedList.length,
+    totalRatedCount: scoreVals.length,
     reviewCount: Math.max(myReviews.length, Number(stats.reviewCount) || 0),
     avgReviewScore,
     topReview,
@@ -673,7 +778,14 @@ function _renderWrappedSlide() {
 
   // Inline Poster Swapper Overlay (when user clicks to change one of the 3 featured posters)
   if (_wrappedPickerOpen) {
-    const pool = (s.posterPool || []).slice(0, 15);
+    const pool = (s.posterPool || []).slice(0, 24);
+    const poolIds = new Set(pool.map(x => String(x.id)));
+    (s.lowRatedList || []).forEach(lr => {
+      if (_isValidPosterPath(lr.poster_path) && !poolIds.has(String(lr.id))) {
+        poolIds.add(String(lr.id));
+        pool.push(lr);
+      }
+    });
     stage.innerHTML = `
       <div class="wrapped-slide-anim space-y-3 my-auto">
         <div class="flex items-center justify-between border-b border-current/15 pb-2">
@@ -688,14 +800,17 @@ function _renderWrappedSlide() {
           <button type="button" onclick="wrappedSearchPickerTmdb()" class="px-3 py-2 rounded font-mono text-[10px] font-bold cursor-pointer" style="background:${ed.accent};color:#fff;">ARA</button>
         </div>
         <div id="wrapped-picker-results" class="space-y-2 max-h-[420px] overflow-y-auto scrollbar-thin pr-1">
-          <p class="font-mono text-[9px] tracking-widest uppercase opacity-60">ARŞİVİNDEN ÖNERİLENLER (İNCELEME & YÜKSEK PUAN)</p>
+          <p class="font-mono text-[9px] tracking-widest uppercase opacity-60">ARŞİVİNDEN (TÜM PUANLANANLAR & İZLENENLER)</p>
           <div class="grid grid-cols-3 gap-2">
             ${pool.map(m => {
               const payload = escapeAttr(JSON.stringify(m));
+              const us = Number(m.userScore || m.score) || 0;
+              const badgeColor = us >= 4 ? '#f59e0b' : us >= 3 ? '#d4d4d8' : '#f87171';
               return `
                 <button type="button" onclick='wrappedSetSlotMovie(${payload})' class="text-left group cursor-pointer">
-                  <div class="aspect-[2/3] rounded overflow-hidden border border-current/15 group-hover:border-current transition-colors bg-black">
+                  <div class="relative aspect-[2/3] rounded overflow-hidden border border-current/15 group-hover:border-current transition-colors bg-black">
                     <img src="${IMG_BASE}w185${m.poster_path}" class="w-full h-full object-cover" />
+                    ${us > 0 ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-sm bg-black/80 font-mono text-[8px] font-bold" style="color:${badgeColor};">★${us}</span>` : ''}
                   </div>
                   <p class="font-mono text-[9px] truncate mt-1 opacity-85">${escapeHtml(m.title)}</p>
                 </button>`;
@@ -790,12 +905,18 @@ function _renderWrappedSlide() {
     return;
   }
 
-  // SLIDE 3: 35MM CONTACT SHEET (FEATURED 3 POSTERS + CLICK TO SWAP!)
+  // SLIDE 3: 35MM CONTACT SHEET (FEATURED 3 POSTERS + YILIN HAYAL KIRIKLIĞI + TOP REVIEW)
   if (_wrappedSlideIdx === 2) {
     const slots = [0, 1, 2];
+    const lr = s.lowestRated || null;
+    const lrSameAsTopRev = !!(lr && s.topReview && String(s.topReview.movieId) === String(lr.id));
+    const showTopRevCard = !!(s.topReview && !lrSameAsTopRev);
+    const lrStars = lr ? `${'★'.repeat(lr.score)}${'☆'.repeat(5 - lr.score)}` : '';
+    const lrQuote = lr && lr.reviewText ? lr.reviewText : (lrSameAsTopRev && s.topReview ? String(s.topReview.text || '').replace(/\|\|/g, '').trim() : '');
+
     stage.innerHTML = `
-      <div class="wrapped-slide-anim flex-1 flex flex-col justify-between py-1 gap-3.5">
-        <div class="flex items-end justify-between border-b border-current/15 pb-2.5">
+      <div class="wrapped-slide-anim flex-1 flex flex-col justify-between py-1 gap-3">
+        <div class="flex items-end justify-between border-b border-current/15 pb-2">
           <div>
             <p class="font-mono text-[9px] tracking-[0.3em] uppercase opacity-60">03 · 35MM KONTAKT BASKI</p>
             <h3 class="font-editorial italic text-3xl leading-none mt-0.5">Yılın İz Bırakanları</h3>
@@ -806,6 +927,7 @@ function _renderWrappedSlide() {
         <div class="grid grid-cols-3 gap-2.5">
           ${slots.map(idx => {
             const m = s.featuredTop3[idx];
+            const us = m ? (Number(m.userScore || m.score) || 0) : 0;
             return `
               <button type="button" onclick="wrappedOpenPosterPicker(${idx})" class="text-left group cursor-pointer">
                 <div class="relative aspect-[2/3] rounded-md overflow-hidden border border-current/20 group-hover:border-current transition-all bg-black/50">
@@ -813,6 +935,7 @@ function _renderWrappedSlide() {
                     ? `<img src="${IMG_BASE}w342${m.poster_path}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />`
                     : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center opacity-50 font-mono text-[9px]">+ FİLM SEÇ</div>`}
                   <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 font-mono text-[8px] font-bold bg-black/80 text-white">0${idx + 1}</span>
+                  ${us > 0 ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 font-mono text-[8px] font-bold bg-black/80" style="color:${us <= 2 ? '#f87171' : '#f59e0b'};">★${us}</span>` : ''}
                   <span class="absolute inset-x-0 bottom-0 py-1 text-center font-mono text-[8px] bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity">DEĞİŞTİR</span>
                 </div>
                 <p class="font-mono text-[9px] font-bold truncate mt-1.5 uppercase">${m ? escapeHtml(m.title) : 'SEÇİLMEDİ'}</p>
@@ -820,18 +943,37 @@ function _renderWrappedSlide() {
           }).join('')}
         </div>
 
-        ${s.topReview ? `
-          <div class="p-3.5 rounded-lg border border-current/15 space-y-1.5" style="background:${ed.surfaceAlpha};">
-            <div class="flex items-center justify-between font-mono text-[9px] tracking-widest uppercase opacity-65">
-              <span>EN ÇOK BEĞENİLEN NOTUN</span>
-              <span style="color:${ed.accent};">${s.topReview.votes} ŞUKU</span>
-            </div>
-            <p class="font-editorial italic text-lg leading-snug line-clamp-3">"${escapeHtml((s.topReview.text || '').replace(/\|\|/g, ''))}"</p>
-            <p class="font-mono text-[9px] opacity-60 uppercase">— ${escapeHtml(s.topReview.movieTitle || '')}</p>
-          </div>` : `
-          <div class="p-3.5 rounded-lg border border-current/15 text-center font-mono text-[10px] opacity-70" style="background:${ed.surfaceAlpha};">
-            Test için açtığın bir film çıktıysa üstüne tıklayıp gerçek 2026 favorilerinle değiştirebilirsin.
-          </div>`}
+        <div class="space-y-2.5">
+          ${lr ? `
+            <div class="p-3 rounded-lg border border-current/20 flex items-center gap-3" style="background:${ed.surfaceAlpha};">
+              ${_isValidPosterPath(lr.poster_path)
+                ? `<img src="${IMG_BASE}w92${lr.poster_path}" class="w-11 h-16 rounded object-cover border border-current/20 shrink-0 bg-black/50" />`
+                : `<div class="w-11 h-16 rounded border border-current/20 shrink-0 flex items-center justify-center font-mono text-[10px] opacity-55">★${lr.score}</div>`}
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center justify-between gap-2 font-mono text-[8px] tracking-widest uppercase">
+                  <span style="color:${ed.accent};font-weight:700;">YILIN HAYAL KIRIKLIĞI${lrSameAsTopRev && s.topReview.votes > 0 ? ` · ${s.topReview.votes} ŞUKU` : ''}</span>
+                  <span class="opacity-80 shrink-0">${lrStars} <strong class="ml-0.5">${lr.score}/5</strong></span>
+                </div>
+                <p class="font-mono text-xs font-bold uppercase truncate">${escapeHtml(lr.title || 'İsimsiz Yapım')}</p>
+                ${lrQuote
+                  ? `<p class="font-editorial italic text-sm leading-snug opacity-80 line-clamp-2">"${escapeHtml(lrQuote)}"</p>`
+                  : `<p class="font-mono text-[9px] opacity-60">${s.lowRatedCount > 1 ? `Bu yıl toplam ${s.lowRatedCount} yapıma 1–2★ verdin.` : 'Bu yıl en düşük puanını alan yapım.'}</p>`}
+              </div>
+            </div>` : ''}
+
+          ${showTopRevCard ? `
+            <div class="p-3 rounded-lg border border-current/15 space-y-1" style="background:${ed.surfaceAlpha};">
+              <div class="flex items-center justify-between font-mono text-[9px] tracking-widest uppercase opacity-65">
+                <span>EN ÇOK BEĞENİLEN NOTUN</span>
+                <span style="color:${ed.accent};">${s.topReview.votes} ŞUKU</span>
+              </div>
+              <p class="font-editorial italic text-base leading-snug ${lr ? 'line-clamp-2' : 'line-clamp-3'}">"${escapeHtml((s.topReview.text || '').replace(/\|\|/g, ''))}"</p>
+              <p class="font-mono text-[9px] opacity-60 uppercase">— ${escapeHtml(s.topReview.movieTitle || '')}</p>
+            </div>` : (!lr ? `
+            <div class="p-3.5 rounded-lg border border-current/15 text-center font-mono text-[10px] opacity-70" style="background:${ed.surfaceAlpha};">
+              Test için açtığın bir film çıktıysa üstüne tıklayıp gerçek 2026 favorilerinle değiştirebilirsin.
+            </div>` : '')}
+        </div>
       </div>`;
     return;
   }
@@ -1258,6 +1400,40 @@ async function _renderWrappedStoryCanvas(s, editionKey) {
     ctx.fillText(caption, px + 34, posterY + posterH + 34);
   }
 
+  // 8.5. Optional "Yılın Hayal Kırıklığı" Archival Strip (cleanly fits 1590..1634 between captions & footer rule)
+  if (s.lowestRated && s.lowestRated.title) {
+    const stripX = M + 36;
+    const stripY = 1590;
+    const stripH = 44;
+    ctx.save();
+    _canvasRoundRect(ctx, stripX, stripY, innerW, stripH, 6);
+    ctx.fillStyle = ed.surfaceAlpha;
+    ctx.fill();
+    ctx.strokeStyle = ed.rule;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const lrLabel = 'HAYAL KIRIKLIĞI  ·  ';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ed.accent;
+    ctx.font = '700 16px "JetBrains Mono", monospace';
+    ctx.fillText(lrLabel, stripX + 18, stripY + 28);
+    const labelW = ctx.measureText(lrLabel).width;
+
+    const lrTitle = String(s.lowestRated.title || '').toUpperCase().slice(0, 26);
+    ctx.fillStyle = ed.ink;
+    ctx.font = '600 18px "Outfit", sans-serif';
+    ctx.fillText(lrTitle, stripX + 18 + labelW, stripY + 28);
+
+    const sc = Math.max(1, Math.min(2, Number(s.lowestRated.score) || 1));
+    const starTxt = `${'★'.repeat(sc)}${'☆'.repeat(5 - sc)}  ${sc}/5`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = ed.accent;
+    ctx.font = '700 17px "JetBrains Mono", monospace';
+    ctx.fillText(starTxt, stripX + innerW - 18, stripY + 28);
+    ctx.restore();
+  }
+
   // 9. Editorial Motto / Persona Quote + Closed-Club Footer (ZERO URL!)
   const footY = 1648;
   ctx.beginPath();
@@ -1362,6 +1538,7 @@ window.wrappedCopyTextSummary = function() {
     `Arketip: ${s.persona.name}`,
     `${s.watchedCount} Yapım · ${s.estHours} Saat | DNA: ${s.topGenres.map(g => `${g.name} %${g.pct}`).join(' / ')}`,
     topTitles ? `İz Bırakanlar: ${topTitles}` : '',
+    s.lowestRated && s.lowestRated.title ? `Hayal Kırıklığı: ${s.lowestRated.title} (${s.lowestRated.score}★)` : '',
     `Kulüp Dilimi: TOP %${s.displayTopPercent} · ${s.trophyCount}/${s.totalTrophies} Kupa · ${s.maxStreak} Gün Seri`
   ].filter(Boolean).join('\n');
 
