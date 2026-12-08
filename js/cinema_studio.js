@@ -765,9 +765,12 @@ window.openMysteryAdminModal = function() {
     el.className = 'kf-modal-backdrop z-[5550] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('mystery-admin-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 border-rose-500/40">
-        <button onclick="closeBackdropModal('mystery-admin-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <h2 class="font-display text-3xl text-white tracking-widest mb-4">🕵️ KÖR GÖSTERİM KUR</h2>
+      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-rose-500/35">
+        <button onclick="closeBackdropModal('mystery-admin-modal')" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-rose-400 uppercase mb-1">ADMİN ÖZEL GÖSTERİM KONSOLU</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Kör Gösterim Kur</h2>
+        </div>
         <div class="space-y-3">
           <div class="flex gap-2">
             <input type="text" id="mys-search-inp" placeholder="Gizli filmi TMDB'de ara..." class="kf-input text-xs flex-1" onkeydown="if(event.key==='Enter') mysterySearchTmdb()" />
@@ -941,9 +944,12 @@ window.openScheduleGalaModal = function() {
     el.className = 'kf-modal-backdrop z-[5550] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('schedule-gala-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 border-purple-500/40">
-        <button onclick="closeBackdropModal('schedule-gala-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <h2 class="font-display text-3xl text-white tracking-widest mb-4">🗓️ PLANLI GALA OLUŞTUR</h2>
+      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-purple-500/35">
+        <button onclick="closeBackdropModal('schedule-gala-modal')" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-purple-300 uppercase mb-1">ÖZEL SEANS TAKVİMİ · RSVP DAVETİYESİ</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Planlı Gala Oluştur</h2>
+        </div>
         <div class="space-y-3">
           <div class="flex gap-2">
             <input type="text" id="gala-search-inp" placeholder="Gala filmini ara..." class="kf-input text-xs flex-1" onkeydown="if(event.key==='Enter') galaSearchTmdb()" />
@@ -1079,10 +1085,12 @@ window.openSeasonAdminModal = function() {
     el.className = 'kf-modal-backdrop z-[5600] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('season-admin-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 border-amber-500/40">
-        <button onclick="closeBackdropModal('season-admin-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <p class="font-mono text-[10px] tracking-[0.3em] text-amber-400 uppercase mb-1">SEZON ARŞİVİ & GEÇİŞ KONSOLU</p>
-        <h2 class="font-display text-3xl text-white tracking-widest mb-4">🏛️ SEZON YÖNETİMİ</h2>
+      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-amber-500/35">
+        <button onclick="closeBackdropModal('season-admin-modal')" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-amber-300 uppercase mb-1">SEZON ARŞİVİ & GEÇİŞ KONSOLU</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Sezon Yönetimi</h2>
+        </div>
         <div class="space-y-3.5">
           <div class="p-3 rounded-lg bg-black/50 border border-white/10 font-mono text-xs text-zinc-300">
             Aktif Sezon: <strong id="sa-cur-label" class="text-fuchsia-300">SEZON 1</strong>

@@ -1026,7 +1026,88 @@ function saveToHistory(item, type, episode = null, durationWatchedSec = 0) {
     histData.lastSeason = episode.season_number;
     histData.lastEpisode = episode.episode_number;
   }
+  if (type === 'tv' && item.number_of_episodes) {
+    histData.totalEpisodes = Number(item.number_of_episodes) || 0;
+  }
   database.ref(`kullanicilar/${safeNick}/history/tmdb_${item.id}`).set(histData);
+}
+
+const _tvProgressMetaCache = {};
+function _packTvMetaFromDetails(det) {
+  if (!det) return null;
+  const lastEp = det.last_episode_to_air || null;
+  const meta = {
+    totalEpisodes: Number(det.number_of_episodes) || 0,
+    numberOfSeasons: Number(det.number_of_seasons) || 0,
+    status: det.status || '',
+    lastEpSeason: lastEp ? Number(lastEp.season_number) || 0 : 0,
+    lastEpNum: lastEp ? Number(lastEp.episode_number) || 0 : 0,
+    lastAirDate: lastEp ? String(lastEp.air_date || '') : '',
+    cachedAt: Date.now()
+  };
+  return meta;
+}
+
+function _hasFreshUnwatchedTvEpisode(meta, watchedMap) {
+  if (!meta || !meta.lastAirDate || !meta.lastEpSeason || !meta.lastEpNum) return false;
+  if (!/Returning Series|In Production/i.test(meta.status || '')) return false;
+  const airedMs = Date.parse(meta.lastAirDate);
+  if (!Number.isFinite(airedMs)) return false;
+  const ageDays = (Date.now() - airedMs) / 86400000;
+  if (ageDays < -1 || ageDays > 14) return false;
+  const epKey = `S${meta.lastEpSeason}E${meta.lastEpNum}`;
+  return !(watchedMap && watchedMap[epKey]);
+}
+
+async function _getTvProgressMeta(showId) {
+  const key = String(showId);
+  const now = Date.now();
+  if (_tvProgressMetaCache[key] && (now - _tvProgressMetaCache[key].cachedAt) < 3600000) {
+    return _tvProgressMetaCache[key];
+  }
+  try {
+    const ss = sessionStorage.getItem(`kdf_tvmeta_${key}`);
+    if (ss) {
+      const parsed = JSON.parse(ss);
+      if (parsed && (now - parsed.cachedAt) < 3600000) {
+        _tvProgressMetaCache[key] = parsed;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  try {
+    const det = await tmdb(`/tv/${showId}`);
+    const meta = _packTvMetaFromDetails(det);
+    if (meta) {
+      _tvProgressMetaCache[key] = meta;
+      try { sessionStorage.setItem(`kdf_tvmeta_${key}`, JSON.stringify(meta)); } catch (e) {}
+    }
+    return meta;
+  } catch (e) {
+    return null;
+  }
+}
+
+function _renderModalTvProgress(showId, meta) {
+  const box = document.getElementById('modal-tv-progress');
+  if (!box) return;
+  const watchedMap = (_liveUserData && _liveUserData.watchedEpisodes && _liveUserData.watchedEpisodes[showId]) || {};
+  const watchedCount = Object.keys(watchedMap).length;
+  const totalEps = (meta && meta.totalEpisodes) || 0;
+  if (!totalEps) { box.innerHTML = ''; return; }
+  const pct = Math.min(100, Math.round((watchedCount / totalEps) * 100));
+  const hasNew = _hasFreshUnwatchedTvEpisode(meta, watchedMap);
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-mono text-[10px]">
+        <span class="text-zinc-300 font-bold">${watchedCount} / ${totalEps} BÖLÜM</span>
+        <span class="text-fuchsia-300 font-extrabold">%${pct}</span>
+        <span class="w-16 h-1.5 rounded-full bg-white/10 overflow-hidden inline-block">
+          <span class="block h-full bg-gradient-to-r from-rose-500 to-purple-400" style="width:${pct}%;"></span>
+        </span>
+      </div>
+      ${hasNew ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/55 font-mono text-[10px] font-bold text-emerald-300 animate-pulse">🆕 YENİ BÖLÜM: S${meta.lastEpSeason} B${meta.lastEpNum}</span>` : ''}
+    </div>`;
 }
 
 function removeFromHistory(itemId) {
@@ -1062,25 +1143,55 @@ function loadHistory() {
     row.innerHTML = '';
     hist.slice(0, 15).forEach(item => {
       const mType = item.media_type || 'movie';
-      const watchedEps = (_liveUserData && _liveUserData.watchedEpisodes && _liveUserData.watchedEpisodes[item.id])
-        ? Object.keys(_liveUserData.watchedEpisodes[item.id]).length
-        : 0;
+      const watchedMap = (_liveUserData && _liveUserData.watchedEpisodes && _liveUserData.watchedEpisodes[item.id]) || {};
+      const watchedEps = Object.keys(watchedMap).length;
+      const knownTotal = Number(item.totalEpisodes) || 0;
+      const initPct = mType === 'tv'
+        ? (knownTotal > 0 ? Math.min(100, Math.round((watchedEps / knownTotal) * 100)) : Math.min(92, Math.max(8, watchedEps * 5)))
+        : 100;
+      const initLabel = mType === 'tv'
+        ? (knownTotal > 0 ? `${watchedEps}/${knownTotal} · %${initPct}` : (watchedEps > 0 ? `${watchedEps} BÖLÜM` : `S${item.lastSeason || 1}·B${item.lastEpisode || 1}`))
+        : 'İZLENDİ';
+
       const epBadge = (mType === 'tv' && item.lastSeason)
-        ? `<span class="absolute top-2 left-2 z-20 bg-red-600 text-white font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow">S${item.lastSeason} B${item.lastEpisode}</span>`
+        ? `<div class="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
+             <span class="bg-red-600/95 text-white font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow">S${item.lastSeason} B${item.lastEpisode}</span>
+             <span data-tv-new="${item.id}" class="hidden bg-emerald-500 text-black font-mono text-[9px] font-black px-1.5 py-0.5 rounded shadow-lg tracking-wider">🆕 YENİ BÖLÜM</span>
+           </div>`
         : '';
       const delBtn = `<button onclick="event.stopPropagation(); removeFromHistory('tmdb_${item.id}')" title="Geçmişten Kaldır" class="absolute top-2 right-2 z-30 w-6 h-6 rounded bg-black/80 border border-white/20 hover:bg-red-600 hover:border-red-500 text-white text-xs font-mono opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">✕</button>`;
-      const progPct = mType === 'tv' ? Math.min(96, Math.max(12, watchedEps * 8)) : 100;
       const resumeBar = `
-        <div class="absolute inset-x-0 bottom-0 z-20 p-2 bg-gradient-to-t from-black/95 via-black/70 to-transparent">
+        <div class="absolute inset-x-0 bottom-0 z-20 p-2 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="font-mono text-[9px] text-zinc-200 truncate">${mType === 'tv' ? (watchedEps > 0 ? `${watchedEps} BÖLÜM` : `S${item.lastSeason || 1}·B${item.lastEpisode || 1}`) : 'İZLENDİ'}</span>
-            <button type="button" onclick="event.stopPropagation(); quickResumeHistoryItem(${item.id}, '${escapeAttr(mType)}', ${Number(item.lastSeason) || 1}, ${Number(item.lastEpisode) || 1})" title="Direkt Kaldığın Yerden Oynat" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-fuchsia-500 text-white font-mono text-[9px] font-bold shadow cursor-pointer">▶ DEVAM</button>
+            <span data-tv-prog-lbl="${item.id}" class="font-mono text-[9px] text-zinc-200 truncate">${initLabel}</span>
+            <button type="button" onclick="event.stopPropagation(); quickResumeHistoryItem(${item.id}, '${escapeAttr(mType)}', ${Number(item.lastSeason) || 1}, ${Number(item.lastEpisode) || 1})" title="Direkt Kaldığın Yerden Oynat" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-fuchsia-500 text-white font-mono text-[9px] font-bold shadow cursor-pointer shrink-0">▶ DEVAM</button>
           </div>
-          <div class="h-1 w-full bg-white/15 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-rose-500 to-purple-400" style="width:${progPct}%;"></div></div>
+          <div class="h-1 w-full bg-white/15 rounded-full overflow-hidden"><div data-tv-prog-bar="${item.id}" class="h-full bg-gradient-to-r from-rose-500 to-purple-400 transition-all duration-500" style="width:${initPct}%;"></div></div>
         </div>`;
       const card = createMediaCard(item, mType, { topLeftBadge: epBadge, topRightAction: delBtn, bottomOverlay: resumeBar });
       card.addEventListener('click', () => openModal(item, mType));
       row.appendChild(card);
+
+      // Hydrate exact TV episode total + ongoing new episode badge silently
+      if (mType === 'tv') {
+        _getTvProgressMeta(item.id).then(meta => {
+          if (!meta) return;
+          if (meta.totalEpisodes > 0) {
+            const realPct = Math.min(100, Math.round((watchedEps / meta.totalEpisodes) * 100));
+            const lblEl = card.querySelector(`[data-tv-prog-lbl="${item.id}"]`);
+            const barEl = card.querySelector(`[data-tv-prog-bar="${item.id}"]`);
+            if (lblEl) lblEl.textContent = `${watchedEps}/${meta.totalEpisodes} · %${realPct}`;
+            if (barEl) barEl.style.width = `${realPct}%`;
+          }
+          if (_hasFreshUnwatchedTvEpisode(meta, watchedMap)) {
+            const newEl = card.querySelector(`[data-tv-new="${item.id}"]`);
+            if (newEl) {
+              newEl.textContent = `🆕 S${meta.lastEpSeason} B${meta.lastEpNum} YENİ`;
+              newEl.classList.remove('hidden');
+            }
+          }
+        });
+      }
     });
   });
 }
@@ -1317,6 +1428,13 @@ async function openModal(item, type) {
       }
     }
     if (type === 'tv' && details.seasons) {
+      currentItem.number_of_episodes = Number(details.number_of_episodes) || 0;
+      const tvMeta = _packTvMetaFromDetails(details);
+      if (tvMeta) {
+        _tvProgressMetaCache[String(item.id)] = tvMeta;
+        try { sessionStorage.setItem(`kdf_tvmeta_${item.id}`, JSON.stringify(tvMeta)); } catch (e) {}
+        _renderModalTvProgress(item.id, tvMeta);
+      }
       currentSeasons = details.seasons.filter(s => s.season_number > 0);
       if (currentSeasons.length > 0) {
         document.getElementById('modal-seasons-wrap').classList.remove('hidden');
@@ -1434,6 +1552,10 @@ window.toggleEpisodeWatched = function(showId, epKey) {
     if (activeTab && activeTab.dataset.season) {
       loadEpisodes(showId, parseInt(activeTab.dataset.season, 10));
     }
+    setTimeout(() => {
+      const m = _tvProgressMetaCache[String(showId)];
+      if (m) _renderModalTvProgress(showId, m);
+    }, 250);
   });
 };
 
@@ -2539,6 +2661,7 @@ function submitMovieReview() {
         if (words.length >= 50) incrementUserStat('longReviews', 1);
       });
       progressTask('t3');
+      if (typeof initClubAvgCache === 'function') setTimeout(initClubAvgCache, 350);
     });
   });
 }
@@ -3455,53 +3578,25 @@ function switchMarketTab(tab) {
   document.querySelectorAll('.market-tab').forEach(b => {
     const active = b.id === 'market-tab-' + tab;
     const isTop3Btn = b.id === 'market-tab-top3';
-    const isAuraBtn = b.id === 'market-tab-nameEffects';
-    const isClickBtn = b.id === 'market-tab-clickFx';
-    const isBadgeBtn = b.id === 'market-tab-badges';
-    const isBubbleBtn = b.id === 'market-tab-chatBubbles';
-    const base = 'market-tab kf-btn px-3 sm:px-4 py-2 text-sm sm:text-base border';
-    if (isTop3Btn) {
-      b.className = `${base} col-span-2 sm:col-span-1 ${
-        active
-          ? 'bg-fuchsia-500/20 border-fuchsia-400 text-fuchsia-200 shadow-[0_0_20px_rgba(217,70,239,0.3)]'
-          : 'bg-fuchsia-950/15 border-fuchsia-500/30 text-fuchsia-300/80 hover:text-fuchsia-200 hover:border-fuchsia-400/55'
-      }`;
-    } else if (isAuraBtn) {
-      b.className = `${base} ${
-        active
-          ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-[0_0_18px_rgba(56,189,248,0.25)]'
-          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-sky-300'
-      }`;
-    } else if (isClickBtn) {
-      b.className = `${base} ${
-        active
-          ? 'bg-rose-500/20 border-rose-400 text-rose-200 shadow-[0_0_18px_rgba(244,63,94,0.25)]'
-          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-rose-300'
-      }`;
-    } else if (isBadgeBtn) {
-      b.className = `${base} ${
-        active
-          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.25)]'
-          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-emerald-300'
-      }`;
-    } else if (isBubbleBtn) {
-      b.className = `${base} ${
-        active
-          ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200 shadow-[0_0_18px_rgba(129,140,248,0.3)]'
-          : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-indigo-300'
-      }`;
-    } else {
-      b.className = `${base} ${
-        active ? 'bg-purple-600/25 border-purple-400 text-white shadow-[0_0_18px_rgba(147,51,234,0.28)]' : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:text-white'
-      }`;
-    }
+    b.className = `market-tab kf-market-pill${isTop3Btn ? ' is-baron' : ''}${active ? ' active' : ''}`;
   });
   renderMarketItems(tab);
+}
+
+function _marketTierMeta(item, isMilestoneExcl, isFactionExcl) {
+  if (isMilestoneExcl) return { label: 'KUPA MİRASI', cls: 'text-fuchsia-300' };
+  if (isFactionExcl) return { label: '1M ZİRVE MİRASI', cls: 'text-amber-300' };
+  const p = Number(item.price) || 0;
+  if (p >= 150000) return { label: 'EFSANEVİ ARŞİV', cls: 'text-amber-300' };
+  if (p >= 50000) return { label: 'ELİT KOLEKSİYON', cls: 'text-fuchsia-300' };
+  if (p >= 15000) return { label: 'NADİR PARÇA', cls: 'text-purple-300' };
+  return { label: 'KLASİK SERİ', cls: 'text-zinc-400' };
 }
 
 function renderMarketItems(tab) {
   const content = document.getElementById('market-content');
   if (!content) return;
+  const countEl = document.getElementById('market-item-count');
   const searchQuery = (document.getElementById('market-search-input')?.value || '').trim().toLowerCase();
   const matchesSearch = (item) => {
     if (!searchQuery) return true;
@@ -3517,6 +3612,7 @@ function renderMarketItems(tab) {
       if (marketFilterMode === 'owned') return isTop3Unlocked(item, marketUserRank, marketUserData);
       return true;
     });
+    if (countEl) countEl.textContent = `${items.length} PRESTİJ PARÇASI`;
     const activeMap = marketUserData.marketAktif || {};
     const rankStr = marketUserRank < 999 ? `#${marketUserRank}` : '—';
     const myKarma = Number(marketUserData.karma) || 0;
@@ -3527,29 +3623,29 @@ function renderMarketItems(tab) {
       {
         rank: 1,
         minKarma: TOP3_MIN_KARMA[1],
-        badge: '🥇 SADECE 1. SIRA · MİN. 100.000 ⚡',
-        title: 'THE ONE-EYED KING',
-        sub: 'YALNIZCA 1. SIRADAKİ VE EN AZ 100.000 KARMALI BARONA AÇILIR · SATIN ALINAMAZ',
-        accent: '#f43f5e',
-        borderCls: 'border-rose-500/45 bg-rose-950/15'
+        badge: '👑 #1 BARON · MİN. 100.000 ⚡',
+        title: 'The One-Eyed King',
+        sub: 'Yalnızca 1. sıradaki ve en az 100.000 Karmalı barona açılır · Satın alınamaz',
+        accent: '#fbbf24',
+        borderCls: 'border-amber-400/35 bg-gradient-to-r from-amber-950/35 via-[#130e10] to-transparent'
       },
       {
         rank: 2,
         minKarma: TOP3_MIN_KARMA[2],
-        badge: '🥈 SADECE 2. SIRA · MİN. 50.000 ⚡',
-        title: 'THE HONORABLE ONE',
-        sub: 'YALNIZCA 2. SIRADAKİ VE EN AZ 50.000 KARMALI BARONA AÇILIR · 1. SIRA KULLANAMAZ',
+        badge: '🥈 #2 BARON · MİN. 50.000 ⚡',
+        title: 'The Honorable One',
+        sub: 'Yalnızca 2. sıradaki ve en az 50.000 Karmalı barona açılır · 1. sıra kullanamaz',
         accent: '#c084fc',
-        borderCls: 'border-purple-400/40 bg-purple-950/15'
+        borderCls: 'border-purple-400/35 bg-gradient-to-r from-purple-950/35 via-[#110c1b] to-transparent'
       },
       {
         rank: 3,
         minKarma: TOP3_MIN_KARMA[3],
-        badge: '🥉 SADECE 3. SIRA · MİN. 25.000 ⚡',
-        title: 'PRINCE OF DARKNESS',
-        sub: 'YALNIZCA 3. SIRADAKİ VE EN AZ 25.000 KARMALI BARONA AÇILIR · 1. VE 2. SIRA KULLANAMAZ',
-        accent: '#a855f7',
-        borderCls: 'border-violet-500/40 bg-violet-950/15'
+        badge: '🥉 #3 BARON · MİN. 25.000 ⚡',
+        title: 'Prince of Darkness',
+        sub: 'Yalnızca 3. sıradaki ve en az 25.000 Karmalı barona açılır · 1. ve 2. sıra kullanamaz',
+        accent: '#fb7185',
+        borderCls: 'border-rose-500/35 bg-gradient-to-r from-rose-950/35 via-[#150b12] to-transparent'
       }
     ];
 
@@ -3563,63 +3659,65 @@ function renderMarketItems(tab) {
       let previewHtml = '';
       if (slot === 'themes') {
         previewHtml = `
-          <div class="h-28 rounded-md border border-white/15 mb-4 p-4 flex flex-col justify-between relative overflow-hidden" style="background:${item.previewGradient};">
-            <div class="flex items-center justify-between">
-              <span class="font-mono text-[10px] tracking-widest px-2 py-0.5 rounded bg-black/70" style="color:${item.accentHex};border:1px solid ${item.accentHex}66;">${item.tag}</span>
-              <span class="text-2xl">${item.icon}</span>
+          <div class="kf-boutique-stage h-32 p-4 flex flex-col justify-between" style="background:${item.previewGradient};">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}66;">${item.tag}</span>
+              <span class="text-2xl drop-shadow">${item.icon}</span>
             </div>
             <div class="flex items-center justify-between gap-2">
               <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} BARON</div>
-              <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="font-mono text-[10px] px-2.5 py-0.5 rounded bg-black/80 hover:bg-white hover:text-black text-white border border-white/25 transition-colors shrink-0">▶ ÖNİZLE</button>
+              <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/75 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer">▶ ÖNİZLE</button>
             </div>
           </div>`;
       } else if (slot === 'frames') {
         previewHtml = `
-          <div class="h-36 rounded-md bg-[#08080c] border border-white/15 mb-4 flex items-center justify-center relative overflow-hidden">
-            <div class="relative w-20 h-20 rounded-lg bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.76);">
+          <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
+            <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
               <svg class="w-10 h-10 text-zinc-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
               <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
             </div>
           </div>`;
       } else {
         previewHtml = `
-          <div class="h-28 rounded-md bg-black/80 border border-white/15 mb-4 flex flex-col items-center justify-center gap-2 relative overflow-hidden">
-            <span class="text-4xl">${item.icon}</span>
-            <button type="button" onclick="previewEntranceShow('${item.id}')" class="font-mono text-[10px] tracking-widest px-3 py-1 rounded bg-white/10 hover:bg-white hover:text-black text-white transition-colors">▶ ÖNİZLE</button>
+          <div class="kf-boutique-stage h-32 bg-gradient-to-b from-black/75 to-[#090711] flex flex-col items-center justify-center gap-2.5">
+            <span class="text-4xl drop-shadow-lg">${item.icon}</span>
+            <button type="button" onclick="previewEntranceShow('${item.id}')" class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 hover:bg-white hover:text-black text-white border border-white/20 transition-colors cursor-pointer">▶ ÖNİZLE</button>
           </div>`;
       }
 
       const actionBtn = unlocked
         ? (isActive
-            ? `<button onclick="unequipMarketItem('top3', '${slot}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-lg">SÖK</button>`
-            : `<button onclick="activateMarketItem('top3', '${item.id}', '${slot}')" class="kf-btn w-full py-2.5 text-lg bg-amber-400 text-black hover:bg-amber-300">🏆 KUŞAN (BARON)</button>`)
-        : `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[11px] font-mono tracking-wider !border-amber-600/35 !text-amber-300/80">🔒 ${escapeHtml(item.exclusiveRankLabel)} · SATIN ALINAMAZ</button>`;
+            ? `<button onclick="unequipMarketItem('top3', '${slot}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
+            : `<button onclick="activateMarketItem('top3', '${item.id}', '${slot}')" class="kf-btn w-full py-2.5 text-base rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-black hover:brightness-110">🏆 KUŞAN (BARON)</button>`)
+        : `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[10px] font-mono tracking-wider rounded-xl !border-amber-500/25 !text-amber-300/75">🔒 ${escapeHtml(item.exclusiveRankLabel)} · SATIN ALINAMAZ</button>`;
 
       const statusBadge = isActive
-        ? '<span class="absolute top-3 right-3 z-20 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500 text-black">AKTİF</span>'
-        : `<span class="absolute top-3 right-3 z-20 text-[9px] font-mono font-bold px-2 py-0.5 rounded ${unlocked ? 'bg-amber-400 text-black' : 'bg-black/85 border border-amber-500/45 text-amber-300'}">${unlocked ? '🏆 KİLİT AÇIK' : slotLabelMap[slot]}</span>`;
+        ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500 text-black tracking-wider">AKTİF</span>'
+        : `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider ${unlocked ? 'bg-amber-400 text-black' : 'bg-white/[0.06] border border-amber-400/35 text-amber-300'}">${unlocked ? '🏆 AÇIK' : slotLabelMap[slot]}</span>`;
 
       return `
-        <div class="kf-surface p-4 flex flex-col relative ${isActive ? '!border-emerald-500/65' : '!border-amber-500/35 bg-amber-950/[0.08]'}">
-          ${statusBadge}
+        <div class="kf-boutique-card is-baron ${isActive ? 'is-equipped' : ''}">
           ${previewHtml}
-          <p class="font-mono text-[10px] tracking-widest uppercase mb-1" style="color:${item.accentHex || item.displayColor || '#f59e0b'};">${slotLabelMap[slot]}</p>
-          <h3 class="font-display text-2xl text-white tracking-wider mb-1">${escapeHtml(item.name)}</h3>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-[9px] tracking-[0.22em] uppercase font-bold" style="color:${item.accentHex || item.displayColor || '#fbbf24'};">BARON ÖZEL · ${slotLabelMap[slot]}</span>
+            ${statusBadge}
+          </div>
+          <h3 class="font-display text-2xl text-white tracking-wider leading-tight mb-1">${escapeHtml(item.name)}</h3>
           <p class="text-xs text-zinc-400 leading-relaxed mb-4 flex-1">${escapeHtml(item.desc)}</p>
-          ${actionBtn}
+          <div class="pt-3 border-t border-white/[0.07]">${actionBtn}</div>
         </div>`;
     };
 
     let topHtml = `
-      <div class="kf-surface p-4 md:p-5 mb-7 border-amber-500/45 bg-gradient-to-r from-amber-950/35 via-[#120d08] to-rose-950/25 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p class="font-mono text-[10px] tracking-[0.35em] text-amber-400 uppercase mb-1">BARONLAR TOP 10 · ZİRVE AYRICALIKLARI</p>
-          <h3 class="font-display text-3xl md:text-4xl text-white tracking-wider leading-none">İLK 3 BARONA ÖZEL KOLEKSİYON</h3>
-          <p class="text-xs text-zinc-400 mt-1">Karma ile satın alınamaz. Liderlik tablosunda ilk 3 sıraya girenler temayı, çerçeveyi ve giriş şovunu anında kuşanır. Herkes önizleyebilir.</p>
+      <div class="rounded-2xl p-5 md:p-6 mb-7 border border-amber-400/35 bg-gradient-to-r from-amber-950/35 via-[#130d16] to-rose-950/25 flex flex-wrap items-center justify-between gap-4 shadow-[0_20px_50px_-24px_rgba(245,158,11,0.35)]">
+        <div class="max-w-2xl">
+          <p class="font-mono text-[10px] tracking-[0.34em] text-amber-300 uppercase mb-1">BARONLAR KÜRSÜSÜ · ZİRVE AYRICALIKLARI</p>
+          <h3 class="font-editorial italic text-3xl md:text-4xl text-white leading-none">İlk 3 Barona Özel Koleksiyon</h3>
+          <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Karma ile satın alınamaz. Liderlik kürsüsünde ilk 3 sıraya çıkanlar temayı, çerçeveyi ve giriş şovunu anında kuşanır; herkes önizleyebilir.</p>
         </div>
-        <div class="bg-black/70 border border-amber-500/40 rounded-lg px-4 py-2.5 text-center shrink-0">
-          <p class="font-mono text-[9px] text-zinc-400 tracking-widest">SENİN SIRAN</p>
-          <p class="font-display text-4xl ${isBaron ? 'text-amber-400' : 'text-zinc-200'} leading-none mt-0.5">${rankStr}</p>
+        <div class="bg-black/65 border border-amber-400/40 rounded-xl px-5 py-3 text-center shrink-0">
+          <p class="font-mono text-[9px] text-zinc-400 tracking-[0.26em] uppercase">SENİN SIRAN</p>
+          <p class="font-display text-4xl ${isBaron ? 'text-amber-300' : 'text-zinc-200'} leading-none mt-0.5">${rankStr}</p>
           <p class="font-mono text-[9px] ${isBaron ? 'text-emerald-400' : 'text-zinc-500'} mt-1">${isBaron ? 'BARON YETKİSİ AKTİF' : (marketUserRank <= 3 ? `BARAJ: ${myMinForRank.toLocaleString('tr-TR')} ⚡` : 'İLK 3 + BARAJ GEREKLİ')}</p>
         </div>
       </div>`;
@@ -3633,25 +3731,23 @@ function renderMarketItems(tab) {
         ? `🔒 BARAJ: ${tier.minKarma.toLocaleString('tr-TR')} ⚡`
         : `🔒 SADECE #${tier.rank} SIRA`;
       topHtml += `
-        <div class="mb-8 pb-7 border-b border-white/10 last:border-b-0 last:mb-0 last:pb-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3.5 py-2.5 rounded-lg border ${tier.borderCls}">
+        <div class="mb-8 pb-7 border-b border-white/[0.08] last:border-b-0 last:mb-0 last:pb-0">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-4 py-3 rounded-xl border ${tier.borderCls}">
             <div>
-              <div class="flex items-center gap-2.5">
-                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-black/70" style="color:${tier.accent};">${tier.badge}</span>
-                <h4 class="font-display text-2xl md:text-3xl text-white tracking-widest leading-none">${tier.title}</h4>
-              </div>
-              <p class="font-mono text-[10px] text-zinc-400 mt-1">${tier.sub}</p>
+              <span class="font-mono text-[9px] font-bold tracking-[0.24em] uppercase" style="color:${tier.accent};">${tier.badge}</span>
+              <h4 class="font-editorial italic text-2xl md:text-3xl text-white leading-tight mt-0.5">${tier.title}</h4>
+              <p class="text-[11px] text-zinc-400 mt-0.5">${tier.sub}</p>
             </div>
-            <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded ${tierUnlocked ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300' : 'bg-black/60 border border-white/10 text-zinc-400'}">${tierUnlocked ? '✓ ERİŞİM AÇIK' : lockText}</span>
+            <span class="font-mono text-[10px] font-bold px-3 py-1 rounded-full ${tierUnlocked ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-300' : 'bg-black/60 border border-white/10 text-zinc-400'}">${tierUnlocked ? '✓ ERİŞİM AÇIK' : lockText}</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${tierItems.map(buildTop3Card).join('')}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${tierItems.map(buildTop3Card).join('')}</div>
         </div>`;
     });
 
-    content.innerHTML = items.length ? topHtml : '<p class="text-center font-mono text-xs text-zinc-500 py-10">Bu filtreye uyan Top 3 ürünü yok.</p>';
+    content.innerHTML = items.length ? topHtml : '<p class="text-center font-mono text-xs text-zinc-500 py-12">Bu filtreye uyan Top 3 ürünü yok.</p>';
     if (window.gsap) {
-      gsap.from(content.querySelectorAll('.kf-surface'), {
-        y: 16, opacity: 0, duration: 0.34, stagger: 0.035, ease: 'power2.out', clearProps: 'transform,opacity'
+      gsap.from(content.querySelectorAll('.kf-boutique-card'), {
+        y: 14, opacity: 0, duration: 0.3, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity'
       });
     }
     return;
@@ -3678,6 +3774,7 @@ function renderMarketItems(tab) {
   };
 
   const items = (karmaMarketItems[tab] || []).filter(filterItem);
+  if (countEl) countEl.textContent = `${items.length} PARÇA`;
   const standardItems = items.filter(i => !i.exclusiveFaction && !i.milestoneReq);
   const milestoneItems = items.filter(i => !!i.milestoneReq);
   const capstoneItems = items.filter(i => !!i.exclusiveFaction);
@@ -3691,46 +3788,44 @@ function renderMarketItems(tab) {
     const owned = isFactionExcl ? capstoneOpen : isMilestoneExcl ? milestoneOpen : !!purchases[item.id];
     const isActive = activeItem === item.id;
     const canAfford = !isExclusive && (marketUserData.infiniteKarma || (marketUserData.karma || 0) >= item.price);
+    const tier = _marketTierMeta(item, isMilestoneExcl, isFactionExcl);
 
     let previewHtml = '';
     if (tab === 'themes') {
       previewHtml = `
-        <div class="h-28 rounded-md border border-white/10 mb-4 p-4 flex flex-col justify-between relative overflow-hidden" style="background:${item.previewGradient};">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[10px] tracking-widest px-2 py-0.5 rounded bg-black/65" style="color:${item.accentHex};border:1px solid ${item.accentHex}55;">${item.tag}</span>
-            <span class="text-2xl">${item.icon}</span>
+        <div class="kf-boutique-stage h-32 p-4 flex flex-col justify-between" style="background:${item.previewGradient};">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}55;">${item.tag}</span>
+            <span class="text-2xl drop-shadow">${item.icon}</span>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} KULLANICI</div>
-            <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="font-mono text-[10px] px-2.5 py-0.5 rounded bg-black/80 hover:bg-white hover:text-black text-white border border-white/25 transition-colors shrink-0">▶ ÖNİZLE</button>
+            <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} ${demoUserNick}</div>
+            <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/75 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer">▶ ÖNİZLE</button>
           </div>
         </div>`;
     } else if (tab === 'frames') {
       previewHtml = `
-        <div class="h-36 rounded-md bg-[#08080c] border border-white/10 mb-4 flex items-center justify-center relative overflow-hidden">
-          <div class="relative w-20 h-20 rounded-lg bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.76);">
+        <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
+          <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
             <svg class="w-10 h-10 text-zinc-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
             <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
           </div>
         </div>`;
     } else if (tab === 'nameEffects') {
-      // REAL LIVE ANIMATED NAMEPLATE PREVIEW WITH USER'S OWN NICK!
       previewHtml = `
-        <div class="h-28 rounded-md bg-[#06060b] border border-white/10 mb-4 px-4 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden">
-          <span class="font-mono text-[9px] text-zinc-500 tracking-[0.28em] uppercase">CANLI NİCK ÖNİZLEME</span>
+        <div class="kf-boutique-stage h-32 bg-[#06050c] px-4 flex flex-col items-center justify-center gap-1.5">
+          <span class="font-mono text-[9px] text-zinc-500 tracking-[0.28em] uppercase">CANLI İSİM AURASI</span>
           <span class="font-display text-4xl tracking-[0.12em] leading-none ${item.cssClass}">${demoUserNick}</span>
         </div>`;
     } else if (tab === 'clickFx') {
-      // INTERACTIVE TAP/CLICK LIVE VFX STAGE!
       previewHtml = `
-        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="h-28 rounded-md bg-[#07070d] border border-white/10 hover:border-white/30 mb-4 flex flex-col items-center justify-center gap-2 relative overflow-hidden cursor-pointer select-none transition-colors">
-          <span class="text-3xl">${item.icon}</span>
-          <span class="font-mono text-[10px] tracking-widest px-3 py-1 rounded bg-white/10 text-white border border-white/15">▶ BURAYA DOKUN & TEST ET</span>
+        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="kf-boutique-stage h-32 bg-[#07060e] hover:border-purple-400/50 flex flex-col items-center justify-center gap-2 cursor-pointer select-none transition-colors">
+          <span class="text-3xl drop-shadow">${item.icon}</span>
+          <span class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-white border border-white/15">▶ DOKUN & TEST ET</span>
         </div>`;
     } else if (tab === 'badges') {
-      // LIVE PROFILE & CHAT BADGE SEAL PREVIEW!
       previewHtml = `
-        <div class="h-28 rounded-md bg-[#07050e] border border-purple-500/20 mb-4 px-4 flex flex-col items-center justify-center gap-2.5 relative overflow-hidden">
+        <div class="kf-boutique-stage h-32 bg-[#07050e] px-4 flex flex-col items-center justify-center gap-2.5">
           <span class="font-mono text-[9px] text-zinc-500 tracking-[0.26em] uppercase">PROFİL & SOHBET MÜHRÜ</span>
           <div class="flex items-center gap-2">
             <span class="font-display text-2xl text-white tracking-wider">${demoUserNick}</span>
@@ -3738,10 +3833,9 @@ function renderMarketItems(tab) {
           </div>
         </div>`;
     } else if (tab === 'chatBubbles') {
-      // LIVE CHAT MESSAGE BUBBLE SKIN PREVIEW!
       previewHtml = `
-        <div class="h-28 rounded-md bg-[#06040b] border border-white/10 mb-4 p-3 flex items-center justify-center relative overflow-hidden">
-          <div class="w-full p-2.5 rounded-lg ${item.cssClass}">
+        <div class="kf-boutique-stage h-32 bg-[#06040b] p-3.5 flex items-center justify-center">
+          <div class="w-full p-2.5 rounded-xl ${item.cssClass}">
             <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
               <span class="font-bold text-white">${item.icon} ${demoUserNick}</span>
               <span class="text-zinc-400">23:59</span>
@@ -3751,9 +3845,9 @@ function renderMarketItems(tab) {
         </div>`;
     } else {
       previewHtml = `
-        <div class="h-28 rounded-md bg-black/75 border border-white/10 mb-4 flex flex-col items-center justify-center gap-2 relative overflow-hidden">
-          <span class="text-4xl">${item.icon}</span>
-          <button type="button" onclick="previewEntranceShow('${item.id}')" class="font-mono text-[10px] tracking-widest px-3 py-1 rounded bg-white/10 hover:bg-white hover:text-black text-white transition-colors">▶ ÖNİZLE</button>
+        <div class="kf-boutique-stage h-32 bg-gradient-to-b from-black/80 to-[#090711] flex flex-col items-center justify-center gap-2.5">
+          <span class="text-4xl drop-shadow-lg">${item.icon}</span>
+          <button type="button" onclick="previewEntranceShow('${item.id}')" class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 hover:bg-white hover:text-black text-white border border-white/20 transition-colors cursor-pointer">▶ ÖNİZLE</button>
         </div>`;
     }
 
@@ -3761,93 +3855,96 @@ function renderMarketItems(tab) {
     if (isMilestoneExcl) {
       if (milestoneOpen) {
         actionBtn = isActive
-          ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-lg">SÖK</button>`
-          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-lg bg-fuchsia-500 text-white hover:bg-fuchsia-400">🏆 KUŞAN (KUPA ÖDÜLÜ)</button>`;
+          ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
+          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-base rounded-xl bg-fuchsia-600 text-white hover:bg-fuchsia-500">🏆 KUŞAN (KUPA ÖDÜLÜ)</button>`;
       } else {
-        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[11px] font-mono tracking-wider !border-fuchsia-500/40 !text-fuchsia-300/85">🔒 ${escapeHtml(item.exclusiveMilestoneLabel)} · SATIN ALINAMAZ</button>`;
+        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[10px] font-mono tracking-wider rounded-xl !border-fuchsia-500/30 !text-fuchsia-300/80">🔒 ${escapeHtml(item.exclusiveMilestoneLabel)} · SATIN ALINAMAZ</button>`;
       }
     } else if (isFactionExcl) {
       if (capstoneOpen) {
         actionBtn = isActive
-          ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-lg">SÖK</button>`
-          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-lg bg-amber-500 text-black hover:bg-amber-400">👑 KUŞAN (AÇIK)</button>`;
+          ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
+          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-base rounded-xl bg-amber-400 text-black hover:bg-amber-300">👑 KUŞAN (AÇIK)</button>`;
       } else {
-        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-xs font-mono tracking-wider !border-amber-600/35 !text-amber-300/80">🔒 ${escapeHtml(item.exclusiveRankLabel)} · SATIN ALINAMAZ</button>`;
+        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[10px] font-mono tracking-wider rounded-xl !border-amber-500/30 !text-amber-300/80">🔒 ${escapeHtml(item.exclusiveRankLabel)} · SATIN ALINAMAZ</button>`;
       }
     } else if (owned) {
       actionBtn = `
-        <div class="flex gap-1.5">
+        <div class="flex gap-2">
           ${isActive
-            ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent flex-1 py-2.5 text-lg">SÖK</button>`
-            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-lg bg-purple-600 text-white hover:bg-purple-500">KUŞAN</button>`}
-          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-base !border-fuchsia-500/40 hover:!border-fuchsia-300">🎁</button>
+            ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent flex-1 py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
+            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-base rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white hover:brightness-110">KUŞAN</button>`}
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-fuchsia-400/60">🎁</button>
         </div>`;
     } else {
       actionBtn = `
-        <div class="flex gap-1.5">
-          <button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn ${canAfford ? 'kf-btn-white' : 'kf-btn-ghost'} flex-1 py-2.5 text-lg">⚡ ${item.price.toLocaleString('tr-TR')} KARMA</button>
-          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-base !border-fuchsia-500/40 hover:!border-fuchsia-300">🎁</button>
+        <div class="flex gap-2">
+          <button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn kf-boutique-price-btn flex-1 py-2.5 text-lg rounded-xl">⚡ ${item.price.toLocaleString('tr-TR')}</button>
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-fuchsia-400/60">🎁</button>
         </div>`;
     }
 
-    let badge = '';
+    let statusPill = '';
     if (isActive) {
-      badge = '<span class="absolute top-3 right-3 z-20 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500 text-black">AKTİF</span>';
+      statusPill = '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500 text-black tracking-wider">AKTİF</span>';
     } else if (isMilestoneExcl) {
-      badge = `<span class="absolute top-3 right-3 z-20 text-[9px] font-mono font-bold px-2 py-0.5 rounded ${milestoneOpen ? 'bg-fuchsia-400 text-black' : 'bg-black/85 border border-fuchsia-500/50 text-fuchsia-300'}">${milestoneOpen ? '🏆 KİLİT AÇIK' : escapeHtml(item.exclusiveMilestoneLabel)}</span>`;
+      statusPill = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider ${milestoneOpen ? 'bg-fuchsia-400 text-black' : 'bg-fuchsia-950/60 border border-fuchsia-500/40 text-fuchsia-300'}">${milestoneOpen ? '🏆 AÇIK' : escapeHtml(item.exclusiveMilestoneLabel)}</span>`;
     } else if (isFactionExcl) {
-      badge = `<span class="absolute top-3 right-3 z-20 text-[9px] font-mono font-bold px-2 py-0.5 rounded ${capstoneOpen ? 'bg-amber-400 text-black' : 'bg-black/85 border border-amber-500/50 text-amber-400'}">${capstoneOpen ? '👑 KİLİT AÇIK' : escapeHtml(item.exclusiveRankLabel)}</span>`;
+      statusPill = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider ${capstoneOpen ? 'bg-amber-400 text-black' : 'bg-amber-950/60 border border-amber-500/40 text-amber-300'}">${capstoneOpen ? '👑 AÇIK' : escapeHtml(item.exclusiveRankLabel)}</span>`;
     } else if (owned) {
-      badge = '<span class="absolute top-3 right-3 z-20 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-500 text-white">SAHİPSİN</span>';
+      statusPill = '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-500/25 border border-purple-400/50 text-purple-200 tracking-wider">SAHİPSİN</span>';
     }
 
+    const cardExtraCls = isActive
+      ? 'is-equipped'
+      : isMilestoneExcl ? 'is-milestone' : isFactionExcl ? 'is-baron' : '';
+
     return `
-      <div class="kf-surface p-4 flex flex-col relative ${isActive ? '!border-emerald-500/60' : isMilestoneExcl ? '!border-fuchsia-500/45 bg-fuchsia-950/15' : isFactionExcl ? '!border-amber-600/40 bg-amber-950/10' : owned ? '!border-purple-500/40' : ''}">
-        ${badge}
+      <div class="kf-boutique-card ${cardExtraCls}">
         ${previewHtml}
-        <h3 class="font-display text-2xl text-white tracking-wider mb-1">${escapeHtml(item.name)}</h3>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-mono text-[9px] tracking-[0.22em] uppercase font-bold ${tier.cls}">${tier.label}</span>
+          ${statusPill}
+        </div>
+        <h3 class="font-display text-2xl text-white tracking-wider leading-tight mb-1">${escapeHtml(item.name)}</h3>
         <p class="text-xs text-zinc-400 leading-relaxed mb-4 flex-1">${escapeHtml(item.desc)}</p>
-        ${actionBtn}
+        <div class="pt-3 border-t border-white/[0.07]">${actionBtn}</div>
       </div>
     `;
   };
 
   let html = standardItems.length
-    ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${standardItems.map(buildCard).join('')}</div>`
-    : ((!capstoneItems.length && !milestoneItems.length) ? '<p class="text-center font-mono text-xs text-zinc-500 py-10 kf-surface">Bu arama / filtreyle eşleşen ürün bulunamadı.</p>' : '');
+    ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${standardItems.map(buildCard).join('')}</div>`
+    : ((!capstoneItems.length && !milestoneItems.length) ? '<p class="text-center font-mono text-xs text-zinc-500 py-12 rounded-2xl border border-dashed border-white/10 bg-black/25">Bu arama veya filtreyle eşleşen parça bulunamadı.</p>' : '');
 
   if (milestoneItems.length) {
     html += `
-      <div class="mt-9 pt-7 border-t border-fuchsia-500/35">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <div>
-            <h3 class="font-display text-3xl text-fuchsia-300 tracking-widest leading-none">🏆 KUPA VİTRİNİ BAŞARIM ÖDÜLLERİ</h3>
-            <p class="font-mono text-[11px] text-zinc-400 mt-1">SATIN ALINAMAZ — KUPA VİTRİNİNDE İLGİLİ BAŞARIM EŞİĞİNE ULAŞANLARA ÜCRETSİZ AÇILIR</p>
-          </div>
+      <div class="mt-9 pt-7 border-t border-fuchsia-500/25">
+        <div class="mb-5">
+          <p class="font-mono text-[10px] tracking-[0.3em] text-fuchsia-300 uppercase mb-0.5">KUPA VİTRİNİ EŞİK ÖDÜLLERİ · SATIN ALINAMAZ</p>
+          <h3 class="font-editorial italic text-3xl text-white leading-none">Başarım Mirası Koleksiyonu</h3>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${milestoneItems.map(buildCard).join('')}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${milestoneItems.map(buildCard).join('')}</div>
       </div>
     `;
   }
 
   if (capstoneItems.length) {
     html += `
-      <div class="mt-9 pt-7 border-t border-amber-500/30">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <div>
-            <h3 class="font-display text-3xl text-amber-400 tracking-widest leading-none">👑 SON SEVİYE (1M KARMA) EFSANEVİ ÖDÜLLER</h3>
-            <p class="font-mono text-[11px] text-zinc-400 mt-1">SATIN ALINAMAZ — YALNIZCA İLGİLİ YOLUN 1.000.000 KARMA ZİRVESİNE ULAŞANLARA AÇILIR</p>
-          </div>
+      <div class="mt-9 pt-7 border-t border-amber-500/25">
+        <div class="mb-5">
+          <p class="font-mono text-[10px] tracking-[0.3em] text-amber-300 uppercase mb-0.5">1.000.000 KARMA · FRAKSİYON ZİRVE EŞYALARI</p>
+          <h3 class="font-editorial italic text-3xl text-white leading-none">Yol Zirvesi Efsaneleri</h3>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${capstoneItems.map(buildCard).join('')}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${capstoneItems.map(buildCard).join('')}</div>
       </div>
     `;
   }
 
   content.innerHTML = html;
   if (window.gsap) {
-    gsap.from(content.querySelectorAll('.kf-surface'), {
-      y: 18, opacity: 0, duration: 0.36, stagger: 0.035, ease: 'power2.out', clearProps: 'transform,opacity'
+    gsap.from(content.querySelectorAll('.kf-boutique-card'), {
+      y: 14, opacity: 0, duration: 0.3, stagger: 0.025, ease: 'power2.out', clearProps: 'transform,opacity'
     });
   }
 }
@@ -5391,7 +5488,17 @@ window._adminSelectTarget = function(exactKey, displayNick) {
   }
 };
 
+function switchAdminTab(tab) {
+  ['karma', 'ban', 'yetki'].forEach(k => {
+    const pane = document.getElementById('admin-pane-' + k);
+    const btn = document.getElementById('admin-tab-' + k);
+    if (pane) pane.classList.toggle('hidden', k !== tab);
+    if (btn) btn.classList.toggle('active', k === tab);
+  });
+}
+
 function openAdminPanel() {
+  switchAdminTab('karma');
   database.ref('kullanicilar').once('value').then(snap => {
     let html = '';
     snap.forEach(child => {

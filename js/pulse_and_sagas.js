@@ -575,10 +575,11 @@ window.loadMovieClubRating = function(item, type = 'movie') {
   Promise.all([
     database.ref(`hizli_puanlar/${movieId}`).once('value'),
     database.ref(`yeralti_incelemeler/${movieId}`).once('value')
-  ]).then(([qSnap, rSnap]) => {
+  ]).then(async ([qSnap, rSnap]) => {
     if (!_quickRatingMovieCtx || String(_quickRatingMovieCtx.id) !== movieId) return;
 
     const byUser = new Map();
+    const memberEntry = new Map(); // safeKey -> { nick, score, watched }
     let myQuickScore = 0;
 
     if (qSnap.exists()) {
@@ -588,6 +589,7 @@ window.loadMovieClubRating = function(item, type = 'movie') {
         const sc = Math.max(1, Math.min(5, Math.round(Number(v.score) || 0)));
         if (sc >= 1 && sc <= 5) {
           byUser.set(c.key, sc);
+          memberEntry.set(c.key, { safeKey: c.key, nick: v.nick || c.key.replace(/_/g, '.'), score: sc, watched: true });
           if (c.key === mySafe) myQuickScore = sc;
         }
       });
@@ -600,10 +602,36 @@ window.loadMovieClubRating = function(item, type = 'movie') {
         const sc = Math.max(1, Math.min(5, Math.round(Number(rv.score) || 0)));
         if (uKey && sc >= 1 && sc <= 5) {
           byUser.set(uKey, sc);
+          memberEntry.set(uKey, { safeKey: uKey, nick: rv.author || uKey.replace(/_/g, '.'), score: sc, watched: true, hasReview: true });
           if (uKey === mySafe && !myQuickScore) myQuickScore = sc;
         }
       });
     }
+
+    // Also pull club members who watched this movie (>= 2 min) & grab avatars from cache
+    const avatarBySafe = new Map();
+    const scanMemberObj = (safeKey, nick, uData) => {
+      if (!uData || (uData.banned && uData.banned.active)) return;
+      avatarBySafe.set(safeKey, uData.pp || getAvatar(nick));
+      const h = uData.history && (uData.history[`tmdb_${movieId}`] || uData.history[movieId]);
+      const isValidWatch = h && !(typeof h.durationWatchedSec === 'number' && h.durationWatchedSec > 0 && h.durationWatchedSec < 120);
+      if (isValidWatch && !memberEntry.has(safeKey)) {
+        memberEntry.set(safeKey, { safeKey, nick, score: 0, watched: true });
+      }
+    };
+
+    if (typeof _allMembersCache !== 'undefined' && Array.isArray(_allMembersCache) && _allMembersCache.length) {
+      _allMembersCache.forEach(m => scanMemberObj(m.safeKey || toSafeNick(m.nick), m.nick, m.data));
+    } else {
+      try {
+        const uSnap = await database.ref('kullanicilar').once('value');
+        if (uSnap.exists()) {
+          uSnap.forEach(c => scanMemberObj(c.key, c.key.replace(/_/g, '.'), c.val()));
+        }
+      } catch (e) {}
+    }
+
+    if (!_quickRatingMovieCtx || String(_quickRatingMovieCtx.id) !== movieId) return;
 
     const totalVotes = byUser.size;
     let sum = 0;
@@ -626,6 +654,31 @@ window.loadMovieClubRating = function(item, type = 'movie') {
       return `<button type="button" onclick="submitQuickMovieRating(${st})" data-qstar="${st}" class="kf-quick-star text-2xl leading-none transition-transform hover:scale-125 cursor-pointer ${filled ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.55)]' : 'text-zinc-600 hover:text-amber-300'}" title="${st}/5 Yıldız ver">★</button>`;
     }).join('');
 
+    // Build "Kulüpten Kimler İzledi / Kaç Verdi?" compact avatar strip
+    const roster = Array.from(memberEntry.values()).sort((a, b) => (b.score - a.score) || a.nick.localeCompare(b.nick));
+    const rosterHtml = roster.length
+      ? `<div class="w-full pt-2.5 mt-2 border-t border-white/10 flex flex-wrap items-center gap-1.5">
+           <span class="font-mono text-[9px] tracking-[0.22em] text-zinc-400 uppercase mr-1">KULÜPTEN İZLEYENLER (${roster.length}):</span>
+           ${roster.slice(0, 12).map(m => {
+             const pp = avatarBySafe.get(m.safeKey) || getAvatar(m.nick);
+             const pillCls = m.score >= 4
+               ? 'bg-amber-500/12 border-amber-400/40 text-amber-200 hover:border-amber-300'
+               : m.score === 3
+                 ? 'bg-white/[0.05] border-white/15 text-zinc-200 hover:border-purple-400'
+                 : m.score > 0
+                   ? 'bg-rose-500/12 border-rose-400/40 text-rose-200 hover:border-rose-300'
+                   : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200 hover:border-emerald-300';
+             const tag = m.score > 0 ? `★${m.score}${m.hasReview ? ' ✍️' : ''}` : '👁️';
+             return `<button type="button" onclick="openProfilePage('${escapeAttr(m.nick)}')" title="${escapeAttr(m.nick)} profilini aç" class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[10px] font-mono transition-colors cursor-pointer ${pillCls}">
+               <img src="${escapeAttr(pp)}" onerror="this.src='${getAvatar(m.nick)}'" class="w-4 h-4 rounded-full object-cover bg-zinc-900 shrink-0" />
+               <span class="text-white font-semibold max-w-[92px] truncate">${escapeHtml(m.nick)}</span>
+               <span class="font-bold">${tag}</span>
+             </button>`;
+           }).join('')}
+           ${roster.length > 12 ? `<span class="font-mono text-[10px] text-zinc-500">+${roster.length - 12} kişi</span>` : ''}
+         </div>`
+      : '';
+
     bar.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 w-full">
         ${avgBadgeHtml}
@@ -634,7 +687,8 @@ window.loadMovieClubRating = function(item, type = 'movie') {
           <div class="flex items-center gap-0.5">${starsHtml}</div>
           ${!myQuickScore ? `<span class="font-mono text-[9px] text-emerald-400 hidden sm:inline">+25 ⚡</span>` : ''}
         </div>
-      </div>`;
+      </div>
+      ${rosterHtml}`;
   }).catch(() => {
     bar.innerHTML = '';
   });
@@ -957,8 +1011,8 @@ window.openSagaCollectionsModal = function(initialFilter = 'all') {
         <button onclick="closeBackdropModal('saga-collections-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
           <div>
-            <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300 uppercase mb-1">KRONOLOJİK EVRENLER · YÖNETMEN MARATONLARI · +3.000 ⚡ ÖDÜL</p>
-            <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">📚 SERİ <span class="text-purple-400">KOLEKSİYONLARI</span></h2>
+            <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">KRONOLOJİK EVRENLER · YÖNETMEN MARATONLARI · +3.000 ⚡</p>
+            <h2 class="font-editorial italic text-4xl text-white leading-none">Seri Koleksiyonları</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1.5" id="saga-filter-bar"></div>
         </div>
@@ -1200,9 +1254,9 @@ window.openAdminCreateSagaModal = function() {
     el.innerHTML = `
       <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 max-h-[90vh] flex flex-col border-emerald-500/40">
         <button onclick="closeBackdropModal('admin-saga-builder-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <div class="border-b border-white/10 pb-3 mb-4 pr-10 shrink-0">
-          <p class="font-mono text-[10px] tracking-[0.3em] text-emerald-400 uppercase">ADMİN KÜRATÖR STÜDYOSU</p>
-          <h2 class="font-display text-3xl text-white tracking-widest leading-none">YENİ SERİ KOLEKSİYONU KUR</h2>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-emerald-400 uppercase mb-1">ADMİN KÜRATÖR STÜDYOSU</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Yeni Seri Koleksiyonu Kur</h2>
         </div>
 
         <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-3">

@@ -35,8 +35,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w21" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w21" />
+  <link rel="stylesheet" href="css/style.css?v=2026w22" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w22" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -275,7 +275,10 @@
   <div id="follow-list-modal" class="kf-modal-backdrop z-[4000] hidden" onclick="if(event.target===this) closeFollowList()">
     <div class="kf-modal-panel w-full max-w-sm mx-4 p-6 max-h-[80vh] flex flex-col">
       <button onclick="closeFollowList()" class="kf-icon-btn absolute top-4 right-4 !w-8 !h-8">✕</button>
-      <h2 id="follow-list-title" class="font-display text-3xl text-white tracking-widest mb-4 border-b border-white/10 pb-2">LİSTE</h2>
+      <div class="border-b border-white/10 pb-3 mb-4 pr-8">
+        <p class="font-mono text-[9px] tracking-[0.3em] text-fuchsia-300 uppercase mb-0.5">KULÜP BAĞLANTILARI</p>
+        <h2 id="follow-list-title" class="font-editorial italic text-3xl text-white leading-none">Liste</h2>
+      </div>
       <div id="follow-list-content" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin space-y-2 pr-1"></div>
     </div>
   </div>
@@ -284,7 +287,8 @@
   <div id="collection-view-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeCollectionView()">
     <div class="kf-modal-panel w-full max-w-5xl mx-4 p-7 max-h-[88vh] flex flex-col">
       <button onclick="closeCollectionView()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <h2 id="cv-title" class="font-display text-4xl text-white tracking-widest mb-2">ARŞİV</h2>
+      <p class="font-mono text-[10px] tracking-[0.32em] text-amber-300 uppercase mb-1">ORTAK FİLM ARŞİVİ</p>
+      <h2 id="cv-title" class="font-editorial italic text-4xl text-white leading-none mb-2 pr-10">Arşiv</h2>
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
         <p id="cv-partners" class="font-mono text-xs text-zinc-400 uppercase"></p>
         <div id="cv-actions"></div>
@@ -413,10 +417,10 @@
       <button onclick="closeProfileTrophiesModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
         <div>
-          <h2 id="ptm-title" class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">🏆 KUPA VİTRİNİ</h2>
-          <p class="font-mono text-[10px] sm:text-xs text-zinc-400 mt-1">ÜYENİN KALICI BAŞARIM KOLEKSİYONU</p>
+          <p class="font-mono text-[10px] tracking-[0.34em] text-purple-300 uppercase mb-1">KALICI BAŞARIM KOLEKSİYONU</p>
+          <h2 id="ptm-title" class="font-editorial italic text-4xl text-white leading-none">Kupa Vitrini</h2>
         </div>
-        <div class="bg-black/60 border border-purple-500/35 rounded-lg px-4 py-1.5 font-mono text-xs text-purple-200 self-start sm:self-auto">
+        <div class="bg-black/60 border border-purple-400/35 rounded-full px-4 py-1.5 font-mono text-xs text-purple-200 self-start sm:self-auto">
           AÇILAN: <strong id="ptm-count" class="text-fuchsia-300">0 / 82</strong>
         </div>
       </div>
@@ -437,14 +441,14 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2026w21"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w21"></script>
-  <script src="js/profile.js?v=2026w21"></script>
-  <script src="js/wrapped.js?v=2026w21"></script>
-  <script src="js/features.js?v=2026w21"></script>
-  <script src="js/cinema_studio.js?v=2026w21"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w21"></script>
-  <script src="js/memes_and_qol.js?v=2026w21"></script>
-  <script src="js/veto_and_diary.js?v=2026w21"></script>
+  <script src="js/core.js?v=2026w22"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w22"></script>
+  <script src="js/profile.js?v=2026w22"></script>
+  <script src="js/wrapped.js?v=2026w22"></script>
+  <script src="js/features.js?v=2026w22"></script>
+  <script src="js/cinema_studio.js?v=2026w22"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w22"></script>
+  <script src="js/memes_and_qol.js?v=2026w22"></script>
+  <script src="js/veto_and_diary.js?v=2026w22"></script>
 </body>
 </html>

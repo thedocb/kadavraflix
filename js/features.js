@@ -50,9 +50,9 @@ window.openClubHubModal = function() {
     el.innerHTML = `
       <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-7 border-white/15">
         <button onclick="closeBackdropModal('club-hub-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <div class="border-b border-white/10 pb-3.5 mb-5 pr-10">
-          <p class="font-mono text-[10px] tracking-[0.35em] text-zinc-400 uppercase mb-1">KADAVRAFLIX · OYUNLAR, SEÇKİLER & ETKİNLİKLER</p>
-          <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">ETKİNLİK <span class="text-purple-400">MERKEZİ</span></h2>
+        <div class="border-b border-white/10 pb-4 mb-5 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">KADAVRAFLIX · OYUNLAR, SEÇKİLER & ETKİNLİKLER</p>
+          <h2 class="font-editorial italic text-4xl text-white leading-none">Etkinlik Merkezi</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button type="button" onclick="closeBackdropModal('club-hub-modal'); openCineQuizModal()" class="kf-surface p-4 text-left hover:border-sky-400/60 transition-all group cursor-pointer">
@@ -124,11 +124,11 @@ function _ensureCineQuizModal() {
   el.innerHTML = `
     <div class="kf-modal-panel w-full max-w-2xl mx-4 p-5 sm:p-7 max-h-[92dvh] flex flex-col border-sky-500/40">
       <button onclick="closeCineQuizModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-      <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
-        <p class="font-mono text-[10px] tracking-[0.35em] text-sky-400 uppercase mb-1">GÜNLÜK SİNEMA BİLGİ YARIŞMASI</p>
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-sky-400 uppercase mb-1">GÜNLÜK SİNEMA BİLGİ YARIŞMASI · +3.500 ⚡</p>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">🧩 KAREDEN <span class="text-sky-400">FİLM BİL</span></h2>
-          <span id="quiz-progress-badge" class="font-mono text-xs px-2.5 py-1 rounded bg-sky-950/60 border border-sky-400/40 text-sky-200">HAZIRLANIYOR</span>
+          <h2 class="font-editorial italic text-4xl text-white leading-none">Kareden Film Bil</h2>
+          <span id="quiz-progress-badge" class="font-mono text-xs px-3 py-1 rounded-full bg-sky-950/60 border border-sky-400/40 text-sky-200">HAZIRLANIYOR</span>
         </div>
       </div>
       <div id="cine-quiz-body" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-4"></div>
@@ -425,9 +425,9 @@ function _ensureRouletteModal() {
   el.innerHTML = `
     <div class="kf-modal-panel w-full max-w-2xl mx-4 p-5 sm:p-7 max-h-[92dvh] flex flex-col border-fuchsia-500/45">
       <button onclick="closeFilmRouletteModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-      <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
-        <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-400 uppercase mb-1">KARARSIZLIĞA SON · SİNEMATİK SLOT</p>
-        <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">🎰 NE İZLESEK? <span class="text-fuchsia-400">FİLM RULETİ</span></h2>
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">KARARSIZLIĞA SON · SİNEMATİK ÇARK</p>
+        <h2 class="font-editorial italic text-4xl text-white leading-none">Film Ruleti</h2>
       </div>
       <div class="space-y-3 mb-4 shrink-0">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -623,8 +623,8 @@ function _ensureArenaModal() {
       <button onclick="closeArenaModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
       <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
         <div>
-          <p class="font-mono text-[10px] tracking-[0.35em] text-amber-400 uppercase mb-1">HAFTALIK 8'Lİ ELEME TURNUVASI · VIP OYU 2X</p>
-          <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">⚔️ KADAVRA <span class="text-amber-400">ARENA</span></h2>
+          <p class="font-mono text-[10px] tracking-[0.34em] text-amber-300 uppercase mb-1">HAFTALIK 8'Lİ ELEME TURNUVASI · VIP OYU 2X</p>
+          <h2 class="font-editorial italic text-4xl text-white leading-none">Kadavra Arena</h2>
         </div>
         <div id="arena-admin-controls" class="hidden flex flex-wrap gap-2">
           <button type="button" onclick="arenaAdminAdvanceStage()" class="kf-btn px-3.5 py-1.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white">⏭️ TURU İLERLET</button>
@@ -1008,10 +1008,12 @@ function _ensureTipAndGiftModals() {
     el.className = 'kf-modal-backdrop z-[5500] hidden';
     el.onclick = (e) => { if (e.target === el) closeTipModal(); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-md mx-4 p-6 border-amber-500/45">
-        <button onclick="closeTipModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <p class="font-mono text-[10px] tracking-[0.35em] text-amber-400 uppercase mb-1">KULÜP İÇİ TRANSFER · GÜNLÜK LİMİT 50.000 ⚡</p>
-        <h2 class="font-display text-3xl text-white tracking-widest leading-none mb-4">⚡ KARMA <span class="text-amber-400">BAHŞİŞİ</span></h2>
+      <div class="kf-modal-panel w-full max-w-md mx-4 p-6 md:p-7 border-amber-500/35">
+        <button onclick="closeTipModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-amber-300 uppercase mb-1">KULÜP İÇİ TRANSFER · GÜNLÜK LİMİT 50K ⚡</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Karma Bahşişi</h2>
+        </div>
         <div class="space-y-3">
           <div class="bg-black/50 border border-white/10 rounded-lg px-3.5 py-2.5 flex items-center justify-between font-mono text-xs">
             <span class="text-zinc-400">ALICI:</span>
@@ -1040,10 +1042,12 @@ function _ensureTipAndGiftModals() {
     el.className = 'kf-modal-backdrop z-[5500] hidden';
     el.onclick = (e) => { if (e.target === el) closeGiftCosmeticModal(); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 border-fuchsia-500/45">
-        <button onclick="closeGiftCosmeticModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-400 uppercase mb-1">KARA BORSA · DOSTUNA JEST YAP</p>
-        <h2 class="font-display text-3xl text-white tracking-widest leading-none mb-4">🎁 KOZMETİK <span class="text-fuchsia-400">HEDİYE ET</span></h2>
+      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-fuchsia-500/35">
+        <button onclick="closeGiftCosmeticModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KARA BORSA · DOSTUNA JEST YAP</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Kozmetik Hediye Et</h2>
+        </div>
         <div class="space-y-3">
           <div>
             <label class="font-mono text-[10px] text-zinc-400 uppercase block mb-1">HEDİYE EDİLECEK ÜYE</label>
@@ -1250,8 +1254,8 @@ function _ensureCuratedListsModals() {
         <button onclick="closeCuratedListsModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
           <div>
-            <p class="font-mono text-[10px] tracking-[0.35em] text-purple-400 uppercase mb-1">LETTERBOXD TARZI KÜRATÖR VİTRİNİ</p>
-            <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">📼 KULÜP <span class="text-purple-400">SEÇKİLERİ</span></h2>
+            <p class="font-mono text-[10px] tracking-[0.34em] text-purple-300 uppercase mb-1">LETTERBOXD TARZI KÜRATÖR VİTRİNİ</p>
+            <h2 class="font-editorial italic text-4xl text-white leading-none">Kulüp Seçkileri</h2>
           </div>
           <button type="button" onclick="openCreateListModal()" class="kf-btn kf-btn-primary px-4 py-2 text-sm">+ YENİ SEÇKİ OLUŞTUR</button>
         </div>
@@ -1273,9 +1277,12 @@ function _ensureCuratedListsModals() {
     el.className = 'kf-modal-backdrop z-[5520] hidden';
     el.onclick = (e) => { if (e.target === el) closeCreateListModal(); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 max-h-[92dvh] flex flex-col border-fuchsia-500/45">
-        <button onclick="closeCreateListModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <h2 class="font-display text-3xl text-white tracking-widest mb-4 pr-10 shrink-0">📼 YENİ FİLM <span class="text-fuchsia-400">SEÇKİSİ</span></h2>
+      <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 md:p-7 max-h-[92dvh] flex flex-col border-fuchsia-500/35">
+        <button onclick="closeCreateListModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
+          <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KİŞİSEL KÜRATÖR LİSTESİ</p>
+          <h2 class="font-editorial italic text-3xl text-white leading-none">Yeni Film Seçkisi</h2>
+        </div>
         <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-3.5">
           <input type="text" id="cl-title-inp" maxlength="64" placeholder="Liste Adı (Örn: Gece 3'te İzlenecek Distopyalar)" class="kf-input text-xs" />
           <textarea id="cl-desc-inp" rows="2" maxlength="220" placeholder="Kısa açıklama (Bu seçkinin ruhu nedir?)" class="kf-input text-xs resize-none"></textarea>

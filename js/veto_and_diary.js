@@ -64,7 +64,7 @@ function _renderVetoLobby() {
   body.innerHTML = `
     <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
       <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">2–8 KİŞİLİK KARAR MEKANİZMASI · ADAY AT · VETO ET · SEANS AÇ</p>
-      <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">🎯 ORTAK FİLM <span class="text-fuchsia-400">ÇEKİLİŞİ</span></h2>
+      <h2 class="font-editorial italic text-4xl text-white leading-none">Ortak Film Çekilişi</h2>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5 shrink-0">
@@ -736,7 +736,7 @@ window.openWatchDiaryModal = function() {
         <button onclick="closeBackdropModal('watch-diary-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
           <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KRONOLOJİK SİNEMA TAKVİMİ</p>
-          <h2 id="wd-modal-title" class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">📝 İZLEME GÜNLÜĞÜ</h2>
+          <h2 id="wd-modal-title" class="font-editorial italic text-4xl text-white leading-none">İzleme Günlüğü</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4 shrink-0">
           <input type="text" id="wd-search" oninput="_renderWatchDiaryArchiveList()" placeholder="Günlükte ara..." class="kf-input !py-1.5 !text-xs" />

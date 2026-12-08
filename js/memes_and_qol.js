@@ -407,6 +407,91 @@ document.addEventListener('keydown', (e) => {
    ========================================================================== */
 
 window._kdfClubAvgMap = {};
+window._kdfClubRatedItems = [];
+let _clubRatedSortMode = 'top';
+
+window.setClubRatedSort = function(mode) {
+  _clubRatedSortMode = mode === 'recent' ? 'recent' : 'top';
+  const topBtn = document.getElementById('club-rated-sort-top');
+  const recBtn = document.getElementById('club-rated-sort-recent');
+  const activeCls = 'px-2.5 py-1 rounded font-mono text-[10px] font-bold bg-purple-600/35 border border-purple-400/60 text-white cursor-pointer';
+  const idleCls = 'px-2.5 py-1 rounded font-mono text-[10px] text-zinc-400 hover:text-white border border-transparent cursor-pointer';
+  if (topBtn) topBtn.className = _clubRatedSortMode === 'top' ? activeCls : idleCls;
+  if (recBtn) recBtn.className = _clubRatedSortMode === 'recent' ? activeCls : idleCls;
+  renderClubRatedShelf();
+};
+
+window.renderClubRatedShelf = async function() {
+  const section = document.getElementById('club-rated-section');
+  const row = document.getElementById('club-rated-row');
+  if (!section || !row || typeof createMediaCard !== 'function') return;
+
+  const list = [...(window._kdfClubRatedItems || [])];
+  if (!list.length) {
+    section.classList.add('hidden');
+    return;
+  }
+
+  if (_clubRatedSortMode === 'recent') {
+    list.sort((a, b) => (b.latestTs - a.latestTs) || (b.avgNum - a.avgNum));
+  } else {
+    list.sort((a, b) => (b.avgNum - a.avgNum) || (b.count - a.count) || (b.latestTs - a.latestTs));
+  }
+
+  const topSlice = list.slice(0, 18);
+
+  // Hydrate missing posters or titles once from TMDB
+  if (typeof tmdb === 'function') {
+    const needsMeta = topSlice.filter(it => !it.poster_path || !it.title);
+    if (needsMeta.length) {
+      await Promise.all(needsMeta.slice(0, 8).map(async (it) => {
+        try {
+          const det = await tmdb(`/${it.media_type === 'tv' ? 'tv' : 'movie'}/${it.id}`);
+          if (det) {
+            if (!it.poster_path && det.poster_path) it.poster_path = det.poster_path;
+            if (!it.title) it.title = det.title || det.name || '';
+            if (!it.release_date) it.release_date = det.release_date || det.first_air_date || '';
+            if (!it.vote_average && det.vote_average) it.vote_average = det.vote_average;
+          }
+        } catch (e) {}
+      }));
+    }
+  }
+
+  const valid = topSlice.filter(it => !!it.poster_path);
+  if (!valid.length) {
+    section.classList.add('hidden');
+    return;
+  }
+
+  section.classList.remove('hidden');
+  row.innerHTML = '';
+  valid.forEach(item => {
+    const scoreCls = item.avgNum >= 4.2
+      ? 'bg-amber-500/90 text-black border-amber-300'
+      : item.avgNum >= 3.0
+        ? 'bg-purple-600/90 text-white border-purple-300/60'
+        : 'bg-rose-700/90 text-white border-rose-400/60';
+    const topLeft = `<span class="absolute top-2 left-2 z-20 px-2 py-0.5 rounded border font-mono text-[10px] font-extrabold shadow-lg ${scoreCls}">★ ${escapeHtml(item.avg)} · ${item.count} OY</span>`;
+    const card = createMediaCard(
+      {
+        id: item.id,
+        title: item.title,
+        name: item.title,
+        poster_path: item.poster_path,
+        vote_average: item.vote_average || 0,
+        release_date: item.release_date || ''
+      },
+      item.media_type || 'movie',
+      { topLeftBadge: topLeft }
+    );
+    card.addEventListener('click', () => {
+      if (typeof openModal === 'function') openModal(item, item.media_type || 'movie');
+    });
+    row.appendChild(card);
+  });
+  if (typeof setupSliders === 'function') setupSliders();
+};
 
 window.initClubAvgCache = function() {
   Promise.all([
@@ -414,6 +499,15 @@ window.initClubAvgCache = function() {
     database.ref('yeralti_incelemeler').once('value')
   ]).then(([qSnap, rSnap]) => {
     const perMovie = {};
+    const metaByMovie = {};
+    const touchMeta = (mId, title, poster, mType, ts) => {
+      const cur = metaByMovie[mId] || { id: Number(mId) || mId, title: '', poster_path: '', media_type: 'movie', latestTs: 0 };
+      if (title && !cur.title) cur.title = title;
+      if (poster && !cur.poster_path) cur.poster_path = poster;
+      if (mType) cur.media_type = mType;
+      if (ts && ts > cur.latestTs) cur.latestTs = ts;
+      metaByMovie[mId] = cur;
+    };
     const addScore = (mId, uKey, sc) => {
       if (!mId || !uKey || sc < 1 || sc > 5) return;
       if (!perMovie[mId]) perMovie[mId] = {};
@@ -421,29 +515,43 @@ window.initClubAvgCache = function() {
     };
     if (qSnap.exists()) {
       qSnap.forEach(mNode => {
+        const mId = String(mNode.key);
         mNode.forEach(uNode => {
           const v = uNode.val();
-          if (v && v.score) addScore(String(mNode.key), uNode.key, Math.round(Number(v.score)));
+          if (v && v.score) {
+            addScore(mId, uNode.key, Math.round(Number(v.score)));
+            touchMeta(mId, v.movieTitle, v.moviePoster, v.mediaType, Number(v.ts) || 0);
+          }
         });
       });
     }
     if (rSnap.exists()) {
       rSnap.forEach(mNode => {
+        const mId = String(mNode.key);
         mNode.forEach(rNode => {
           const rv = rNode.val();
-          if (rv && rv.score) addScore(String(mNode.key), rv.authorSafe || toSafeNick(rv.author), Math.round(Number(rv.score)));
+          if (rv && rv.score) {
+            addScore(mId, rv.authorSafe || toSafeNick(rv.author), Math.round(Number(rv.score)));
+            touchMeta(mId, rv.movieTitle, rv.moviePoster, rv.mediaType, Number(rv.timestamp) || 0);
+          }
         });
       });
     }
     const out = {};
+    const ratedArr = [];
     Object.entries(perMovie).forEach(([mId, uMap]) => {
       const vals = Object.values(uMap);
       if (vals.length) {
-        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-        out[mId] = { avg: avg.toFixed(1), count: vals.length };
+        const avgNum = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const avg = avgNum.toFixed(1);
+        out[mId] = { avg, count: vals.length };
+        const meta = metaByMovie[mId] || { id: Number(mId) || mId, title: '', poster_path: '', media_type: 'movie', latestTs: 0 };
+        ratedArr.push({ ...meta, avg, avgNum, count: vals.length });
       }
     });
     window._kdfClubAvgMap = out;
+    window._kdfClubRatedItems = ratedArr;
+    renderClubRatedShelf();
   }).catch(() => {});
 };
 
