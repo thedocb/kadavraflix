@@ -530,14 +530,19 @@ function _renderGraveyardModal() {
   const me = getCurrentUser();
   const mySafe = me ? toSafeNick(me) : '';
   const isAdm = isAdminUser(me);
-  const list = _graveyardCache;
+  const q = (document.getElementById('graveyard-search-input')?.value || '').trim().toLowerCase();
+  const list = q
+    ? _graveyardCache.filter(g => (g.nick || '').toLowerCase().includes(q) || (g.reason || '').toLowerCase().includes(q) || (g.epitaph || '').toLowerCase().includes(q))
+    : _graveyardCache;
 
   if (statsEl) {
-    statsEl.textContent = `${list.length} FİŞİ ÇEKİLEN RUH`;
+    statsEl.textContent = `${_graveyardCache.length} FİŞİ ÇEKİLEN RUH`;
   }
 
   if (!list.length) {
-    grid.innerHTML = `
+    grid.innerHTML = q
+      ? `<p class="col-span-full py-12 text-center font-mono text-xs text-zinc-500">“${escapeHtml(q)}” ile eşleşen mezar taşı bulunamadı.</p>`
+      : `
       <div class="col-span-full py-16 px-6 text-center rounded-2xl border border-dashed border-white/15 bg-black/40">
         <div class="text-5xl mb-3 opacity-80">🪦</div>
         <p class="font-editorial italic text-3xl text-zinc-200">Mezarlık şu an sessiz ve bomboş.</p>
@@ -625,8 +630,14 @@ window.openGraveyardModal = function() {
           </div>
         </div>
 
-        <!-- Press F HUD Banner -->
-        <div id="graveyard-f-hud" class="pointer-events-none flex justify-center mb-2 transition-all duration-300 opacity-0 scale-90 min-h-[28px] shrink-0 relative z-10"></div>
+        <!-- Press F HUD Banner + Search -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 mb-3 shrink-0 relative z-10">
+          <div class="relative flex-1 max-w-sm">
+            <input type="text" id="graveyard-search-input" oninput="_renderGraveyardModal()" placeholder="Mezar taşı, kod adı veya sebep ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/55" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+          </div>
+          <div id="graveyard-f-hud" class="pointer-events-none flex justify-center transition-all duration-300 opacity-0 scale-90 min-h-[26px]"></div>
+        </div>
 
         <div id="graveyard-grid" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-2 relative z-10"></div>
       </div>`;

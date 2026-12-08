@@ -1259,11 +1259,17 @@ function _ensureCuratedListsModals() {
           </div>
           <button type="button" onclick="openCreateListModal()" class="kf-btn kf-btn-primary px-4 py-2 text-sm">+ YENİ SEÇKİ OLUŞTUR</button>
         </div>
-        <div class="flex flex-wrap gap-1.5 mb-4 shrink-0" id="curated-lists-tabs">
-          <button type="button" data-ltab="popular" onclick="setCuratedListsTab('popular')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-purple-600/35 border-purple-400 text-white font-bold">🔥 POPÜLER</button>
-          <button type="button" data-ltab="newest" onclick="setCuratedListsTab('newest')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">🆕 EN YENİLER</button>
-          <button type="button" data-ltab="saved" onclick="setCuratedListsTab('saved')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">🔖 KAYDEDİLENLER</button>
-          <button type="button" data-ltab="mine" onclick="setCuratedListsTab('mine')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">📼 BENİM SEÇKİLERİM</button>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 shrink-0">
+          <div class="flex flex-wrap gap-1.5" id="curated-lists-tabs">
+            <button type="button" data-ltab="popular" onclick="setCuratedListsTab('popular')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-purple-600/35 border-purple-400 text-white font-bold">🔥 POPÜLER</button>
+            <button type="button" data-ltab="newest" onclick="setCuratedListsTab('newest')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">🆕 EN YENİLER</button>
+            <button type="button" data-ltab="saved" onclick="setCuratedListsTab('saved')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">🔖 KAYDEDİLENLER</button>
+            <button type="button" data-ltab="mine" onclick="setCuratedListsTab('mine')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">📼 BENİM SEÇKİLERİM</button>
+          </div>
+          <div class="relative w-full sm:w-64 shrink-0">
+            <input type="text" id="curated-lists-search" oninput="_renderCuratedListsGrid()" placeholder="Seçki, küratör veya film ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+          </div>
         </div>
         <div id="curated-lists-grid" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
@@ -1369,10 +1375,19 @@ function _renderCuratedListsGrid() {
   const grid = document.getElementById('curated-lists-grid');
   if (!grid) return;
   const mySafe = toSafeNick(getCurrentUser());
+  const q = (document.getElementById('curated-lists-search')?.value || '').trim().toLowerCase();
   let list = [..._listsCache];
 
   if (_listsTab === 'mine') list = list.filter(l => l.authorSafe === mySafe);
   else if (_listsTab === 'saved') list = list.filter(l => l.saves && l.saves[mySafe]);
+  if (q) {
+    list = list.filter(l =>
+      (l.title || '').toLowerCase().includes(q)
+      || (l.desc || '').toLowerCase().includes(q)
+      || (l.author || '').toLowerCase().includes(q)
+      || Object.values(l.movies || {}).some(m => (m.title || m.name || '').toLowerCase().includes(q))
+    );
+  }
 
   if (_listsTab === 'newest') {
     list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));

@@ -540,6 +540,7 @@ function setProfileMusicVolume(val) {
    ========================================================================== */
 
 function bootProfilePage() {
+  try { sessionStorage.setItem('kadavra_session_entered', '1'); } catch (e) {}
   const params = new URLSearchParams(window.location.search);
   const requested = (params.get('u') || '').trim();
   const me = getCurrentUser();
@@ -918,10 +919,27 @@ function giveProfileSuku() {
   });
 }
 
+function filterFollowList() {
+  const q = (document.getElementById('follow-list-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#follow-list-content > a').forEach(a => {
+    a.style.display = (!q || a.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+
+function filterCollectionMovies() {
+  const q = (document.getElementById('cv-movies-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#cv-movies > div[data-movie-title]').forEach(card => {
+    const t = (card.dataset.movieTitle || '').toLowerCase();
+    card.style.display = (!q || t.includes(q)) ? '' : 'none';
+  });
+}
+
 function openFollowList(type) {
   const title = document.getElementById('follow-list-title');
   const content = document.getElementById('follow-list-content');
-  title.textContent = type === 'followers' ? 'TAKİPÇİLER' : 'TAKİP EDİLENLER';
+  const sInp = document.getElementById('follow-list-search');
+  if (sInp) sInp.value = '';
+  title.textContent = type === 'followers' ? 'Takipçiler' : 'Takip Edilenler';
   content.innerHTML = '<p class="text-xs text-zinc-500 font-mono py-4 text-center">Yükleniyor...</p>';
   openBackdropModal('follow-list-modal');
 
@@ -1063,14 +1081,16 @@ function viewCollection(colId) {
       actionsDiv.innerHTML = '';
     }
 
+    const sInp = document.getElementById('cv-movies-search');
+    if (sInp) sInp.value = '';
     const moviesDiv = document.getElementById('cv-movies');
     moviesDiv.innerHTML = '';
     if (col.filmler) {
       const movies = Object.values(col.filmler).sort((a, b) => (b.eklenmeTarihi || 0) - (a.eklenmeTarihi || 0));
       movies.forEach(m => {
         moviesDiv.innerHTML += `
-          <div class="relative group rounded-lg overflow-hidden border border-white/10 hover:border-red-500/60 bg-black">
-            <img src="${IMG_BASE}w342${m.poster_path}" onclick="openMovieInHub('${m.id}', '${escapeAttr(m.media_type || 'movie')}')" class="w-full aspect-[2/3] object-cover cursor-pointer group-hover:scale-105 transition-transform" />
+          <div data-movie-title="${escapeAttr(m.title || '')}" class="relative group rounded-lg overflow-hidden border border-white/10 hover:border-red-500/60 bg-black">
+            <img src="${IMG_BASE}w342${m.poster_path}" title="${escapeAttr(m.title || '')}" onclick="openMovieInHub('${m.id}', '${escapeAttr(m.media_type || 'movie')}')" class="w-full aspect-[2/3] object-cover cursor-pointer group-hover:scale-105 transition-transform" />
             ${(isCreator || isPartner) ? `<button onclick="event.stopPropagation(); removeMovieFromCollection('${escapeAttr(colId)}', '${m.id}')" class="absolute top-2 right-2 w-7 h-7 rounded bg-black/85 border border-white/20 hover:bg-red-600 text-white text-xs font-mono opacity-0 group-hover:opacity-100 transition-opacity">✕</button>` : ''}
           </div>`;
       });
@@ -1159,34 +1179,13 @@ function saveProfileSettings() {
 }
 
 function openRanksModal() {
-  const grid = document.getElementById('ranks-guide-grid');
-  if (grid && !grid.innerHTML.trim()) {
-    const titles = {
-      none: ['TEMEL YOL', '#a1a1aa'],
-      sw: ['GÜCÜN YOLU', '#60a5fa'],
-      fo: ['ÇORAK TOPRAKLAR', '#4ade80'],
-      rap: ['YERALTI KÜLTÜRÜ', '#facc15'],
-      lotr: ['ORTA DÜNYA', '#f59e0b'],
-      got: ['DEMİR TAHT', '#38bdf8'],
-      mafia: ['CASA NOSTRA', '#fb923c'],
-      jojo: ['TUHAF MACERA', '#c084fc'],
-      lejyon: ['ROMA LEJYONU', '#f87171'],
-      dune: ['ARRAKİS KUMULLARI', '#f59e0b'],
-      samurai: ['RONİNİN KILICI', '#fb7185'],
-      cosmic: ['KOZMİK HİÇLİK', '#818cf8'],
-      metalgear: ['GÖLGE OPERASYON', '#2dd4bf']
-    };
-    const labels = { 0: '0', 500: '500', 1000: '1K', 5000: '5K', 25000: '25K', 100000: '100K', 250000: '250K', 500000: '500K', 1000000: '1M' };
-    grid.innerHTML = Object.entries(titles).map(([key, [name, color]]) => {
-      const rows = Object.entries(Ranks[key]).map(([thr, rName]) =>
-        `<li class="flex items-center gap-2"><span class="w-10 font-bold" style="color:${color};">${labels[thr] || thr}</span><span class="text-zinc-300">${escapeHtml(rName)}</span></li>`
-      ).join('');
-      return `
-        <div class="kf-surface p-4">
-          <h3 class="font-display text-xl tracking-widest mb-3 pb-2 border-b border-white/10" style="color:${color};">${name}</h3>
-          <ul class="space-y-1 text-xs font-mono">${rows}</ul>
-        </div>`;
-    }).join('');
+  const sInp = document.getElementById('ranks-search-input');
+  if (sInp) sInp.value = '';
+  if (typeof setRanksGuideFilter === 'function') {
+    _ranksGuideUserCtx = { data: targetUserData || {}, nick: targetNick || getCurrentUser() || '' };
+    setRanksGuideFilter('all');
+  } else if (typeof renderModernRanksGuide === 'function') {
+    renderModernRanksGuide(targetUserData || {}, targetNick || getCurrentUser() || '');
   }
   openBackdropModal('ranks-modal');
 }
@@ -1212,12 +1211,13 @@ function computeCinephileCompatibility(otherData, isMe) {
     setActiveClickVfx((myData.marketAktif || {}).clickFx || null);
 
     const myMovies = new Map();
-    Object.values(myData.history || {}).forEach(m => { if (m && m.id) myMovies.set(String(m.id), m); });
+    Object.values(myData.history || {}).forEach(m => { if (m && m.id && !(typeof m.durationWatchedSec === 'number' && m.durationWatchedSec > 0 && m.durationWatchedSec < 120)) myMovies.set(String(m.id), m); });
     Object.values(myData.watchlist || {}).forEach(m => { if (m && m.id) myMovies.set(String(m.id), m); });
 
     const sharedMovies = [];
     const seen = new Set();
-    [...Object.values(otherData.history || {}), ...Object.values(otherData.watchlist || {})].forEach(m => {
+    const otherRealHist = Object.values(otherData.history || {}).filter(m => m && m.id && !(typeof m.durationWatchedSec === 'number' && m.durationWatchedSec > 0 && m.durationWatchedSec < 120));
+    [...otherRealHist, ...Object.values(otherData.watchlist || {})].forEach(m => {
       if (m && m.id && myMovies.has(String(m.id)) && !seen.has(String(m.id))) {
         seen.add(String(m.id));
         sharedMovies.push(m);
@@ -1260,6 +1260,8 @@ function computeCinephileCompatibility(otherData, isMe) {
 function openProfileTrophiesModal() {
   if (!targetUserData || typeof ACHIEVEMENTS_CATALOG === 'undefined') return;
   _profileAchCat = 'all';
+  const ptmInp = document.getElementById('ptm-search-input');
+  if (ptmInp) ptmInp.value = '';
   const titleEl = document.getElementById('ptm-title');
   if (titleEl) titleEl.innerHTML = `🏆 ${escapeHtml(targetNick.toUpperCase())} <span class="text-purple-400">KUPALARI</span>`;
   renderProfileTrophiesModal();
@@ -1298,14 +1300,28 @@ function renderProfileTrophiesModal() {
     `;
   }).join('');
 
-  const list = (_profileAchCat === 'all' ? [...ACHIEVEMENTS_CATALOG] : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _profileAchCat));
+  const isMeProfile = _isViewingOwnProfile();
+  const ptmQ = (document.getElementById('ptm-search-input')?.value || '').trim().toLowerCase();
+  let list = (_profileAchCat === 'all' ? [...ACHIEVEMENTS_CATALOG] : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _profileAchCat));
+  if (ptmQ) {
+    list = list.filter(a => {
+      const isSec = _isSecretAch(a);
+      const canReveal = _canRevealSecretTrophy(a, isMeProfile);
+      if (isSec && !canReveal) {
+        return ('gizli başarım').includes(ptmQ);
+      }
+      return (a.name || '').toLowerCase().includes(ptmQ) || (a.desc || '').toLowerCase().includes(ptmQ);
+    });
+  }
   list.sort((a, b) => {
     const uDiff = (unlockedMap[b.id] ? 1 : 0) - (unlockedMap[a.id] ? 1 : 0);
     if (uDiff !== 0) return uDiff;
     return (PROFILE_RARITY_ORDER[b.tier] || 0) - (PROFILE_RARITY_ORDER[a.tier] || 0);
   });
-
-  const isMeProfile = _isViewingOwnProfile();
+  if (!list.length) {
+    grid.innerHTML = `<p class="col-span-full text-center font-mono text-xs text-zinc-500 py-10">“${escapeHtml(ptmQ)}” ile eşleşen kupa bulunamadı.</p>`;
+    return;
+  }
   grid.innerHTML = list.map(a => {
     const info = unlockedMap[a.id];
     const isUnlocked = !!info;
@@ -1347,6 +1363,12 @@ function renderProfileTrophiesModal() {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    const openBackdrops = Array.from(document.querySelectorAll('.kf-modal-backdrop.open'));
+    if (openBackdrops.length) {
+      openBackdrops.sort((a, b) => (parseInt(getComputedStyle(b).zIndex, 10) || 0) - (parseInt(getComputedStyle(a).zIndex, 10) || 0));
+      closeBackdropModal(openBackdrops[0].id);
+      return;
+    }
     closeFollowList();
     closeCollectionView();
     closeProfileSettings();

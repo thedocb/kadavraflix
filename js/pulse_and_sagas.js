@@ -965,20 +965,48 @@ window.renderHomeSagasShelf = function() {
   if (!row) return;
   const sagas = _getAllSagas();
 
-  row.innerHTML = sagas.map(saga => {
+  const tmdbSpotlightCards = CURATED_TMDB_COLLECTIONS.slice(0, 6).map(col => `
+    <div onclick="openTmdbCollectionDetail(${col.id})" class="saga-shelf-card shrink-0 w-[270px] sm:w-[300px] rounded-2xl overflow-hidden border border-white/12 hover:border-amber-400/55 bg-[#0e0a18] relative cursor-pointer transition-all group">
+      <div class="h-32 relative overflow-hidden bg-black">
+        <img src="${IMG_BASE}w780${escapeAttr(col.backdrop)}" alt="" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0e0a18] via-[#0e0a18]/40 to-transparent"></div>
+        <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-full font-mono text-[9px] font-bold tracking-widest uppercase border" style="background:${col.accent}30;border-color:${col.accent}85;color:#fff;">TMDB SERİ</span>
+          <span class="font-mono text-[10px] text-zinc-200 bg-black/70 px-2 py-0.5 rounded-full border border-white/15">${col.count} FİLM</span>
+        </div>
+      </div>
+      <div class="p-3.5">
+        <h3 class="font-display text-xl text-white tracking-wider leading-tight line-clamp-1 group-hover:text-amber-200 transition-colors">${escapeHtml(col.name)}</h3>
+        <p class="font-mono text-[10px] text-zinc-400 mt-1">${escapeHtml(col.tag)} · Kronolojik Liste →</p>
+      </div>
+    </div>`).join('');
+
+  const directorHubCard = `
+    <div onclick="openSagaCollectionsModal('tmdb_directors')" class="saga-shelf-card shrink-0 w-[270px] sm:w-[300px] rounded-2xl overflow-hidden border border-purple-400/40 hover:border-fuchsia-300 bg-gradient-to-br from-purple-950/55 via-[#110a1f] to-rose-950/35 relative cursor-pointer transition-all group flex flex-col justify-between p-4">
+      <div class="flex -space-x-2.5 mb-2">
+        ${CURATED_TMDB_DIRECTORS.slice(0, 5).map(d => `<img src="${IMG_BASE}w185${escapeAttr(d.profile)}" alt="${escapeAttr(d.name)}" class="w-11 h-11 rounded-full object-cover border-2 border-[#0e0a18] shadow-lg" loading="lazy" />`).join('')}
+      </div>
+      <div>
+        <span class="font-mono text-[9px] tracking-[0.26em] text-fuchsia-300 uppercase font-bold">20+ KÜLT YÖNETMEN · TMDB CANLI</span>
+        <h3 class="font-editorial italic text-2xl text-white leading-tight mt-0.5 group-hover:text-fuchsia-200">Yönetmen Filmografileri</h3>
+        <p class="font-mono text-[10px] text-zinc-400 mt-1">Nolan, Kubrick, Tarkovsky, Lynch, Miyazaki ve tüm yönetmenler →</p>
+      </div>
+    </div>`;
+
+  const animeCards = sagas.slice(0, 4).map(saga => {
     const prog = _getSagaProgress(saga);
     const accent = saga.accent || '#9333ea';
     const previewPosters = (saga.items || []).slice(0, 3).map(it => it.poster).filter(Boolean);
     const bgUrl = saga.backdrop ? `${IMG_BASE}w780${saga.backdrop}` : (previewPosters[0] ? `${IMG_BASE}w500${previewPosters[0]}` : '');
 
     return `
-      <div onclick="openSagaDetailModal('${escapeAttr(saga.id)}')" class="saga-shelf-card shrink-0 w-[290px] sm:w-[320px] rounded-2xl overflow-hidden border border-white/12 hover:border-white/35 bg-[#0e0a18] relative cursor-pointer transition-all group">
+      <div onclick="openSagaDetailModal('${escapeAttr(saga.id)}')" class="saga-shelf-card shrink-0 w-[270px] sm:w-[300px] rounded-2xl overflow-hidden border border-white/12 hover:border-white/35 bg-[#0e0a18] relative cursor-pointer transition-all group">
         <div class="h-32 relative overflow-hidden bg-black">
           ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform duration-500" loading="lazy" />` : ''}
           <div class="absolute inset-0 bg-gradient-to-t from-[#0e0a18] via-[#0e0a18]/45 to-transparent"></div>
           <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold tracking-widest uppercase border" style="background:${accent}28;border-color:${accent}80;color:#fff;">${escapeHtml(saga.badge || (saga.category === 'marathon' ? 'MARATON' : 'İZLEME SIRASI'))}</span>
-            <span class="font-mono text-[10px] text-zinc-200 bg-black/65 px-2 py-0.5 rounded border border-white/10">${prog.total} YAPIM</span>
+            <span class="px-2 py-0.5 rounded-full font-mono text-[9px] font-bold tracking-widest uppercase border" style="background:${accent}28;border-color:${accent}80;color:#fff;">${escapeHtml(saga.badge || 'MARATON')}</span>
+            <span class="font-mono text-[10px] text-zinc-200 bg-black/65 px-2 py-0.5 rounded-full border border-white/10">${prog.total} YAPIM</span>
           </div>
           <div class="absolute bottom-2 right-3 flex -space-x-2.5">
             ${previewPosters.map(p => `<img src="${IMG_BASE}w185${escapeAttr(p)}" alt="" class="w-9 h-13 rounded object-cover border border-white/30 shadow-lg" loading="lazy" />`).join('')}
@@ -986,8 +1014,7 @@ window.renderHomeSagasShelf = function() {
         </div>
         <div class="p-3.5">
           <h3 class="font-display text-xl text-white tracking-wider leading-tight line-clamp-1 group-hover:text-fuchsia-200 transition-colors">${escapeHtml(saga.title)}</h3>
-          <p class="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">${escapeHtml(saga.subtitle || '')}</p>
-          <div class="mt-3 flex items-center justify-between gap-2 font-mono text-[10px] mb-1">
+          <div class="mt-2.5 flex items-center justify-between gap-2 font-mono text-[10px] mb-1">
             <span class="${prog.isComplete ? 'text-emerald-400 font-bold' : 'text-zinc-300'}">${prog.isComplete ? (prog.rewardClaimed ? '✓ TAMAMLANDI' : '🏆 ÖDÜL HAZIR!') : `${prog.watchedCount} / ${prog.total} İZLENDİ`}</span>
             <span class="text-zinc-500">%${prog.pct}</span>
           </div>
@@ -997,36 +1024,166 @@ window.renderHomeSagasShelf = function() {
         </div>
       </div>`;
   }).join('');
+
+  row.innerHTML = directorHubCard + tmdbSpotlightCards + animeCards;
 };
 
-window.openSagaCollectionsModal = function(initialFilter = 'all') {
-  _sagaFilter = initialFilter || 'all';
+const CURATED_TMDB_COLLECTIONS = [
+  { id: 119, name: 'Yüzüklerin Efendisi', tag: 'FANTASTİK EPİK', count: 3, accent: '#d97706', backdrop: '/bccR2CGTWVVSZAG0yqmy3DIvhTX.jpg' },
+  { id: 10, name: 'Star Wars · Skywalker Serisi', tag: 'BİLİM KURGU', count: 9, accent: '#38bdf8', backdrop: '/iY2ujEY2m68OTTlPFTiHub9joHS.jpg' },
+  { id: 2344, name: 'The Matrix Serisi', tag: 'SİBERPUNK KÜLT', count: 4, accent: '#10b981', backdrop: '/bRm2DEgUiYciDw3myHuYFInD7la.jpg' },
+  { id: 230, name: 'The Godfather (Baba)', tag: 'SUÇ BAŞYAPITI', count: 3, accent: '#b45309', backdrop: '/28eqCQ51SuLfkbzhQE7jCmTfYfy.jpg' },
+  { id: 263, name: 'The Dark Knight Üçlemesi', tag: 'NOIR SÜPERKAHRAMAN', count: 3, accent: '#6366f1', backdrop: '/xyhrCEdB4XRkelfVsqXeUZ6rLHi.jpg' },
+  { id: 726871, name: 'Dune Serisi', tag: 'ARRAKİS EPİĞİ', count: 3, accent: '#f59e0b', backdrop: '/ygVSGv86R0BTOKJIb8RQ1sFxs4q.jpg' },
+  { id: 1241, name: 'Harry Potter Koleksiyonu', tag: 'BÜYÜ EVRENİ', count: 8, accent: '#a855f7', backdrop: '/kmEsQL2vOTA0jnM28fXS45Ky8kX.jpg' },
+  { id: 404609, name: 'John Wick Serisi', tag: 'NEO-NOIR AKSİYON', count: 4, accent: '#e11d48', backdrop: '/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg' },
+  { id: 8945, name: 'Mad Max Koleksiyonu', tag: 'POST-APOKALİPTİK', count: 6, accent: '#ea580c', backdrop: '/zI0q2ENcQOLECbe0gAEGlncVh2j.jpg' },
+  { id: 8091, name: 'Alien (Yaratık) Serisi', tag: 'BİLİM KURGU KORKU', count: 4, accent: '#22c55e', backdrop: '/6X42JnSMdo3dPAswOHUuvebdTq7.jpg' },
+  { id: 422837, name: 'Blade Runner Serisi', tag: 'SİBERPUNK NOIR', count: 2, accent: '#06b6d4', backdrop: '/li3buIx57ph3RX5XlbpMzJPewZ0.jpg' },
+  { id: 573436, name: 'Spider-Verse Serisi', tag: 'ANİMASYON', count: 3, accent: '#ec4899', backdrop: '/xLg6LRJ6VqwJX3ZiB6mRhLYAg3I.jpg' },
+  { id: 264, name: 'Geleceğe Dönüş Üçlemesi', tag: 'KLASİK BİLİM KURGU', count: 3, accent: '#f97316', backdrop: '/c9C9Pg2QctyjZHRmS0P8rZg1OTA.jpg' },
+  { id: 2883, name: 'Kill Bill Vol. 1 & 2', tag: 'TARANTINO KÜLT', count: 2, accent: '#eab308', backdrop: '/voSMLsbi3f0YMGuC8DvflOEB3lo.jpg' },
+  { id: 295, name: 'Karayip Korsanları', tag: 'MACERA', count: 5, accent: '#0284c7', backdrop: '/wxgD3fB5lQ2sGJLog0rvXW049Pf.jpg' },
+  { id: 84, name: 'Indiana Jones Koleksiyonu', tag: 'KLASİK MACERA', count: 5, accent: '#ca8a04', backdrop: '/6kh59mZizZsttZPR0HAdXk6Ve2n.jpg' },
+  { id: 173710, name: 'Maymunlar Cehennemi', tag: 'BİLİM KURGU DRAM', count: 4, accent: '#14b8a6', backdrop: '/iMhm0g555HgQNIXAMvnlgOiW5Rz.jpg' },
+  { id: 10194, name: 'Oyuncak Hikayesi', tag: 'PIXAR KLASİĞİ', count: 5, accent: '#3b82f6', backdrop: '/hApclyB9NEZEQujAVajzi5iWE4a.jpg' }
+];
+
+const CURATED_TMDB_DIRECTORS = [
+  { id: 525, name: 'Christopher Nolan', tag: 'ZAMAN & BİLİM KURGU', accent: '#0ea5e9', profile: '/7ROU8J8CymyVMotrNqDAkLNyTTV.jpg' },
+  { id: 138, name: 'Quentin Tarantino', tag: 'DİYALOG & PULP KÜLT', accent: '#eab308', profile: '/1gjcpAa99FAOWGnrUvHEXXsRs7o.jpg' },
+  { id: 240, name: 'Stanley Kubrick', tag: 'MUTLAK AUTEUR', accent: '#e11d48', profile: '/yFT0VyIelI9aegZrsAwOG5iVP4v.jpg' },
+  { id: 8452, name: 'Andrei Tarkovsky', tag: 'ŞİİRSEL SİNEMA', accent: '#94a3b8', profile: '/mytn9s5kc6CqzKZtbuJ73oA6ujy.jpg' },
+  { id: 1032, name: 'Martin Scorsese', tag: 'SUÇ & NEW YORK', accent: '#ef4444', profile: '/g3DjfKsgZQWZiw30I20hZVk1oMX.jpg' },
+  { id: 137427, name: 'Denis Villeneuve', tag: 'ATMOSFERİK EPİK', accent: '#f59e0b', profile: '/433lXlkdMGXzrpwnKM4Ul1sln15.jpg' },
+  { id: 7467, name: 'David Fincher', tag: 'KARANLIK GERİLİM', accent: '#64748b', profile: '/tpEczFclQZeKAiCeKZZ0adRvtfz.jpg' },
+  { id: 608, name: 'Hayao Miyazaki', tag: 'STUDIO GHIBLI', accent: '#10b981', profile: '/ouhjt9KugzhWtdEyBPipihB3ic8.jpg' },
+  { id: 40333, name: 'Satoshi Kon', tag: 'PSİKOLOJİK ANİME', accent: '#ec4899', profile: '/b7Oqg1bjS0e2iEzEjYWnsyVVagt.jpg' },
+  { id: 12453, name: 'Wong Kar-wai', tag: 'NEON MELANKOLİ', accent: '#f43f5e', profile: '/cHW4xmQaHkoXIg5TZ0om6XyHuSJ.jpg' },
+  { id: 21684, name: 'Bong Joon-ho', tag: 'KORE SİNEMASI', accent: '#22c55e', profile: '/stwnTvZAoD8gEJEDHpDQyLCyDy5.jpg' },
+  { id: 10099, name: 'Park Chan-wook', tag: 'İNTİKAM ÜÇLEMESİ', accent: '#c084fc', profile: '/jsSFCVB7MhuVbSLwTgESiXEiNjt.jpg' },
+  { id: 5026, name: 'Akira Kurosawa', tag: 'SAMURAY USTASI', accent: '#d97706', profile: '/ca8fRqLDfTJTCamLKHp70up23ET.jpg' },
+  { id: 5602, name: 'David Lynch', tag: 'SÜRREAL KABUS', accent: '#a855f7', profile: '/wwBzRDoIW6Ld64h6OkQ6ImCZKsR.jpg' },
+  { id: 1776, name: 'Francis Ford Coppola', tag: 'YENİ HOLLYWOOD', accent: '#b45309', profile: '/IwGgkmW6IoJ9vuNF0T9CU3FYUX.jpg' },
+  { id: 4385, name: 'Sergio Leone', tag: 'SPAGETTİ WESTERN', accent: '#ca8a04', profile: '/2576qoW8l9Z1nKGM10ar60aIwUu.jpg' },
+  { id: 5655, name: 'Wes Anderson', tag: 'SİMETRİ & PASTEL', accent: '#fb7185', profile: '/s03CeUeC5yAXyB1acqP0zGNo2SC.jpg' },
+  { id: 4762, name: 'Paul Thomas Anderson', tag: 'KARAKTER ETÜDÜ', accent: '#818cf8', profile: '/wKAs2LtLYSUzt3ZZ8pnxMwuEWuR.jpg' },
+  { id: 56214, name: 'Nuri Bilge Ceylan', tag: 'ANADOLU AUTEURÜ', accent: '#38bdf8', profile: '/32Xm1HyO2GuwoefCoTJchPsXV7L.jpg' },
+  { id: 145518, name: 'Zeki Demirkubuz', tag: 'YERALTI DRAM', accent: '#9ca3af', profile: '/euCkK85wRRxNDU7a1hdoLhbhLYs.jpg' }
+];
+
+let _sagaSearchTimer = null;
+let _tmdbLiveSearchResults = null;
+let _tmdbLiveSearchQuery = '';
+let _tmdbColDetailCache = {};
+let _tmdbDirDetailCache = {};
+let _activeDirectorDetail = null;
+let _activeDirectorSort = 'rating';
+let _activeTmdbColDetail = null;
+
+function _isItemWatchedByMe(id) {
+  const hist = (_liveUserData && _liveUserData.history) ? _liveUserData.history : {};
+  const watchedEps = (_liveUserData && _liveUserData.watchedEpisodes) ? _liveUserData.watchedEpisodes : {};
+  const idStr = String(id);
+  const h = hist[`tmdb_${idStr}`] || hist[idStr];
+  const validH = !!(h && !(typeof h.durationWatchedSec === 'number' && h.durationWatchedSec > 0 && h.durationWatchedSec < 120));
+  return validH || !!(watchedEps[idStr] && Object.keys(watchedEps[idStr]).length > 0);
+}
+
+window.openSagaCollectionsModal = function(initialTab = 'tmdb_series') {
+  const validTabs = ['tmdb_series', 'tmdb_directors', 'sagas'];
+  _sagaFilter = validTabs.includes(initialTab) ? initialTab : 'tmdb_series';
+  _tmdbLiveSearchResults = null;
+  _tmdbLiveSearchQuery = '';
   if (!document.getElementById('saga-collections-modal')) {
     const el = document.createElement('div');
     el.id = 'saga-collections-modal';
     el.className = 'kf-modal-backdrop z-[5450] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('saga-collections-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-6xl mx-4 p-5 md:p-7 max-h-[90vh] flex flex-col border-purple-500/35">
-        <button onclick="closeBackdropModal('saga-collections-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
-          <div>
-            <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">KRONOLOJİK EVRENLER · YÖNETMEN MARATONLARI · +3.000 ⚡</p>
-            <h2 class="font-editorial italic text-4xl text-white leading-none">Seri Koleksiyonları</h2>
+      <div class="kf-modal-panel w-full max-w-6xl mx-4 p-5 md:p-7 max-h-[91vh] flex flex-col border-purple-500/35">
+        <button onclick="closeBackdropModal('saga-collections-modal')" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">TMDB CANLI SERİ ARŞİVİ · KÜLT YÖNETMENLER · ANİME MARATONLARI</p>
+              <h2 class="font-editorial italic text-4xl text-white leading-none">Seri Koleksiyonları & Yönetmenler</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" id="saga-filter-bar"></div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5" id="saga-filter-bar"></div>
+          <div class="relative">
+            <input type="text" id="saga-search-input" oninput="onSagaSearchInput(this.value)" placeholder="TMDB'den herhangi bir seri veya yönetmen ara... (Örn: Matrix, Rocky, Kubrick, Nuri Bilge Ceylan)" class="kf-input !py-2.5 !pl-9 !text-xs !rounded-xl !bg-black/50" />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+          </div>
         </div>
         <div id="saga-collections-grid" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>`;
     document.body.appendChild(el);
   }
+  const inp = document.getElementById('saga-search-input');
+  if (inp) inp.value = '';
   _renderSagaCollectionsGrid();
   openBackdropModal('saga-collections-modal');
 };
 
 window.setSagaFilter = function(f) {
   _sagaFilter = f;
+  _tmdbLiveSearchResults = null;
+  _tmdbLiveSearchQuery = '';
+  const inp = document.getElementById('saga-search-input');
+  if (inp) {
+    if (f === 'tmdb_series') inp.placeholder = "TMDB'de film serisi ara... (Örn: Harry Potter, Rocky, Alien, Conjuring, Fast, Saw)";
+    else if (f === 'tmdb_directors') inp.placeholder = "TMDB'de herhangi bir yönetmen ara... (Örn: Kubrick, Hitchcock, Spielberg, Zeki Demirkubuz)";
+    else inp.placeholder = "Anime veya özel maraton ara... (Örn: Fate, Evangelion, JoJo)";
+  }
+  const q = (inp?.value || '').trim();
+  if (q.length >= 2 && (f === 'tmdb_series' || f === 'tmdb_directors')) {
+    onSagaSearchInput(q);
+  } else {
+    _renderSagaCollectionsGrid();
+  }
+};
+
+window.onSagaSearchInput = function(rawVal) {
+  const q = String(rawVal || '').trim();
+  if (_sagaSearchTimer) clearTimeout(_sagaSearchTimer);
+  if (!q) {
+    _tmdbLiveSearchResults = null;
+    _tmdbLiveSearchQuery = '';
+    _renderSagaCollectionsGrid();
+    return;
+  }
+  if (_sagaFilter === 'sagas') {
+    _renderSagaCollectionsGrid();
+    return;
+  }
   _renderSagaCollectionsGrid();
+  if (q.length < 2 || typeof tmdb !== 'function') return;
+  _sagaSearchTimer = setTimeout(async () => {
+    try {
+      if (_sagaFilter === 'tmdb_series') {
+        const res = await tmdb('/search/collection', { query: q });
+        const curQ = (document.getElementById('saga-search-input')?.value || '').trim();
+        if (curQ !== q) return;
+        _tmdbLiveSearchQuery = q;
+        _tmdbLiveSearchResults = (res.results || []).filter(c => c && c.id && c.name).slice(0, 18);
+        _renderSagaCollectionsGrid();
+      } else if (_sagaFilter === 'tmdb_directors') {
+        const res = await tmdb('/search/person', { query: q });
+        const curQ = (document.getElementById('saga-search-input')?.value || '').trim();
+        if (curQ !== q) return;
+        _tmdbLiveSearchQuery = q;
+        const people = (res.results || []).filter(p => p && p.id && p.name);
+        people.sort((a, b) => {
+          const da = a.known_for_department === 'Directing' ? 1 : 0;
+          const db = b.known_for_department === 'Directing' ? 1 : 0;
+          return (db - da) || ((b.popularity || 0) - (a.popularity || 0));
+        });
+        _tmdbLiveSearchResults = people.slice(0, 18);
+        _renderSagaCollectionsGrid();
+      }
+    } catch (e) {}
+  }, 260);
 };
 
 function _renderSagaCollectionsGrid() {
@@ -1034,21 +1191,115 @@ function _renderSagaCollectionsGrid() {
   const grid = document.getElementById('saga-collections-grid');
   if (!grid) return;
   const isAdm = isAdminUser(getCurrentUser());
+  const q = (document.getElementById('saga-search-input')?.value || '').trim().toLowerCase();
 
   if (bar) {
     const tabs = [
-      { id: 'all', label: 'TÜMÜ' },
-      { id: 'franchise', label: 'SERİ İZLEME SIRASI' },
-      { id: 'marathon', label: 'YÖNETMEN MARATONLARI' }
+      { id: 'tmdb_series', label: '🎞️ FİLM SERİLERİ (TMDB)' },
+      { id: 'tmdb_directors', label: '🎥 KÜLT YÖNETMENLER' },
+      { id: 'sagas', label: '📺 ANİME & ÖZEL MARATONLAR' }
     ];
     bar.innerHTML = tabs.map(t => `
-      <button type="button" onclick="setSagaFilter('${t.id}')" class="px-3 py-1.5 rounded font-mono text-[10px] tracking-widest border transition-colors cursor-pointer ${_sagaFilter === t.id ? 'bg-purple-600/30 border-purple-400 text-white font-bold' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}">${t.label}</button>
-    `).join('') + (isAdm ? `<button type="button" onclick="openAdminCreateSagaModal()" class="px-3 py-1.5 rounded font-mono text-[10px] font-bold tracking-widest bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">+ YENİ KOLEKSİYON</button>` : '');
+      <button type="button" onclick="setSagaFilter('${t.id}')" class="kf-settings-tab ${_sagaFilter === t.id ? 'active' : ''}">${t.label}</button>
+    `).join('') + (isAdm ? `<button type="button" onclick="openAdminCreateSagaModal()" class="px-3 py-2 rounded-lg font-mono text-[10px] font-bold tracking-widest bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">+ ÖZEL MARATON</button>` : '');
   }
 
-  const sagas = _getAllSagas().filter(s => _sagaFilter === 'all' || s.category === _sagaFilter);
+  /* --- TAB 1: LIVE TMDB OFFICIAL FILM COLLECTIONS --- */
+  if (_sagaFilter === 'tmdb_series') {
+    const localHits = CURATED_TMDB_COLLECTIONS.filter(c => !q || c.name.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+    let combined = localHits.map(c => ({ ...c, isCurated: true }));
+    if (q && _tmdbLiveSearchResults && _tmdbLiveSearchQuery.toLowerCase() === q) {
+      const seen = new Set(combined.map(c => String(c.id)));
+      _tmdbLiveSearchResults.forEach(r => {
+        if (!seen.has(String(r.id))) {
+          seen.add(String(r.id));
+          combined.push({
+            id: r.id,
+            name: r.name,
+            tag: 'TMDB CANLI SERİ',
+            count: null,
+            accent: '#a855f7',
+            backdrop: r.backdrop_path || r.poster_path || ''
+          });
+        }
+      });
+    }
+    if (!combined.length) {
+      grid.innerHTML = `<p class="font-mono text-xs text-zinc-400 col-span-full text-center py-12">${q.length >= 2 ? `"${escapeHtml(q)}" için TMDB serileri aranıyor veya eşleşme bulunamadı...` : 'Koleksiyon bulunamadı.'}</p>`;
+      return;
+    }
+    grid.innerHTML = combined.map(col => {
+      const bgUrl = col.backdrop ? `${IMG_BASE}w780${col.backdrop}` : '';
+      const accent = col.accent || '#a855f7';
+      return `
+        <article onclick="openTmdbCollectionDetail(${col.id})" class="kf-boutique-card !p-0 overflow-hidden cursor-pointer group">
+          <div class="h-36 relative overflow-hidden bg-black shrink-0">
+            ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" loading="lazy" />` : `<div class="w-full h-full bg-gradient-to-br from-purple-950/60 to-black flex items-center justify-center text-4xl">🎞️</div>`}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0813] via-[#0b0813]/40 to-transparent"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full font-mono text-[9px] font-bold tracking-widest uppercase border backdrop-blur-sm" style="background:${accent}2e;border-color:${accent}85;color:#fff;">${escapeHtml(col.tag)}</span>
+              ${col.count ? `<span class="font-mono text-[10px] text-zinc-200 bg-black/75 px-2 py-0.5 rounded-full border border-white/15">${col.count} FİLM</span>` : `<span class="font-mono text-[9px] text-fuchsia-300 bg-black/75 px-2 py-0.5 rounded-full border border-fuchsia-400/35">TMDB CANLI</span>`}
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="font-display text-2xl text-white tracking-wider leading-tight truncate group-hover:text-fuchsia-200 transition-colors">${escapeHtml(col.name)}</h3>
+              <p class="font-mono text-[10px] text-zinc-400 mt-0.5">Kronolojik sıra & izleme takibi →</p>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-white/[0.06] group-hover:bg-purple-600 border border-white/15 flex items-center justify-center text-xs text-white shrink-0 transition-colors">→</span>
+          </div>
+        </article>`;
+    }).join('');
+    return;
+  }
+
+  /* --- TAB 2: LIVE TMDB CULT & AUTEUR DIRECTORS --- */
+  if (_sagaFilter === 'tmdb_directors') {
+    const localHits = CURATED_TMDB_DIRECTORS.filter(d => !q || d.name.toLowerCase().includes(q) || d.tag.toLowerCase().includes(q));
+    let combined = localHits.map(d => ({ ...d, isCurated: true }));
+    if (q && _tmdbLiveSearchResults && _tmdbLiveSearchQuery.toLowerCase() === q) {
+      const seen = new Set(combined.map(d => String(d.id)));
+      _tmdbLiveSearchResults.forEach(p => {
+        if (!seen.has(String(p.id))) {
+          seen.add(String(p.id));
+          combined.push({
+            id: p.id,
+            name: p.name,
+            tag: p.known_for_department === 'Directing' ? 'YÖNETMEN · TMDB' : (p.known_for_department || 'SİNEMACI'),
+            accent: '#c084fc',
+            profile: p.profile_path || ''
+          });
+        }
+      });
+    }
+    if (!combined.length) {
+      grid.innerHTML = `<p class="font-mono text-xs text-zinc-400 col-span-full text-center py-12">${q.length >= 2 ? `"${escapeHtml(q)}" için TMDB yönetmenleri aranıyor veya sonuç yok...` : 'Yönetmen bulunamadı.'}</p>`;
+      return;
+    }
+    grid.innerHTML = combined.map(dir => {
+      const pUrl = dir.profile ? `${IMG_BASE}w185${dir.profile}` : '';
+      const accent = dir.accent || '#c084fc';
+      return `
+        <article onclick="openTmdbDirectorDetail(${dir.id}, '${escapeAttr(dir.name)}')" class="kf-boutique-card !p-4 cursor-pointer group flex-row items-center gap-4">
+          <div class="w-16 h-20 rounded-xl overflow-hidden bg-zinc-900 border border-white/15 shrink-0 shadow-lg">
+            ${pUrl ? `<img src="${escapeAttr(pUrl)}" alt="${escapeAttr(dir.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />` : `<div class="w-full h-full flex items-center justify-center text-2xl">🎥</div>`}
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="font-mono text-[9px] font-bold tracking-[0.2em] uppercase" style="color:${accent};">${escapeHtml(dir.tag)}</span>
+            <h3 class="font-editorial italic text-2xl text-white leading-tight truncate group-hover:text-fuchsia-200 transition-colors mt-0.5">${escapeHtml(dir.name)}</h3>
+            <p class="font-mono text-[10px] text-zinc-400 mt-1">Tüm filmografiyi TMDB’den aç →</p>
+          </div>
+        </article>`;
+    }).join('');
+    return;
+  }
+
+  /* --- TAB 3: CURATED ANIME WATCH-ORDERS & CUSTOM MARATHONS --- */
+  const sagas = _getAllSagas().filter(s =>
+    !q || s.title.toLowerCase().includes(q) || (s.subtitle || '').toLowerCase().includes(q) || (s.items || []).some(it => (it.title || '').toLowerCase().includes(q))
+  );
   if (!sagas.length) {
-    grid.innerHTML = `<p class="font-mono text-xs text-zinc-500 col-span-full text-center py-10">Bu kategoride koleksiyon bulunamadı.</p>`;
+    grid.innerHTML = `<p class="font-mono text-xs text-zinc-500 col-span-full text-center py-10">Bu aramayla eşleşen özel maraton bulunamadı.</p>`;
     return;
   }
 
@@ -1059,13 +1310,13 @@ function _renderSagaCollectionsGrid() {
     const bgUrl = saga.backdrop ? `${IMG_BASE}w780${saga.backdrop}` : (posters[0] ? `${IMG_BASE}w500${posters[0]}` : '');
 
     return `
-      <article onclick="openSagaDetailModal('${escapeAttr(saga.id)}')" class="rounded-2xl overflow-hidden border border-white/12 hover:border-white/35 bg-white/[0.025] flex flex-col cursor-pointer transition-all group">
+      <article onclick="openSagaDetailModal('${escapeAttr(saga.id)}')" class="kf-boutique-card !p-0 overflow-hidden cursor-pointer group">
         <div class="h-36 relative overflow-hidden bg-black shrink-0">
           ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform duration-500" loading="lazy" />` : ''}
           <div class="absolute inset-0 bg-gradient-to-t from-[#0b0813] via-[#0b0813]/45 to-transparent"></div>
           <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold tracking-widest uppercase border" style="background:${accent}30;border-color:${accent}85;color:#fff;">${escapeHtml(saga.badge || (saga.category === 'marathon' ? 'MARATON' : 'İZLEME SIRASI'))}</span>
-            <span class="font-mono text-[10px] text-amber-300 bg-black/70 px-2 py-0.5 rounded border border-amber-500/35">🏆 +${formatKarma(SAGA_MARATHON_REWARD)} ⚡</span>
+            <span class="px-2.5 py-0.5 rounded-full font-mono text-[9px] font-bold tracking-widest uppercase border" style="background:${accent}30;border-color:${accent}85;color:#fff;">${escapeHtml(saga.badge || (saga.category === 'marathon' ? 'MARATON' : 'İZLEME SIRASI'))}</span>
+            <span class="font-mono text-[10px] text-amber-300 bg-black/70 px-2 py-0.5 rounded-full border border-amber-500/35">🏆 +${formatKarma(SAGA_MARATHON_REWARD)} ⚡</span>
           </div>
           <div class="absolute bottom-2.5 left-3 flex -space-x-2">
             ${posters.map(p => `<img src="${IMG_BASE}w185${escapeAttr(p)}" alt="" class="w-9 h-13 rounded object-cover border border-white/35 shadow-lg" loading="lazy" />`).join('')}
@@ -1090,11 +1341,7 @@ function _renderSagaCollectionsGrid() {
   }).join('');
 }
 
-window.openSagaDetailModal = function(sagaId) {
-  const saga = _getAllSagas().find(s => s.id === sagaId);
-  if (!saga) return;
-  _sagaActiveDetailId = sagaId;
-
+function _ensureSagaDetailModalShell() {
   if (!document.getElementById('saga-detail-modal')) {
     const el = document.createElement('div');
     el.id = 'saga-detail-modal';
@@ -1104,7 +1351,296 @@ window.openSagaDetailModal = function(sagaId) {
       <div class="kf-modal-panel w-full max-w-4xl mx-4 p-0 max-h-[90vh] flex flex-col overflow-hidden border-white/15" id="saga-detail-panel"></div>`;
     document.body.appendChild(el);
   }
+  return document.getElementById('saga-detail-panel');
+}
 
+window.openTmdbCollectionDetail = async function(collectionId) {
+  if (!collectionId || typeof tmdb !== 'function') return;
+  const panel = _ensureSagaDetailModalShell();
+  panel.innerHTML = `<div class="p-12 text-center font-mono text-xs text-zinc-400">TMDB seri koleksiyonu yükleniyor...</div>`;
+  openBackdropModal('saga-detail-modal');
+
+  const key = String(collectionId);
+  let data = _tmdbColDetailCache[key];
+  if (!data) {
+    try {
+      const ss = sessionStorage.getItem(`kdf_tmdb_col_${key}`);
+      if (ss) {
+        const p = JSON.parse(ss);
+        if (p && (Date.now() - (p._ts || 0)) < 86400000) data = p;
+      }
+    } catch (e) {}
+  }
+  if (!data) {
+    try {
+      const fetched = await tmdb(`/collection/${collectionId}`);
+      if (fetched && fetched.id) {
+        data = { ...fetched, _ts: Date.now() };
+        _tmdbColDetailCache[key] = data;
+        try { sessionStorage.setItem(`kdf_tmdb_col_${key}`, JSON.stringify(data)); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  if (!data || !data.parts) {
+    panel.innerHTML = `<div class="p-10 text-center space-y-3"><button onclick="closeBackdropModal('saga-detail-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button><p class="font-mono text-xs text-red-400">TMDB koleksiyon verisi alınamadı.</p></div>`;
+    return;
+  }
+  _activeTmdbColDetail = data;
+  _renderTmdbCollectionDetailBody('');
+};
+
+window._renderTmdbCollectionDetailBody = function(filterQ = '') {
+  const data = _activeTmdbColDetail;
+  const panel = document.getElementById('saga-detail-panel');
+  if (!data || !panel) return;
+  const q = String(filterQ || '').trim().toLowerCase();
+
+  const parts = [...(data.parts || [])]
+    .sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')))
+    .map(p => ({
+      id: p.id,
+      type: 'movie',
+      title: p.title || p.original_title || 'İsimsiz',
+      year: (p.release_date || '').slice(0, 4),
+      poster: p.poster_path || '',
+      rating: p.vote_average ? p.vote_average.toFixed(1) : '',
+      overview: p.overview || '',
+      watched: _isItemWatchedByMe(p.id)
+    }));
+
+  const watchedCount = parts.filter(p => p.watched).length;
+  const total = parts.length;
+  const pct = total ? Math.round((watchedCount / total) * 100) : 0;
+  const nextUnwatched = parts.find(p => !p.watched) || null;
+  const sagaClaimId = `tmdb_col_${data.id}`;
+  const claimed = !!(_liveUserData && _liveUserData.marathonClaims && _liveUserData.marathonClaims[sagaClaimId]);
+  const bgUrl = data.backdrop_path ? `${IMG_BASE}w1280${data.backdrop_path}` : (parts[0]?.poster ? `${IMG_BASE}w780${parts[0].poster}` : '');
+
+  let ctaHtml = '';
+  if (total >= 3 && watchedCount >= total && !claimed) {
+    ctaHtml = `<button type="button" onclick="claimTmdbCollectionReward('${escapeAttr(sagaClaimId)}', '${escapeAttr(data.name)}')" class="kf-btn px-5 py-2.5 text-sm bg-emerald-500 hover:bg-emerald-400 text-black font-bold animate-pulse">🏆 +${formatKarma(SAGA_MARATHON_REWARD)} ⚡ SERİ ÖDÜLÜNÜ AL</button>`;
+  } else if (total >= 3 && watchedCount >= total && claimed) {
+    ctaHtml = `<span class="inline-flex items-center px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 font-mono text-xs font-bold text-emerald-300">✓ SERİ TAMAMLANDI</span>`;
+  } else if (nextUnwatched) {
+    ctaHtml = `<button type="button" onclick="openSagaEntryMovie(${nextUnwatched.id}, 'movie')" class="kf-btn kf-btn-primary px-5 py-2.5 text-sm">▶ SIRADAKİNİ AÇ: ${escapeHtml(nextUnwatched.title).slice(0, 28)}</button>`;
+  }
+
+  const visibleParts = q ? parts.filter(p => p.title.toLowerCase().includes(q) || p.year.includes(q)) : parts;
+
+  panel.innerHTML = `
+    <div class="relative p-6 sm:p-7 border-b border-white/10 shrink-0 overflow-hidden bg-black">
+      ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35" />` : ''}
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0b0813] via-[#0b0813]/75 to-black/45"></div>
+      <button onclick="closeBackdropModal('saga-detail-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9 z-20">✕</button>
+      <div class="relative z-10 pr-10">
+        <span class="font-mono text-[10px] tracking-[0.3em] text-amber-300 uppercase">TMDB RESMİ FİLM SERİSİ · ${total} FİLM</span>
+        <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none mt-1">${escapeHtml(data.name)}</h2>
+        ${data.overview ? `<p class="text-xs sm:text-sm text-zinc-300 mt-2 max-w-2xl line-clamp-2">${escapeHtml(data.overview)}</p>` : ''}
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[200px] max-w-md">
+            <div class="flex items-center justify-between font-mono text-[11px] mb-1">
+              <span class="text-zinc-200 font-bold">${watchedCount} / ${total} İZLENDİ</span>
+              <span class="font-bold text-amber-300">%${pct}</span>
+            </div>
+            <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 transition-all duration-500" style="width:${pct}%;"></div>
+            </div>
+          </div>
+          <div class="shrink-0">${ctaHtml}</div>
+        </div>
+      </div>
+    </div>
+
+    ${total > 5 ? `<div class="px-5 pt-4 pb-1 bg-[#0b0813] shrink-0"><input type="text" value="${escapeAttr(filterQ)}" oninput="_renderTmdbCollectionDetailBody(this.value)" placeholder="Seri içinde film ara..." class="kf-input !py-2 !text-xs !rounded-xl !bg-black/50" /></div>` : ''}
+
+    <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-5 sm:p-6 space-y-2.5 bg-[#0b0813]">
+      ${visibleParts.map((it, idx) => {
+        const isNext = nextUnwatched && nextUnwatched.id === it.id;
+        const stepNo = String(idx + 1).padStart(2, '0');
+        const posterUrl = it.poster ? `${IMG_BASE}w185${it.poster}` : '';
+        return `
+          <div onclick="openSagaEntryMovie(${it.id}, 'movie')" class="flex items-center gap-3.5 p-3 rounded-xl border transition-all cursor-pointer group ${it.watched ? 'bg-emerald-950/15 border-emerald-500/35 hover:border-emerald-400/70' : isNext ? 'bg-purple-950/25 border-fuchsia-400/60' : 'bg-white/[0.025] border-white/10 hover:border-white/30'}">
+            <div class="w-9 text-center shrink-0">
+              <span class="font-display text-3xl leading-none ${it.watched ? 'text-emerald-400' : isNext ? 'text-fuchsia-300' : 'text-zinc-500'}">${stepNo}</span>
+            </div>
+            ${posterUrl ? `<img src="${escapeAttr(posterUrl)}" alt="" class="w-12 h-18 rounded-md object-cover border border-white/15 shrink-0 shadow-md" loading="lazy" />` : `<div class="w-12 h-18 rounded-md bg-zinc-900 border border-white/10 shrink-0"></div>`}
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                ${it.year ? `<span class="font-mono text-[10px] text-zinc-400">${escapeHtml(it.year)}</span>` : ''}
+                ${it.rating ? `<span class="font-mono text-[10px] text-amber-300 font-bold">★ ${it.rating}</span>` : ''}
+                ${it.watched ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-300">✓ İZLENDİ</span>` : ''}
+                ${isNext ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/60 text-fuchsia-200">▶ SIRADAKİ</span>` : ''}
+              </div>
+              <h4 class="font-display text-xl sm:text-2xl text-white tracking-wider leading-tight group-hover:text-fuchsia-200 transition-colors truncate">${escapeHtml(it.title)}</h4>
+              ${it.overview ? `<p class="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">${escapeHtml(it.overview)}</p>` : ''}
+            </div>
+            <span class="font-mono text-[11px] text-zinc-400 group-hover:text-white px-2.5 py-1.5 rounded border border-white/10 group-hover:border-white/35 shrink-0 hidden sm:inline">AÇ →</span>
+          </div>`;
+      }).join('')}
+    </div>`;
+};
+
+window.claimTmdbCollectionReward = async function(claimId, title) {
+  const me = getCurrentUser();
+  if (!me || !claimId) return;
+  const mySafe = toSafeNick(me);
+  const ref = database.ref(`kullanicilar/${mySafe}/marathonClaims/${claimId}`);
+  const snap = await ref.once('value');
+  if (snap.exists()) { showToast('Bu seri ödülünü zaten aldın!'); return; }
+  await ref.set({ title: title || claimId, claimedAt: Date.now(), reward: SAGA_MARATHON_REWARD });
+  const uSnap = await database.ref(`kullanicilar/${mySafe}`).once('value');
+  const u = uSnap.val() || {};
+  if (!u.infiniteKarma) {
+    await database.ref(`kullanicilar/${mySafe}/karma`).set((Number(u.karma) || 0) + SAGA_MARATHON_REWARD);
+    if (typeof logKarmaEvent === 'function') logKarmaEvent('kasa', SAGA_MARATHON_REWARD, `Seri Tamamlandı: ${title}`);
+  }
+  if (typeof playSfx === 'function') playSfx('chest_open', 0.9);
+  if (typeof spawnConfettiBurst === 'function') spawnConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.35, ['#f59e0b', '#a855f7', '#10b981', '#ffffff'], 90);
+  showToast(`🏆 SERİ TAMAMLANDI! +${SAGA_MARATHON_REWARD.toLocaleString('tr-TR')} KARMA!`, true);
+  _renderTmdbCollectionDetailBody('');
+};
+
+window.openTmdbDirectorDetail = async function(personId, fallbackName = '') {
+  if (!personId || typeof tmdb !== 'function') return;
+  const panel = _ensureSagaDetailModalShell();
+  panel.innerHTML = `<div class="p-12 text-center font-mono text-xs text-zinc-400">${escapeHtml(fallbackName || 'Yönetmen')} filmografisi TMDB'den çekiliyor...</div>`;
+  openBackdropModal('saga-detail-modal');
+
+  const key = String(personId);
+  let data = _tmdbDirDetailCache[key];
+  if (!data) {
+    try {
+      const ss = sessionStorage.getItem(`kdf_tmdb_dir_${key}`);
+      if (ss) {
+        const p = JSON.parse(ss);
+        if (p && (Date.now() - (p._ts || 0)) < 86400000) data = p;
+      }
+    } catch (e) {}
+  }
+  if (!data) {
+    try {
+      const [person, credits] = await Promise.all([
+        tmdb(`/person/${personId}`),
+        tmdb(`/person/${personId}/movie_credits`)
+      ]);
+      const seen = new Set();
+      const directed = ((credits && credits.crew) || [])
+        .filter(c => c && c.job === 'Director' && c.id && c.poster_path && !seen.has(c.id) && (seen.add(c.id), true))
+        .map(c => ({
+          id: c.id,
+          title: c.title || c.original_title || '',
+          year: (c.release_date || '').slice(0, 4),
+          release_date: c.release_date || '',
+          poster: c.poster_path || '',
+          vote_average: Number(c.vote_average) || 0,
+          vote_count: Number(c.vote_count) || 0,
+          overview: c.overview || ''
+        }));
+      data = {
+        id: personId,
+        name: (person && person.name) || fallbackName || 'Yönetmen',
+        profile: (person && person.profile_path) || '',
+        birthplace: (person && person.place_of_birth) || '',
+        birthday: (person && person.birthday) ? person.birthday.slice(0, 4) : '',
+        biography: (person && person.biography) || '',
+        films: directed,
+        _ts: Date.now()
+      };
+      _tmdbDirDetailCache[key] = data;
+      try { sessionStorage.setItem(`kdf_tmdb_dir_${key}`, JSON.stringify(data)); } catch (e) {}
+    } catch (e) {}
+  }
+
+  if (!data) {
+    panel.innerHTML = `<div class="p-10 text-center space-y-3"><button onclick="closeBackdropModal('saga-detail-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button><p class="font-mono text-xs text-red-400">Yönetmen bilgisi alınamadı.</p></div>`;
+    return;
+  }
+  _activeDirectorDetail = data;
+  _activeDirectorSort = 'rating';
+  _renderTmdbDirectorDetailBody('');
+};
+
+window.setTmdbDirectorSort = function(mode) {
+  _activeDirectorSort = mode === 'chrono' ? 'chrono' : 'rating';
+  const inp = document.getElementById('dir-detail-search');
+  _renderTmdbDirectorDetailBody(inp ? inp.value : '');
+};
+
+window._renderTmdbDirectorDetailBody = function(filterQ = '') {
+  const data = _activeDirectorDetail;
+  const panel = document.getElementById('saga-detail-panel');
+  if (!data || !panel) return;
+  const q = String(filterQ || '').trim().toLowerCase();
+
+  const films = (data.films || []).map(f => ({ ...f, watched: _isItemWatchedByMe(f.id) }));
+  if (_activeDirectorSort === 'chrono') {
+    films.sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')));
+  } else {
+    films.sort((a, b) => ((b.vote_count >= 50 ? b.vote_average : b.vote_average * 0.65) - (a.vote_count >= 50 ? a.vote_average : a.vote_average * 0.65)) || (b.vote_count - a.vote_count));
+  }
+
+  const watchedCount = films.filter(f => f.watched).length;
+  const total = films.length;
+  const pct = total ? Math.round((watchedCount / total) * 100) : 0;
+  const visible = q ? films.filter(f => f.title.toLowerCase().includes(q) || f.year.includes(q)) : films;
+  const portrait = data.profile ? `${IMG_BASE}w185${data.profile}` : '';
+
+  panel.innerHTML = `
+    <div class="relative p-6 sm:p-7 border-b border-white/10 shrink-0 bg-gradient-to-br from-purple-950/35 via-[#0e0a1a] to-[#08060e]">
+      <button onclick="closeBackdropModal('saga-detail-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9 z-20">✕</button>
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 pr-10">
+        ${portrait ? `<img src="${escapeAttr(portrait)}" alt="${escapeAttr(data.name)}" class="w-20 h-26 rounded-2xl object-cover border-2 border-purple-400/45 shadow-2xl shrink-0" />` : `<div class="w-20 h-26 rounded-2xl bg-zinc-900 border border-white/15 flex items-center justify-center text-3xl shrink-0">🎥</div>`}
+        <div class="min-w-0 flex-1">
+          <span class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase">TMDB CANLI YÖNETMEN FİLMOGRAFİSİ · ${total} FİLM</span>
+          <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none mt-1">${escapeHtml(data.name)}</h2>
+          ${(data.birthday || data.birthplace) ? `<p class="font-mono text-[10px] text-zinc-400 mt-1.5">${data.birthday ? data.birthday : ''}${data.birthplace ? ' · ' + escapeHtml(data.birthplace) : ''}</p>` : ''}
+          <div class="mt-3 max-w-md">
+            <div class="flex items-center justify-between font-mono text-[10px] mb-1">
+              <span class="text-zinc-200 font-bold">${watchedCount} / ${total} FİLM İZLENDİ</span>
+              <span class="text-fuchsia-300 font-bold">%${pct}</span>
+            </div>
+            <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3 bg-[#090711] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="relative flex-1 min-w-[180px]">
+        <input type="text" id="dir-detail-search" value="${escapeAttr(filterQ)}" oninput="_renderTmdbDirectorDetailBody(this.value)" placeholder="Filmografide ara... (Film adı veya yıl)" class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+      </div>
+      <div class="flex gap-1 bg-black/55 p-1 rounded-xl border border-white/10 shrink-0">
+        <button type="button" onclick="setTmdbDirectorSort('rating')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] cursor-pointer ${_activeDirectorSort === 'rating' ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}">★ EN İYİLER</button>
+        <button type="button" onclick="setTmdbDirectorSort('chrono')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] cursor-pointer ${_activeDirectorSort === 'chrono' ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}">📅 KRONOLOJİK</button>
+      </div>
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-5 bg-[#0b0813] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+      ${visible.length ? visible.map(f => `
+        <article onclick="openSagaEntryMovie(${f.id}, 'movie')" class="rounded-xl overflow-hidden border transition-all cursor-pointer group flex flex-col ${f.watched ? 'border-emerald-500/45 bg-emerald-950/15' : 'border-white/10 bg-white/[0.025] hover:border-purple-400/55'}">
+          <div class="aspect-[2/3] relative bg-black overflow-hidden">
+            <img src="${IMG_BASE}w342${escapeAttr(f.poster)}" alt="${escapeAttr(f.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            ${f.watched ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-emerald-500 text-black font-mono text-[9px] font-black">✓ İZLENDİ</span>` : ''}
+            ${f.vote_average ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 border border-amber-400/40 font-mono text-[9px] font-bold text-amber-300">★ ${f.vote_average.toFixed(1)}</span>` : ''}
+          </div>
+          <div class="p-2.5">
+            <p class="text-xs font-semibold text-white truncate group-hover:text-fuchsia-200">${escapeHtml(f.title)}</p>
+            <p class="font-mono text-[9px] text-zinc-500 mt-0.5">${f.year || '—'}</p>
+          </div>
+        </article>`).join('') : `<p class="col-span-full text-center font-mono text-xs text-zinc-500 py-10">Bu aramayla eşleşen film yok.</p>`}
+    </div>`;
+};
+
+window.openSagaDetailModal = function(sagaId) {
+  const saga = _getAllSagas().find(s => s.id === sagaId);
+  if (!saga) return;
+  _sagaActiveDetailId = sagaId;
+
+  const panel = _ensureSagaDetailModalShell();
   const prog = _getSagaProgress(saga);
   const accent = saga.accent || '#9333ea';
   const isAdm = isAdminUser(getCurrentUser());
@@ -1119,7 +1655,6 @@ window.openSagaDetailModal = function(sagaId) {
     primaryCtaHtml = `<button type="button" onclick="openSagaEntryMovie(${prog.nextUnwatched.id}, '${escapeAttr(prog.nextUnwatched.type || 'movie')}')" class="kf-btn kf-btn-primary px-5 py-2.5 text-base">▶ SIRADAKİNİ AÇ: ${escapeHtml(prog.nextUnwatched.title).slice(0, 32)}</button>`;
   }
 
-  const panel = document.getElementById('saga-detail-panel');
   panel.innerHTML = `
     <div class="relative p-6 sm:p-7 border-b border-white/10 shrink-0 overflow-hidden bg-black">
       ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35" />` : ''}

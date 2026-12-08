@@ -110,23 +110,24 @@ document.addEventListener('keydown', e => {
       closePlayer();
       return;
     }
-    closeModal();
-    closeSettings();
-    closeAdminPanel();
-    closeRanksModal();
-    closeKarmaInfo();
-    closeAddToCollectionModal();
-    closeLeaderboard();
-    closeKarmaMarket();
-    closeMojaveCasino();
-    closeDailyModal();
-    closeKasaModal();
-    closeObserverModal();
-    closeMemberPeek();
-    closeTestStudioModal();
-    closeVipModal();
-    closeAchievementsModal();
-    closeWatchPartyLobby();
+    // Close top-most open modal first (by computed z-index) so nested modals never nuke parent modals!
+    const openBackdrops = Array.from(document.querySelectorAll('.kf-modal-backdrop.open'))
+      .filter(el => el.id !== 'faction-modal');
+    if (openBackdrops.length) {
+      openBackdrops.sort((a, b) => (parseInt(getComputedStyle(b).zIndex, 10) || 0) - (parseInt(getComputedStyle(a).zIndex, 10) || 0));
+      const top = openBackdrops[0];
+      if (top.id === 'kf-cmd-palette' && typeof closeCommandPalette === 'function') closeCommandPalette();
+      else if (top.id === 'veto-draw-modal' && typeof closeVetoDrawModal === 'function') closeVetoDrawModal();
+      else if (top.id === 'curated-lists-modal' && typeof closeCuratedListsModal === 'function') closeCuratedListsModal();
+      else if (top.id === 'wrapped-2026-modal' && typeof closeWrapped2026Modal === 'function') closeWrapped2026Modal();
+      else if (top.id === 'mojave-modal') closeMojaveCasino();
+      else closeBackdropModal(top.id);
+      return;
+    }
+    if (document.getElementById('modal-overlay')?.classList.contains('open')) {
+      closeModal();
+      return;
+    }
     if (chatOpen) toggleChat();
     if (notifOpen) toggleNotif();
   }
@@ -356,12 +357,21 @@ function girisBasarili(user, pass, isAuto = false) {
   syncAdminUI(user);
   onAdminsUpdated(() => syncAdminUI(user));
 
+  const fromInternalNav = (() => {
+    try {
+      if (sessionStorage.getItem('kadavra_session_entered') === '1') return true;
+      if (document.referrer && location.origin && document.referrer.startsWith(location.origin)) return true;
+    } catch (e) {}
+    return false;
+  })();
+  try { sessionStorage.setItem('kadavra_session_entered', '1'); } catch (e) {}
+
   const loginScreen = document.getElementById('login-screen');
   if (loginScreen) {
     stopLoginAmbientCanvas();
     if (isAuto) {
       loginScreen.classList.add('hidden');
-      showToast(`SİSTEME BAĞLANILDI: ${user.toUpperCase()}`);
+      if (!fromInternalNav) showToast(`SİSTEME BAĞLANILDI: ${user.toUpperCase()}`);
     } else {
       loginScreen.style.opacity = '0';
       setTimeout(() => {
@@ -376,9 +386,9 @@ function girisBasarili(user, pass, isAuto = false) {
     applyBodyTheme(s.exists() ? s.val() : null);
   });
 
-  // Broadcast entrance show on manual login OR on auto-login (with 5-min anti-spam cooldown!)
+  // Broadcast entrance ONLY on explicit manual login OR genuinely fresh session (>6h cooldown), NEVER when returning from profile.html!
   const lastBcast = Number(localStorage.getItem('kadavra_last_entrance_bcast') || 0);
-  const shouldBroadcastEntrance = !isAuto || (Date.now() - lastBcast > 5 * 60 * 1000);
+  const shouldBroadcastEntrance = !isAuto || (!fromInternalNav && (Date.now() - lastBcast > 6 * 60 * 60 * 1000));
   if (shouldBroadcastEntrance) {
     localStorage.setItem('kadavra_last_entrance_bcast', String(Date.now()));
     database.ref(`kullanicilar/${safeNick}/marketAktif/entrances`).once('value').then(entrSnap => {
@@ -421,6 +431,8 @@ function logoutUser() {
     localStorage.removeItem('kadavra_vip_pass');
     localStorage.removeItem('kadavra_my_theme');
     localStorage.removeItem('kadavra_my_clickfx');
+    localStorage.removeItem('kadavra_last_entrance_bcast');
+    try { sessionStorage.removeItem('kadavra_session_entered'); } catch (e) {}
     setActiveClickVfx(null, false);
     showToast('FİŞ ÇEKİLDİ. SİSTEMDEN ÇIKILIYOR...', true);
     setTimeout(() => location.reload(), 900);
@@ -1369,6 +1381,8 @@ async function openModal(item, type) {
   document.getElementById('modal-seasons-wrap').classList.add('hidden');
   document.getElementById('modal-similar-wrap')?.classList.add('hidden');
   document.getElementById('modal-cast').textContent = 'Taranıyor...';
+  const dirColSlot = document.getElementById('modal-director-collection-slot');
+  if (dirColSlot) { dirColSlot.innerHTML = ''; dirColSlot.classList.add('hidden'); }
   const trailerBtn = document.getElementById('modal-trailer-btn');
   trailerBtn.classList.add('hidden');
 
@@ -1419,6 +1433,27 @@ async function openModal(item, type) {
 
     if (details.credits && details.credits.cast) {
       document.getElementById('modal-cast').textContent = details.credits.cast.slice(0, 7).map(c => c.name).join(', ') || 'Bilinmiyor';
+    }
+
+    // Clickable Director + Official TMDB Franchise Collection Jump Pills
+    const dirColSlot2 = document.getElementById('modal-director-collection-slot');
+    if (dirColSlot2) {
+      const pills = [];
+      const directors = (details.credits && details.credits.crew)
+        ? details.credits.crew.filter(c => c.job === 'Director').slice(0, 2)
+        : (details.created_by || []).slice(0, 2);
+      directors.forEach(d => {
+        if (!d || !d.id || !d.name) return;
+        pills.push(`<button type="button" onclick="if(typeof openTmdbDirectorDetail==='function') openTmdbDirectorDetail(${d.id}, '${escapeAttr(d.name)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-950/50 hover:bg-purple-600/35 border border-purple-400/40 hover:border-purple-300 font-mono text-[11px] text-purple-200 transition-colors cursor-pointer"><span>🎥 YÖNETMEN:</span><strong class="text-white">${escapeHtml(d.name)}</strong><span>→</span></button>`);
+      });
+      if (details.belongs_to_collection && details.belongs_to_collection.id) {
+        const col = details.belongs_to_collection;
+        pills.push(`<button type="button" onclick="if(typeof openTmdbCollectionDetail==='function') openTmdbCollectionDetail(${col.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/45 hover:bg-amber-500/30 border border-amber-400/45 hover:border-amber-300 font-mono text-[11px] text-amber-200 transition-colors cursor-pointer"><span>📚 SERİ:</span><strong class="text-white">${escapeHtml(col.name)}</strong><span>→</span></button>`);
+      }
+      if (pills.length) {
+        dirColSlot2.innerHTML = pills.join('');
+        dirColSlot2.classList.remove('hidden');
+      }
     }
     if (details.videos && details.videos.results) {
       const trailer = details.videos.results.find(v => v.type === 'Trailer' && v.site === 'YouTube');
@@ -3403,37 +3438,22 @@ function chooseFaction(yol) {
 }
 
 function openRanksModal() {
-  const grid = document.getElementById('ranks-guide-grid');
-  if (grid && !grid.innerHTML.trim()) {
-    const titles = {
-      none: ['TEMEL YOL', '#a1a1aa'],
-      sw: ['GÜCÜN YOLU', '#60a5fa'],
-      fo: ['ÇORAK TOPRAKLAR', '#4ade80'],
-      rap: ['YERALTI KÜLTÜRÜ', '#facc15'],
-      lotr: ['ORTA DÜNYA', '#f59e0b'],
-      got: ['DEMİR TAHT', '#38bdf8'],
-      mafia: ['CASA NOSTRA', '#fb923c'],
-      jojo: ['TUHAF MACERA', '#c084fc'],
-      lejyon: ['ROMA LEJYONU', '#f87171'],
-      dune: ['ARRAKİS KUMULLARI', '#f59e0b'],
-      samurai: ['RONİNİN KILICI', '#fb7185'],
-      cosmic: ['KOZMİK HİÇLİK', '#818cf8'],
-      metalgear: ['GÖLGE OPERASYON', '#2dd4bf']
-    };
-    const labels = { 0: '0', 500: '500', 1000: '1K', 5000: '5K', 25000: '25K', 100000: '100K', 250000: '250K', 500000: '500K', 1000000: '1M' };
-    grid.innerHTML = Object.entries(titles).map(([key, [name, color]]) => {
-      const rows = Object.entries(Ranks[key]).map(([thr, rName]) =>
-        `<li class="flex items-center gap-2"><span class="w-10 font-bold" style="color:${color};">${labels[thr] || thr}</span><span class="text-zinc-300">${escapeHtml(rName)}</span></li>`
-      ).join('');
-      return `
-        <div class="kf-surface p-4">
-          <h3 class="font-display text-xl tracking-widest mb-3 pb-2 border-b border-white/10" style="color:${color};">${name}</h3>
-          <ul class="space-y-1 text-xs font-mono">${rows}</ul>
-        </div>
-      `;
-    }).join('');
+  const sInp = document.getElementById('ranks-search-input');
+  if (sInp) sInp.value = '';
+  if (typeof setRanksGuideFilter === 'function') {
+    _ranksGuideUserCtx = { data: _liveUserData || {}, nick: getCurrentUser() || '' };
+    setRanksGuideFilter('all');
+  } else if (typeof renderModernRanksGuide === 'function') {
+    renderModernRanksGuide(_liveUserData || {}, getCurrentUser() || '');
   }
   openBackdropModal('ranks-modal');
+}
+
+function filterAddCollections() {
+  const q = (document.getElementById('add-coll-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#existing-collections > button').forEach(btn => {
+    btn.style.display = (!q || btn.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
 }
 
 function closeRanksModal() { closeBackdropModal('ranks-modal'); }
@@ -5198,12 +5218,14 @@ function playCoinFlipShow(hostNick, chalNick, hostSide, isHostWinner, winAmount,
    LEADERBOARD, KARMA INFO, OBSERVER & ADMIN PANEL
    ========================================================================== */
 
+let _leaderboardUsersCache = [];
+
 function openLeaderboard() {
   const list = document.getElementById('leaderboard-list');
+  const sInp = document.getElementById('leaderboard-search-input');
+  if (sInp) sInp.value = '';
   list.innerHTML = '<p class="text-center text-zinc-500 font-mono text-xs py-10">Kürsü hazırlanıyor...</p>';
   openBackdropModal('leaderboard-modal');
-
-  const meSafe = toSafeNick(getCurrentUser());
 
   database.ref('kullanicilar').once('value').then(snap => {
     if (!snap.exists()) return;
@@ -5224,110 +5246,205 @@ function openLeaderboard() {
       });
     });
     users.sort((a, b) => b.karma - a.karma);
-
-    const titles = {
-      1: 'THE ONE-EYED KING',
-      2: 'THE HONORABLE ONE',
-      3: 'PRINCE OF DARKNESS',
-      4: 'LORD OF THE ABYSS',
-      5: 'GRAND ARCHITECT'
-    };
-
-    const top3 = users.slice(0, 3);
-    const rest = users.slice(3, 10);
-    const myRankIdx = users.findIndex(u => u.safeKey === meSafe);
-
-    const podiumOrder = [
-      { idx: 1, rank: 2, orderCls: 'order-2 sm:order-1 sm:mt-5', medal: '🥈', accent: 'text-purple-300', ring: 'border-purple-400/70 shadow-[0_0_24px_rgba(192,132,252,0.3)]', cardBg: 'bg-gradient-to-b from-purple-950/35 via-[#110d1e] to-[#0a0812] border border-purple-400/35 hover:border-purple-300/70' },
-      { idx: 0, rank: 1, orderCls: 'order-1 sm:order-2', medal: '👑', accent: 'text-amber-300', ring: 'border-amber-400/85 shadow-[0_0_32px_rgba(251,191,36,0.42)]', cardBg: 'bg-gradient-to-b from-amber-500/18 via-fuchsia-950/30 to-[#0a0812] border border-amber-400/50 hover:border-amber-300 shadow-[0_14px_40px_-14px_rgba(251,191,36,0.35)]' },
-      { idx: 2, rank: 3, orderCls: 'order-3 sm:order-3 sm:mt-7', medal: '🥉', accent: 'text-rose-300', ring: 'border-rose-400/65 shadow-[0_0_22px_rgba(244,63,94,0.28)]', cardBg: 'bg-gradient-to-b from-rose-950/35 via-[#130b14] to-[#0a0812] border border-rose-500/35 hover:border-rose-400/70' }
-    ];
-
-    let html = '';
-
-    if (top3.length) {
-      html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 items-end">`;
-      podiumOrder.forEach(cfg => {
-        const u = top3[cfg.idx];
-        if (!u) return;
-        const minBaronK = TOP3_MIN_KARMA[cfg.rank] || 0;
-        const meetsFloor = u.karma >= minBaronK;
-        const isMe = u.safeKey === meSafe;
-        const auraCls = getNameAuraClass(u.nameAura);
-        const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
-        const avatarSize = cfg.rank === 1 ? 'w-20 h-20' : 'w-16 h-16';
-
-        html += `
-          <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-podium-card ${cfg.cardBg} ${cfg.orderCls}">
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/55 border border-white/10 ${cfg.accent}">${cfg.medal} #${cfg.rank}</span>
-              ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/60 text-fuchsia-200">SEN</span>` : ''}
-            </div>
-            <div class="relative inline-block mb-2.5">
-              <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="${avatarSize} rounded-2xl object-cover border-2 ${cfg.ring} mx-auto bg-zinc-900" />
-            </div>
-            <p class="font-display text-2xl sm:text-[1.65rem] text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
-            ${badgeHtml ? `<div class="flex justify-center mt-1">${badgeHtml}</div>` : ''}
-            <p class="font-mono text-[9px] ${meetsFloor ? cfg.accent : 'text-zinc-500'} tracking-wider uppercase truncate mt-1.5" title="${meetsFloor ? titles[cfg.rank] : `Baron barajı: ${minBaronK.toLocaleString('tr-TR')}`}">
-              ${meetsFloor ? titles[cfg.rank] : `BARAJ: ${(minBaronK / 1000).toFixed(0)}K ⚡`}
-            </p>
-            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-center gap-1.5">
-              <span class="font-display text-2xl ${cfg.accent} leading-none">${u.displayKarma}</span>
-              <span class="font-mono text-[9px] text-zinc-500">⚡</span>
-            </div>
-          </div>`;
-      });
-      html += `</div>`;
-    }
-
-    if (rest.length) {
-      html += `<div class="rounded-xl border border-white/10 bg-black/30 divide-y divide-white/[0.06] overflow-hidden">`;
-      rest.forEach((u, i) => {
-        const rank = i + 4;
-        const isMe = u.safeKey === meSafe;
-        const auraCls = getNameAuraClass(u.nameAura);
-        const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
-        const subLabel = titles[rank] || 'ELİT LEJYONER';
-        html += `
-          <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-purple-600/18 hover:bg-purple-600/25' : 'hover:bg-white/[0.04]'}">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <span class="font-mono text-xs font-bold w-7 text-center text-zinc-500">#${rank}</span>
-              <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-zinc-900" />
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <p class="font-display text-xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
-                  ${badgeHtml}
-                  ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200">SEN</span>` : ''}
-                </div>
-                <p class="font-mono text-[9px] text-zinc-500 tracking-wider uppercase mt-0.5">${subLabel}</p>
-              </div>
-            </div>
-            <span class="font-display text-xl text-purple-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
-          </div>`;
-      });
-      html += `</div>`;
-    }
-
-    if (myRankIdx >= 10) {
-      const me = users[myRankIdx];
-      html += `
-        <div class="mt-3 px-4 py-2.5 rounded-xl bg-purple-950/35 border border-purple-400/35 flex items-center justify-between font-mono text-xs">
-          <span class="text-purple-200">SENİN SIRAN: <strong class="text-white">#${myRankIdx + 1}</strong> / ${users.length}</span>
-          <span class="text-amber-300 font-bold">${me.displayKarma} ⚡</span>
-        </div>`;
-    }
-
-    list.innerHTML = html || '<p class="text-center font-mono text-xs text-zinc-500 py-8">Henüz sıralama kaydı yok.</p>';
+    _leaderboardUsersCache = users;
+    renderLeaderboardList();
   });
 }
 
+function renderLeaderboardList() {
+  const list = document.getElementById('leaderboard-list');
+  if (!list) return;
+  const users = _leaderboardUsersCache;
+  const meSafe = toSafeNick(getCurrentUser());
+  const q = (document.getElementById('leaderboard-search-input')?.value || '').trim().toLowerCase();
+
+  const titles = {
+    1: 'THE ONE-EYED KING',
+    2: 'THE HONORABLE ONE',
+    3: 'PRINCE OF DARKNESS',
+    4: 'LORD OF THE ABYSS',
+    5: 'GRAND ARCHITECT'
+  };
+
+  if (q) {
+    const matches = users.map((u, idx) => ({ ...u, rank: idx + 1 })).filter(u => u.nick.toLowerCase().includes(q));
+    if (!matches.length) {
+      list.innerHTML = `<p class="text-center font-mono text-xs text-zinc-500 py-10">“${escapeHtml(q)}” ile eşleşen üye bulunamadı.</p>`;
+      return;
+    }
+    list.innerHTML = `<div class="rounded-xl border border-white/10 bg-black/30 divide-y divide-white/[0.06] overflow-hidden">${matches.map(u => {
+      const isMe = u.safeKey === meSafe;
+      const auraCls = getNameAuraClass(u.nameAura);
+      const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
+      return `
+        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-purple-600/18' : 'hover:bg-white/[0.04]'}">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="font-mono text-xs font-bold w-9 text-center ${u.rank <= 3 ? 'text-amber-300' : 'text-zinc-400'}">#${u.rank}</span>
+            <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-zinc-900" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="font-display text-xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
+                ${badgeHtml}
+                ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200">SEN</span>` : ''}
+              </div>
+              <p class="font-mono text-[9px] text-zinc-500 uppercase mt-0.5">${titles[u.rank] || 'KULÜP ÜYESİ'} · ${users.length} KİŞİ ARASINDA</p>
+            </div>
+          </div>
+          <span class="font-display text-xl text-purple-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
+        </div>`;
+    }).join('')}</div>`;
+    return;
+  }
+
+  const top3 = users.slice(0, 3);
+  const rest = users.slice(3, 10);
+  const myRankIdx = users.findIndex(u => u.safeKey === meSafe);
+
+  const podiumOrder = [
+    { idx: 1, rank: 2, orderCls: 'order-2 sm:order-1 sm:mt-5', medal: '🥈', accent: 'text-purple-300', ring: 'border-purple-400/70 shadow-[0_0_24px_rgba(192,132,252,0.3)]', cardBg: 'bg-gradient-to-b from-purple-950/35 via-[#110d1e] to-[#0a0812] border border-purple-400/35 hover:border-purple-300/70' },
+    { idx: 0, rank: 1, orderCls: 'order-1 sm:order-2', medal: '👑', accent: 'text-amber-300', ring: 'border-amber-400/85 shadow-[0_0_32px_rgba(251,191,36,0.42)]', cardBg: 'bg-gradient-to-b from-amber-500/18 via-fuchsia-950/30 to-[#0a0812] border border-amber-400/50 hover:border-amber-300 shadow-[0_14px_40px_-14px_rgba(251,191,36,0.35)]' },
+    { idx: 2, rank: 3, orderCls: 'order-3 sm:order-3 sm:mt-7', medal: '🥉', accent: 'text-rose-300', ring: 'border-rose-400/65 shadow-[0_0_22px_rgba(244,63,94,0.28)]', cardBg: 'bg-gradient-to-b from-rose-950/35 via-[#130b14] to-[#0a0812] border border-rose-500/35 hover:border-rose-400/70' }
+  ];
+
+  let html = '';
+
+  if (top3.length) {
+    html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 items-end">`;
+    podiumOrder.forEach(cfg => {
+      const u = top3[cfg.idx];
+      if (!u) return;
+      const minBaronK = TOP3_MIN_KARMA[cfg.rank] || 0;
+      const meetsFloor = u.karma >= minBaronK;
+      const isMe = u.safeKey === meSafe;
+      const auraCls = getNameAuraClass(u.nameAura);
+      const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
+      const avatarSize = cfg.rank === 1 ? 'w-20 h-20' : 'w-16 h-16';
+
+      html += `
+        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-podium-card ${cfg.cardBg} ${cfg.orderCls}">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/55 border border-white/10 ${cfg.accent}">${cfg.medal} #${cfg.rank}</span>
+            ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/60 text-fuchsia-200">SEN</span>` : ''}
+          </div>
+          <div class="relative inline-block mb-2.5">
+            <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="${avatarSize} rounded-2xl object-cover border-2 ${cfg.ring} mx-auto bg-zinc-900" />
+          </div>
+          <p class="font-display text-2xl sm:text-[1.65rem] text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
+          ${badgeHtml ? `<div class="flex justify-center mt-1">${badgeHtml}</div>` : ''}
+          <p class="font-mono text-[9px] ${meetsFloor ? cfg.accent : 'text-zinc-500'} tracking-wider uppercase truncate mt-1.5" title="${meetsFloor ? titles[cfg.rank] : `Baron barajı: ${minBaronK.toLocaleString('tr-TR')}`}">
+            ${meetsFloor ? titles[cfg.rank] : `BARAJ: ${(minBaronK / 1000).toFixed(0)}K ⚡`}
+          </p>
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-center gap-1.5">
+            <span class="font-display text-2xl ${cfg.accent} leading-none">${u.displayKarma}</span>
+            <span class="font-mono text-[9px] text-zinc-500">⚡</span>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (rest.length) {
+    html += `<div class="rounded-xl border border-white/10 bg-black/30 divide-y divide-white/[0.06] overflow-hidden">`;
+    rest.forEach((u, i) => {
+      const rank = i + 4;
+      const isMe = u.safeKey === meSafe;
+      const auraCls = getNameAuraClass(u.nameAura);
+      const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
+      const subLabel = titles[rank] || 'ELİT LEJYONER';
+      html += `
+        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-purple-600/18 hover:bg-purple-600/25' : 'hover:bg-white/[0.04]'}">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="font-mono text-xs font-bold w-7 text-center text-zinc-500">#${rank}</span>
+            <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-zinc-900" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="font-display text-xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
+                ${badgeHtml}
+                ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200">SEN</span>` : ''}
+              </div>
+              <p class="font-mono text-[9px] text-zinc-500 tracking-wider uppercase mt-0.5">${subLabel}</p>
+            </div>
+          </div>
+          <span class="font-display text-xl text-purple-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (myRankIdx >= 10) {
+    const me = users[myRankIdx];
+    html += `
+      <div class="mt-3 px-4 py-2.5 rounded-xl bg-purple-950/35 border border-purple-400/35 flex items-center justify-between font-mono text-xs">
+        <span class="text-purple-200">SENİN SIRAN: <strong class="text-white">#${myRankIdx + 1}</strong> / ${users.length}</span>
+        <span class="text-amber-300 font-bold">${me.displayKarma} ⚡</span>
+      </div>`;
+  }
+
+  list.innerHTML = html || '<p class="text-center font-mono text-xs text-zinc-500 py-8">Henüz sıralama kaydı yok.</p>';
+}
+
 function closeLeaderboard() { closeBackdropModal('leaderboard-modal'); }
+
+let _karmaHistoryCache = [];
+let _karmaHistoryFilter = 'all';
+
+function setKarmaHistoryFilter(mode) {
+  _karmaHistoryFilter = mode || 'all';
+  ['all', 'in', 'out'].forEach(k => {
+    const b = document.getElementById('kh-filter-' + k);
+    if (b) {
+      b.className = k === _karmaHistoryFilter
+        ? 'px-2.5 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer';
+    }
+  });
+  renderKarmaHistoryFeed();
+}
+
+function renderKarmaHistoryFeed() {
+  const feed = document.getElementById('karma-history-feed');
+  if (!feed) return;
+  const q = (document.getElementById('karma-history-search')?.value || '').trim().toLowerCase();
+  const filtered = _karmaHistoryCache.filter(l => {
+    const amt = Number(l.amount) || 0;
+    if (_karmaHistoryFilter === 'in' && amt < 0) return false;
+    if (_karmaHistoryFilter === 'out' && amt >= 0) return false;
+    if (q && !(String(l.detail || '').toLowerCase().includes(q) || String(l.type || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if (!filtered.length) {
+    feed.innerHTML = '<p class="text-zinc-500 font-mono text-xs text-center py-6">Eşleşen işlem kaydı bulunamadı.</p>';
+    return;
+  }
+  feed.innerHTML = filtered.map(l => {
+    const dt = new Date(l.timestamp).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const amt = l.amount || 0;
+    return `
+      <div class="kf-surface p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="text-xl">${l.icon || '⚡'}</span>
+          <div class="min-w-0">
+            <p class="text-xs text-zinc-200 font-medium truncate">${escapeHtml(l.detail || 'İşlem')}</p>
+            <p class="text-[10px] font-mono text-zinc-500">${dt}</p>
+          </div>
+        </div>
+        <span class="font-mono text-xs font-bold shrink-0 ${amt >= 0 ? 'text-emerald-400' : 'text-red-400'}">${amt >= 0 ? '+' : ''}${amt.toLocaleString('tr-TR')}</span>
+      </div>`;
+  }).join('');
+}
 
 function openKarmaInfo() {
   const user = getCurrentUser();
   if (!user) return;
   const safeNick = toSafeNick(user);
   const feed = document.getElementById('karma-history-feed');
+  const sInp = document.getElementById('karma-history-search');
+  if (sInp) sInp.value = '';
+  _karmaHistoryFilter = 'all';
+  ['all', 'in', 'out'].forEach(k => {
+    const b = document.getElementById('kh-filter-' + k);
+    if (b) b.className = k === 'all' ? 'px-2.5 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer' : 'px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer';
+  });
   feed.innerHTML = '<p class="text-zinc-500 font-mono text-xs text-center py-6">Kayıtlar çekiliyor...</p>';
   openBackdropModal('karma-info-modal');
 
@@ -5335,31 +5452,13 @@ function openKarmaInfo() {
     if (s.exists()) document.getElementById('karma-total-display').textContent = formatKarma(s.val().karma, s.val().infiniteKarma);
   });
 
-  database.ref(`kullanicilar/${safeNick}/karmaHistory`).limitToLast(15).once('value').then(snap => {
-    feed.innerHTML = '';
-    if (!snap.exists()) {
-      feed.innerHTML = '<p class="text-zinc-500 font-mono text-xs text-center py-6">Henüz işlem geçmişi yok.</p>';
-      return;
+  database.ref(`kullanicilar/${safeNick}/karmaHistory`).limitToLast(50).once('value').then(snap => {
+    _karmaHistoryCache = [];
+    if (snap.exists()) {
+      snap.forEach(c => { if (c.val() && c.val().timestamp) _karmaHistoryCache.push(c.val()); });
+      _karmaHistoryCache.sort((a, b) => b.timestamp - a.timestamp);
     }
-    const logs = [];
-    snap.forEach(c => { if (c.val() && c.val().timestamp) logs.push(c.val()); });
-    logs.sort((a, b) => b.timestamp - a.timestamp);
-
-    logs.forEach(l => {
-      const dt = new Date(l.timestamp).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      const amt = l.amount || 0;
-      feed.innerHTML += `
-        <div class="kf-surface p-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-xl">${l.icon || '⚡'}</span>
-            <div class="min-w-0">
-              <p class="text-xs text-zinc-200 font-medium truncate">${escapeHtml(l.detail || 'İşlem')}</p>
-              <p class="text-[10px] font-mono text-zinc-500">${dt}</p>
-            </div>
-          </div>
-          <span class="font-mono text-xs font-bold shrink-0 ${amt >= 0 ? 'text-emerald-400' : 'text-red-400'}">${amt >= 0 ? '+' : ''}${amt.toLocaleString('tr-TR')}</span>
-        </div>`;
-    });
+    renderKarmaHistoryFeed();
   });
 }
 
@@ -5369,8 +5468,31 @@ function closeKarmaInfo() { closeBackdropModal('karma-info-modal'); }
 let isFirstAnnLoad = true;
 let latestAnnTimestamp = 0;
 
+window.filterObserverFeed = function() {
+  const q = (document.getElementById('observer-search-input')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#announcements-feed > article').forEach(art => {
+    art.style.display = (!q || art.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+};
+
+window.filterAdminUsersList = function() {
+  const q = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#admin-user-list > .kf-surface').forEach(card => {
+    card.style.display = (!q || card.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+};
+
+window.filterTestStudio = function() {
+  const q = (document.getElementById('test-studio-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#test-studio-body button').forEach(btn => {
+    btn.style.display = (!q || btn.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+};
+
 window.openObserverModal = function() {
   if (!getCurrentUser()) { showToast('Önce giriş yap!'); return; }
+  const sInp = document.getElementById('observer-search-input');
+  if (sInp) { sInp.value = ''; filterObserverFeed(); }
   if (typeof markObserverSeen === 'function') markObserverSeen();
   openBackdropModal('observer-modal');
 };
@@ -5499,6 +5621,8 @@ function switchAdminTab(tab) {
 
 function openAdminPanel() {
   switchAdminTab('karma');
+  const admS = document.getElementById('admin-user-search');
+  if (admS) admS.value = '';
   database.ref('kullanicilar').once('value').then(snap => {
     let html = '';
     snap.forEach(child => {
@@ -5860,6 +5984,8 @@ window.openTestStudioModal = function() {
     showToast('VFX TEST STÜDYOSU SADECE ADMİNLERE AÇIKTIR.', true);
     return;
   }
+  const tsInp = document.getElementById('test-studio-search');
+  if (tsInp) tsInp.value = '';
   const body = document.getElementById('test-studio-body');
   if (!body) return;
 
@@ -6565,6 +6691,8 @@ window.closeVipModal = function() { closeBackdropModal('vip-modal'); };
 window.openAchievementsModal = function() {
   const user = getCurrentUser();
   if (!user) { showToast('Önce giriş yapmalısın.'); return; }
+  const achInp = document.getElementById('ach-search-input');
+  if (achInp) achInp.value = '';
   openBackdropModal('achievements-modal');
 
   database.ref(`kullanicilar/${toSafeNick(user)}`).once('value').then(snap => {
@@ -6745,8 +6873,22 @@ function renderAchievementsModalUI() {
     mythic: ['MİTİK', 'text-fuchsia-300']
   };
 
-  const list = (_activeAchCategory === 'all' ? [...ACHIEVEMENTS_CATALOG] : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _activeAchCategory));
+  const achQ = (document.getElementById('ach-search-input')?.value || '').trim().toLowerCase();
+  let list = (_activeAchCategory === 'all' ? [...ACHIEVEMENTS_CATALOG] : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _activeAchCategory));
+  if (achQ) {
+    list = list.filter(a => {
+      const isUnlocked = !!unlockedMap[a.id];
+      if (a.secret && !isUnlocked) {
+        return ('gizli başarım ' + (a.hint || '')).toLowerCase().includes(achQ);
+      }
+      return (a.name || '').toLowerCase().includes(achQ) || (a.desc || '').toLowerCase().includes(achQ);
+    });
+  }
   list.sort((a, b) => (unlockedMap[b.id] ? 1 : 0) - (unlockedMap[a.id] ? 1 : 0));
+  if (!list.length) {
+    grid.innerHTML = `<p class="col-span-full text-center font-mono text-xs text-zinc-500 py-10">“${escapeHtml(achQ)}” ile eşleşen kupa bulunamadı.</p>`;
+    return;
+  }
 
   grid.innerHTML = list.map(a => {
     const info = unlockedMap[a.id];

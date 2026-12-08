@@ -3,7 +3,7 @@
    Zero stale-cache risk for GitHub Pages · Enables real PWA install & alerts
    ========================================================================== */
 
-const SW_VERSION = 'kadavraflix-sw-2026w22';
+const SW_VERSION = 'kadavraflix-sw-2026w23';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

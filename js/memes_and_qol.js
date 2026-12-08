@@ -215,7 +215,8 @@ function _getStaticCommands() {
   const list = [
     { icon: '🎬', title: 'Keşfet (Anasayfa)', sub: 'Saf sinema akışı', run: () => switchView('home') },
     { icon: '🎭', title: 'Kulüp Salonu', sub: 'Gecenin Seansı, Kör Gösterim, Galalar, Şeref Kürsüsü', run: () => switchView('club') },
-    { icon: '📚', title: 'Seri Koleksiyonları & Maratonlar', sub: 'Fate, Evangelion, LotR, Star Wars, Nolan, Tarkovsky...', run: () => openSagaCollectionsModal() },
+    { icon: '📚', title: 'Seri Koleksiyonları (TMDB Canlı)', sub: 'Tüm resmi film serilerini TMDB’den ara, sırayla takip et', run: () => openSagaCollectionsModal('tmdb_series') },
+    { icon: '🎥', title: 'Kült Yönetmen Filmografileri (TMDB)', sub: 'Nolan, Kubrick, Tarkovsky, Lynch, Miyazaki ve tüm yönetmenler', run: () => openSagaCollectionsModal('tmdb_directors') },
     { icon: '🪦', title: 'Kadavra Mezarlığı', sub: 'Fişi çekilenler & Press [F] to Pay Respects', run: () => openGraveyardModal() },
     { icon: '🍿', title: 'Birlikte İzle (Watch Party)', sub: 'Senkron oda aç veya katıl', run: () => openWatchPartyLobby() },
     { icon: '🎯', title: 'Ortak Film Çekilişi (Veto Odası)', sub: 'Aday at, veto et, kazananla direkt seans aç', run: () => openVetoDrawModal() },

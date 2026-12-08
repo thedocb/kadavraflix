@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w22" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w22" />
+  <link rel="stylesheet" href="css/style.css?v=2026w23" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w23" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -771,6 +771,8 @@
 
             <p id="modal-desc" class="text-zinc-300 text-sm md:text-base leading-relaxed mb-5 max-w-3xl"></p>
 
+            <div id="modal-director-collection-slot" class="hidden flex flex-wrap items-center gap-2 mb-4"></div>
+
             <div class="text-xs font-mono text-zinc-400 mb-8 bg-white/[0.03] border border-white/10 rounded-md px-4 py-3 inline-block text-left">
               <span class="text-red-400 font-bold mr-2">OYUNCULAR:</span>
               <span id="modal-cast">Taranıyor...</span>
@@ -900,6 +902,11 @@
         </div>
         <textarea id="announcement-input" class="kf-input resize-y mb-3" rows="3" placeholder="# GÜNCELLEME NOTU&#10;- Yeni temalar ve giriş efektleri eklendi.&#10;> Parolayı unutma."></textarea>
         <button onclick="postAnnouncement()" class="kf-btn kf-btn-primary w-full py-2.5 text-lg">SİSTEME MÜDAHALE ET</button>
+      </div>
+
+      <div class="relative mb-3.5 shrink-0">
+        <input type="text" id="observer-search-input" oninput="filterObserverFeed()" placeholder="Observer protokollerinde ara..." class="kf-input !py-2 !pl-9 !text-xs !rounded-xl !bg-black/50" />
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
       </div>
 
       <div id="announcements-feed" class="flex-1 overflow-y-auto scrollbar-thin pr-1 space-y-4"></div>
@@ -1112,9 +1119,13 @@
 
       <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         <div class="lg:col-span-5 flex flex-col min-h-0">
-          <div class="flex items-center justify-between mb-2.5 shrink-0">
+          <div class="flex items-center justify-between mb-2 shrink-0">
             <h3 class="font-mono text-[11px] font-bold text-rose-400 tracking-[0.22em] uppercase">KAYITLI DOSYALAR</h3>
             <span class="font-mono text-[10px] text-zinc-500">HEDEF SEÇMEK İÇİN TIKLA</span>
+          </div>
+          <div class="relative mb-2.5 shrink-0">
+            <input type="text" id="admin-user-search" oninput="filterAdminUsersList()" placeholder="Üye ara (kod adı, ref, banlı)..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
           </div>
           <div id="admin-user-list" class="flex-1 min-h-0 space-y-2.5 overflow-y-auto pr-1 scrollbar-thin"></div>
         </div>
@@ -1423,12 +1434,16 @@
   <div id="leaderboard-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeLeaderboard()">
     <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-8 max-h-[90vh] flex flex-col border-amber-500/30">
       <button onclick="closeLeaderboard()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <div class="border-b border-white/10 pb-4 mb-5 pr-10 shrink-0 flex flex-wrap items-end justify-between gap-2">
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0 flex flex-wrap items-end justify-between gap-2">
         <div>
           <p class="font-mono text-[10px] tracking-[0.34em] text-amber-400 uppercase mb-1">KADAVRAFLIX · MEKANIN SAHİPLERİ</p>
           <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Baronlar Kürsüsü</h2>
         </div>
-        <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 tracking-widest">CANLI TOP 10</span>
+        <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 tracking-widest">CANLI SIRALAMA</span>
+      </div>
+      <div class="relative mb-4 shrink-0">
+        <input type="text" id="leaderboard-search-input" oninput="renderLeaderboardList()" placeholder="Herhangi bir üyenin sırasını ve karmasını ara..." class="kf-input !py-2 !pl-9 !text-xs !rounded-xl !bg-black/50" />
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
       </div>
       <div id="leaderboard-list" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1"></div>
       <div class="pt-4 mt-4 border-t border-white/10 flex justify-center shrink-0">
@@ -1447,14 +1462,24 @@
         <p class="font-mono text-[10px] tracking-[0.32em] text-amber-400 uppercase mb-1">YERALTI CÜZDAN KAYITLARI</p>
         <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none">Hesap Dökümü</h2>
       </div>
-      <div class="bg-gradient-to-r from-amber-950/35 via-black/65 to-purple-950/30 border border-amber-500/35 rounded-xl p-4 mb-5 flex items-center justify-between shrink-0">
+      <div class="bg-gradient-to-r from-amber-950/35 via-black/65 to-purple-950/30 border border-amber-500/35 rounded-xl p-4 mb-4 flex items-center justify-between shrink-0">
         <div>
           <span class="font-mono text-[10px] tracking-widest text-amber-300/80 uppercase block">GÜNCEL BAKİYE</span>
           <span class="font-mono text-[10px] text-zinc-500">Sezon Aktif Karma</span>
         </div>
         <span id="karma-total-display" class="font-display text-4xl text-amber-300 leading-none">0</span>
       </div>
-      <h3 class="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.26em] mb-2.5 shrink-0">SON İŞLEMLER</h3>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-3 shrink-0">
+        <div class="relative flex-1">
+          <input type="text" id="karma-history-search" oninput="renderKarmaHistoryFeed()" placeholder="İşlem ara... (Örn: Zula, Quiz, Not)" class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+        </div>
+        <div class="flex gap-1 bg-black/55 p-1 rounded-xl border border-white/10 shrink-0">
+          <button type="button" id="kh-filter-all" onclick="setKarmaHistoryFilter('all')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer">TÜMÜ</button>
+          <button type="button" id="kh-filter-in" onclick="setKarmaHistoryFilter('in')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-emerald-300 cursor-pointer">+GİRİŞ</button>
+          <button type="button" id="kh-filter-out" onclick="setKarmaHistoryFilter('out')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-rose-300 cursor-pointer">-ÇIKIŞ</button>
+        </div>
+      </div>
       <div id="karma-history-feed" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-2"></div>
     </div>
   </div>
@@ -1468,6 +1493,10 @@
       <div class="border-b border-white/10 pb-3.5 mb-5 pr-10">
         <p class="font-mono text-[10px] tracking-[0.32em] text-amber-400 uppercase mb-1">ORTAK FİLM KOLEKSİYONLARI</p>
         <h2 class="font-editorial italic text-3xl text-white leading-none">Arşive Zımbala</h2>
+      </div>
+      <div class="relative mb-3">
+        <input type="text" id="add-coll-search" oninput="filterAddCollections()" placeholder="Mevcut arşivlerinde ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
       </div>
       <div id="existing-collections" class="mb-5 space-y-2 max-h-44 overflow-y-auto scrollbar-thin"></div>
       <div class="border-t border-white/10 pt-4 space-y-3">
@@ -1491,16 +1520,30 @@
   </div>
 
   <!-- ======================================================================
-       SİCİL REHBERİ (RÜTBELER) MODALI
+       SİCİL REHBERİ (MODERN KARMA & FRAKSİYON REHBERİ)
        ====================================================================== -->
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">
-    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-7 md:p-9 max-h-[90vh] overflow-y-auto scrollbar-thin">
+    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-6 md:p-8 max-h-[91vh] flex flex-col overflow-hidden border-purple-500/30">
       <button onclick="closeRanksModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <div class="border-b border-white/10 pb-4 mb-6 pr-10">
-        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON & KARMA RÜTBE AĞACI</p>
-        <h2 class="font-editorial italic text-4xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON · KARMA SİSTEMİ & 1M ZİRVE ÖDÜLLERİ</p>
+        <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
       </div>
-      <div id="ranks-guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-5">
+        <div id="ranks-hero-summary"></div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sticky top-0 z-20 py-2 bg-[#0c0916]/95 backdrop-blur-md">
+          <div class="relative flex-1 max-w-md">
+            <input type="text" id="ranks-search-input" oninput="renderModernRanksGuide(_ranksGuideUserCtx.data, _ranksGuideUserCtx.nick)" placeholder="Yol, evren veya rütbe ara... (Örn: Dune, Darth, Baron, JoJo)" class="kf-input !py-2 !pl-9 !text-xs !rounded-xl !bg-black/60" />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" id="ranks-filter-all" onclick="setRanksGuideFilter('all')" class="kf-settings-tab active">TÜM YOLLAR (13)</button>
+            <button type="button" id="ranks-filter-mine" onclick="setRanksGuideFilter('mine')" class="kf-settings-tab">⭐ BENİM YOLUM</button>
+            <button type="button" id="ranks-filter-capstones" onclick="setRanksGuideFilter('capstones')" class="kf-settings-tab">👑 1M ÖDÜLLÜLER</button>
+          </div>
+        </div>
+        <div id="ranks-guide-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-2"></div>
+      </div>
     </div>
   </div>
 
@@ -1513,9 +1556,13 @@
   <div id="test-studio-modal" class="kf-modal-backdrop z-[7000] hidden" onclick="if(event.target===this) closeTestStudioModal()">
     <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-8 max-h-[88vh] flex flex-col">
       <button onclick="closeTestStudioModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-      <div class="border-b border-white/10 pb-4 mb-5 pr-10">
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
         <p class="font-mono text-[10px] tracking-[0.32em] text-rose-400 uppercase mb-1">ADMİN ÖNİZLEME KONSOLU · KARMADAN DÜŞMEZ</p>
         <h2 class="font-editorial italic text-3xl md:text-4xl text-white leading-none">VFX & Animasyon Test Stüdyosu</h2>
+      </div>
+      <div class="relative mb-4 shrink-0">
+        <input type="text" id="test-studio-search" oninput="filterTestStudio()" placeholder="Efekt veya giriş şovu ara... (Örn: Matrix, Dio, Bloodborne, Dune)" class="kf-input !py-2 !pl-9 !text-xs !rounded-xl !bg-black/50" />
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
       </div>
       <div id="test-studio-body" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-5"></div>
     </div>
@@ -1570,8 +1617,14 @@
           AÇILAN: <strong id="ach-count-display" class="text-fuchsia-300">0 / 82</strong>
         </div>
       </div>
-      <div id="ach-milestones-bar" class="mb-4 shrink-0"></div>
-      <div id="ach-filter-bar" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 mb-4 shrink-0"></div>
+      <div id="ach-milestones-bar" class="mb-3.5 shrink-0"></div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 mb-3.5 shrink-0">
+        <div id="ach-filter-bar" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5"></div>
+        <div class="relative w-full sm:w-60 shrink-0">
+          <input type="text" id="ach-search-input" oninput="renderAchievementsModalUI()" placeholder="Kupa ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+        </div>
+      </div>
       <div id="achievements-grid" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
   </div>
@@ -1775,14 +1828,14 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w22"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w22"></script>
-  <script src="js/app.js?v=2026w22"></script>
-  <script src="js/wrapped.js?v=2026w22"></script>
-  <script src="js/features.js?v=2026w22"></script>
-  <script src="js/cinema_studio.js?v=2026w22"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w22"></script>
-  <script src="js/memes_and_qol.js?v=2026w22"></script>
-  <script src="js/veto_and_diary.js?v=2026w22"></script>
+  <script src="js/core.js?v=2026w23"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w23"></script>
+  <script src="js/app.js?v=2026w23"></script>
+  <script src="js/wrapped.js?v=2026w23"></script>
+  <script src="js/features.js?v=2026w23"></script>
+  <script src="js/cinema_studio.js?v=2026w23"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w23"></script>
+  <script src="js/memes_and_qol.js?v=2026w23"></script>
+  <script src="js/veto_and_diary.js?v=2026w23"></script>
 </body>
 </html>

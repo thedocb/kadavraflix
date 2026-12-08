@@ -35,8 +35,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w22" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w22" />
+  <link rel="stylesheet" href="css/style.css?v=2026w23" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w23" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -275,9 +275,13 @@
   <div id="follow-list-modal" class="kf-modal-backdrop z-[4000] hidden" onclick="if(event.target===this) closeFollowList()">
     <div class="kf-modal-panel w-full max-w-sm mx-4 p-6 max-h-[80vh] flex flex-col">
       <button onclick="closeFollowList()" class="kf-icon-btn absolute top-4 right-4 !w-8 !h-8">✕</button>
-      <div class="border-b border-white/10 pb-3 mb-4 pr-8">
+      <div class="border-b border-white/10 pb-3 mb-3 pr-8">
         <p class="font-mono text-[9px] tracking-[0.3em] text-fuchsia-300 uppercase mb-0.5">KULÜP BAĞLANTILARI</p>
         <h2 id="follow-list-title" class="font-editorial italic text-3xl text-white leading-none">Liste</h2>
+      </div>
+      <div class="relative mb-3 shrink-0">
+        <input type="text" id="follow-list-search" oninput="filterFollowList()" placeholder="Üye ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
       </div>
       <div id="follow-list-content" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin space-y-2 pr-1"></div>
     </div>
@@ -289,9 +293,15 @@
       <button onclick="closeCollectionView()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
       <p class="font-mono text-[10px] tracking-[0.32em] text-amber-300 uppercase mb-1">ORTAK FİLM ARŞİVİ</p>
       <h2 id="cv-title" class="font-editorial italic text-4xl text-white leading-none mb-2 pr-10">Arşiv</h2>
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-4">
         <p id="cv-partners" class="font-mono text-xs text-zinc-400 uppercase"></p>
-        <div id="cv-actions"></div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="relative w-48 sm:w-56">
+            <input type="text" id="cv-movies-search" oninput="filterCollectionMovies()" placeholder="Arşivde film ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+          </div>
+          <div id="cv-actions"></div>
+        </div>
       </div>
       <div id="cv-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-y-auto scrollbar-thin pr-1 flex-1 min-h-0"></div>
     </div>
@@ -424,31 +434,51 @@
           AÇILAN: <strong id="ptm-count" class="text-fuchsia-300">0 / 82</strong>
         </div>
       </div>
-      <div id="ptm-filter-bar" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 mb-4 shrink-0"></div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 mb-4 shrink-0">
+        <div id="ptm-filter-bar" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5"></div>
+        <div class="relative w-full sm:w-56 shrink-0">
+          <input type="text" id="ptm-search-input" oninput="renderProfileTrophiesModal()" placeholder="Kupa ara..." class="kf-input !py-1.5 !pl-8 !text-xs !rounded-xl !bg-black/50" />
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+        </div>
+      </div>
       <div id="ptm-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
   </div>
 
-  <!-- SİCİL REHBERİ MODALI -->
+  <!-- SİCİL REHBERİ MODALI (MODERN) -->
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">
-    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-7 max-h-[90vh] overflow-y-auto scrollbar-thin">
+    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-6 md:p-8 max-h-[91vh] flex flex-col overflow-hidden border-purple-500/30">
       <button onclick="closeRanksModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-      <div class="border-b border-white/10 pb-4 mb-6 pr-10">
-        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON & KARMA RÜTBE AĞACI</p>
-        <h2 class="font-editorial italic text-4xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
+      <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON · KARMA SİSTEMİ & 1M ZİRVE ÖDÜLLERİ</p>
+        <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
       </div>
-      <div id="ranks-guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-5">
+        <div id="ranks-hero-summary"></div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sticky top-0 z-20 py-2 bg-[#0c0916]/95 backdrop-blur-md">
+          <div class="relative flex-1 max-w-md">
+            <input type="text" id="ranks-search-input" oninput="renderModernRanksGuide(_ranksGuideUserCtx.data, _ranksGuideUserCtx.nick)" placeholder="Yol, evren veya rütbe ara... (Örn: Dune, Darth, Baron, JoJo)" class="kf-input !py-2 !pl-9 !text-xs !rounded-xl !bg-black/60" />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" id="ranks-filter-all" onclick="setRanksGuideFilter('all')" class="kf-settings-tab active">TÜM YOLLAR (13)</button>
+            <button type="button" id="ranks-filter-mine" onclick="setRanksGuideFilter('mine')" class="kf-settings-tab">⭐ BENİM YOLUM</button>
+            <button type="button" id="ranks-filter-capstones" onclick="setRanksGuideFilter('capstones')" class="kf-settings-tab">👑 1M ÖDÜLLÜLER</button>
+          </div>
+        </div>
+        <div id="ranks-guide-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-2"></div>
+      </div>
     </div>
   </div>
 
-  <script src="js/core.js?v=2026w22"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w22"></script>
-  <script src="js/profile.js?v=2026w22"></script>
-  <script src="js/wrapped.js?v=2026w22"></script>
-  <script src="js/features.js?v=2026w22"></script>
-  <script src="js/cinema_studio.js?v=2026w22"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w22"></script>
-  <script src="js/memes_and_qol.js?v=2026w22"></script>
-  <script src="js/veto_and_diary.js?v=2026w22"></script>
+  <script src="js/core.js?v=2026w23"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w23"></script>
+  <script src="js/profile.js?v=2026w23"></script>
+  <script src="js/wrapped.js?v=2026w23"></script>
+  <script src="js/features.js?v=2026w23"></script>
+  <script src="js/cinema_studio.js?v=2026w23"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w23"></script>
+  <script src="js/memes_and_qol.js?v=2026w23"></script>
+  <script src="js/veto_and_diary.js?v=2026w23"></script>
 </body>
 </html>

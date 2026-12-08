@@ -89,7 +89,7 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w22`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w23`;
 }
 
 async function tmdb(path, params = {}) {
@@ -6468,3 +6468,199 @@ function incrementUserStat(statKey, delta = 1, setMaxVal = null, targetNickOverr
     });
   });
 }
+
+/* ==========================================================================
+   MODERN, EXPLANATORY YERALTI SİCİL REHBERİ (SHARED BY index.html & profile.html)
+   ========================================================================== */
+
+let _ranksGuideFilter = 'all';
+let _ranksGuideUserCtx = { data: {}, nick: '' };
+
+const FACTION_GUIDE_META = {
+  none: { name: 'TEMEL YOL', universe: 'Başlangıç (0 – 499 Karma)', color: '#a1a1aa', icon: '🎞️', blurb: 'Kulübe ilk adım. 500 Karma barajını geçtiğinde 12 efsanevi yoldan birini seçersin.' },
+  sw: { name: 'GÜCÜN YOLU', universe: 'Star Wars Evreni', color: '#60a5fa', icon: '✨', blurb: 'Padawan’dan Galaktik İmparatorluğa — Aydınlık ve Karanlık tarafın kadim rütbeleri.' },
+  fo: { name: 'ÇORAK TOPRAKLAR', universe: 'Fallout / New Vegas', color: '#4ade80', icon: '☢️', blurb: 'Vault 13’ten Mojave Çölü’ne; nükleer enkazın kurtarıcısı veya Mr. House’un vârisi.' },
+  rap: { name: 'YERALTI KÜLTÜRÜ', universe: 'Old-School Hip-Hop', color: '#facc15', icon: '💿', blurb: 'Sokak şairliğinden platin plaklı yeraltı efsanesine uzanan ritim yolu.' },
+  lotr: { name: 'ORTA DÜNYA', universe: 'Lord of the Rings', color: '#f59e0b', icon: '💍', blurb: 'Shire’dan Mordor’a; Yüzük Kardeşliği ve Orta Dünya krallıklarının kroniği.' },
+  got: { name: 'DEMİR TAHT', universe: 'Game of Thrones', color: '#38bdf8', icon: '🐉', blurb: 'Kış geliyor — Westeros hanelerinden Yedi Krallığın mutlak tahtına tırmanış.' },
+  mafia: { name: 'CASA NOSTRA', universe: 'Godfather & Suç Klasikleri', color: '#fb923c', icon: '🌹', blurb: 'Aileye sadakat her şeydir. Sokak adamlığından Capo di Tutti Capi zirvesine.' },
+  jojo: { name: 'TUHAF MACERA', universe: 'JoJo’s Bizarre Adventure', color: '#c084fc', icon: '🏹', blurb: 'Hamon ve Stand gücüyle kaderi bükenler — Requiem uyanışına kadar.' },
+  lejyon: { name: 'ROMA LEJYONU', universe: 'Antik Roma / SPQR', color: '#f87171', icon: '🏛️', blurb: 'Disiplin, zafer ve demir irade. Lejyonerden Sezar’ın tahtına yürüyüş.' },
+  dune: { name: 'ARRAKİS KUMULLARI', universe: 'Dune Evreni', color: '#f59e0b', icon: '🏜️', blurb: 'Baharat akmalı. Fremen savaşçılarından Kwisatz Haderach kehanetine.' },
+  samurai: { name: 'RONİNİN KILICI', universe: 'Kurosawa & Samuray Yolu', color: '#fb7185', icon: '⚔️', blurb: 'Onur, sessizlik ve tek kesik. Efendisiz roninden efsanevi Kensei ustalığına.' },
+  cosmic: { name: 'KOZMİK HİÇLİK', universe: 'Interstellar & Uzay Epikleri', color: '#818cf8', icon: '🕳️', blurb: 'Olay ufkunun ötesinde zaman ve uzayı aşan sinema kaşiflerinin yolu.' },
+  metalgear: { name: 'GÖLGE OPERASYON', universe: 'Metal Gear Solid', color: '#2dd4bf', icon: '🐍', blurb: 'Görünmez sızma, taktiksel casusluk ve Big Boss efsanesinin mirası.' }
+};
+
+window.setRanksGuideFilter = function(f) {
+  _ranksGuideFilter = f || 'all';
+  ['all', 'mine', 'capstones'].forEach(k => {
+    const b = document.getElementById('ranks-filter-' + k);
+    if (b) b.classList.toggle('active', k === _ranksGuideFilter);
+  });
+  window.renderModernRanksGuide(_ranksGuideUserCtx.data, _ranksGuideUserCtx.nick);
+};
+
+window.renderModernRanksGuide = function(userData = {}, userNick = '') {
+  _ranksGuideUserCtx = { data: userData || {}, nick: userNick || getCurrentUser() || '' };
+  const hero = document.getElementById('ranks-hero-summary');
+  const grid = document.getElementById('ranks-guide-grid');
+  if (!grid) return;
+
+  const myYol = (userData && userData.yol && Ranks[userData.yol]) ? userData.yol : 'none';
+  const myKarma = Number(userData && userData.karma) || 0;
+  const isInf = !!(userData && userData.infiniteKarma);
+  const effectiveKarma = isInf ? 999999999 : myKarma;
+  const prog = getNextRankProgress(myKarma, myYol, isInf);
+  const myMeta = FACTION_GUIDE_META[myYol] || FACTION_GUIDE_META.none;
+  const finalRank = typeof calculateFinalRank === 'function' ? calculateFinalRank(userData || {}, userNick || '') : prog.currentRank;
+
+  if (hero) {
+    const remainTxt = prog.isMax
+      ? '👑 Yolunun 1.000.000 Karma zirvesine ulaştın!'
+      : `${prog.nextRank} için ${(Math.max(0, prog.nextThreshold - myKarma)).toLocaleString('tr-TR')} ⚡ kaldı`;
+    hero.innerHTML = `
+      <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-purple-950/40 via-[#100b1d] to-rose-950/25 border border-purple-400/25 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border" style="background:${myMeta.color}20;border-color:${myMeta.color}65;">${myMeta.icon}</div>
+            <div class="min-w-0">
+              <p class="font-mono text-[10px] tracking-[0.26em] uppercase" style="color:${myMeta.color};">AKTİF YOLUN · ${escapeHtml(myMeta.name)}</p>
+              <h3 class="font-display text-3xl text-white tracking-wider leading-none truncate mt-0.5">${escapeHtml(finalRank)}</h3>
+              <p class="font-mono text-[10px] text-zinc-400 mt-1">${escapeHtml(remainTxt)}</p>
+            </div>
+          </div>
+          <div class="w-full md:w-64 shrink-0">
+            <div class="flex items-center justify-between font-mono text-[10px] mb-1.5">
+              <span class="text-amber-300 font-bold">⚡ ${formatKarma(myKarma, isInf)} KARMA</span>
+              <span class="text-fuchsia-300 font-bold">%${prog.pct}</span>
+            </div>
+            <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 transition-all duration-500" style="width:${prog.pct}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-white/10 font-mono text-[10px]">
+          <div class="rounded-xl p-2.5 bg-black/40 border border-white/[0.07]">
+            <span class="text-fuchsia-300 font-bold block">🎬 İZLEME & SEANS</span>
+            <span class="text-zinc-400">Her 5 dk izlemede artan karma + Gecenin Seansı 2x</span>
+          </div>
+          <div class="rounded-xl p-2.5 bg-black/40 border border-white/[0.07]">
+            <span class="text-amber-300 font-bold block">✍️ İNCELEME & PUAN</span>
+            <span class="text-zinc-400">Not yaz +150 ⚡ · Şuku +75 ⚡ · Hızlı Puan +25 ⚡</span>
+          </div>
+          <div class="rounded-xl p-2.5 bg-black/40 border border-white/[0.07]">
+            <span class="text-sky-300 font-bold block">🧩 ETKİNLİK & KASA</span>
+            <span class="text-zinc-400">Kareden Bil +3.5K · Arena +5K · Zula +50K ⚡</span>
+          </div>
+          <div class="rounded-xl p-2.5 bg-black/40 border border-white/[0.07]">
+            <span class="text-emerald-300 font-bold block">🔓 500 ⚡ BARAJI</span>
+            <span class="text-zinc-400">500 Karmada 12 yoldan birini seç · 1M’de özel set açılır!</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const q = (document.getElementById('ranks-search-input')?.value || '').trim().toLowerCase();
+  const labels = { 0: '0', 500: '500', 1000: '1K', 5000: '5K', 25000: '25K', 100000: '100K', 250000: '250K', 500000: '500K', 1000000: '1M' };
+
+  // Collect 1M capstone items per faction from karmaMarketItems
+  const capstonesByFaction = {};
+  if (typeof karmaMarketItems !== 'undefined') {
+    ['themes', 'frames', 'entrances'].forEach(slot => {
+      (karmaMarketItems[slot] || []).forEach(it => {
+        if (it && it.exclusiveFaction) {
+          if (!capstonesByFaction[it.exclusiveFaction]) capstonesByFaction[it.exclusiveFaction] = [];
+          capstonesByFaction[it.exclusiveFaction].push(it.name);
+        }
+      });
+    });
+  }
+
+  let keys = Object.keys(FACTION_GUIDE_META);
+  // Put user's own faction first for instant clarity
+  keys.sort((a, b) => (a === myYol ? -1 : b === myYol ? 1 : 0));
+
+  if (_ranksGuideFilter === 'mine') {
+    keys = keys.filter(k => k === myYol);
+  } else if (_ranksGuideFilter === 'capstones') {
+    keys = keys.filter(k => !!(capstonesByFaction[k] && capstonesByFaction[k].length));
+  }
+
+  if (q) {
+    keys = keys.filter(k => {
+      const m = FACTION_GUIDE_META[k];
+      const rankNames = Object.values(Ranks[k] || {}).join(' ').toLowerCase();
+      const capNames = (capstonesByFaction[k] || []).join(' ').toLowerCase();
+      return m.name.toLowerCase().includes(q)
+        || m.universe.toLowerCase().includes(q)
+        || m.blurb.toLowerCase().includes(q)
+        || rankNames.includes(q)
+        || capNames.includes(q);
+    });
+  }
+
+  if (!keys.length) {
+    grid.innerHTML = `<p class="col-span-full text-center font-mono text-xs text-zinc-500 py-10 rounded-2xl border border-dashed border-white/10 bg-black/25">“${escapeHtml(q)}” ile eşleşen yol veya rütbe bulunamadı.</p>`;
+    return;
+  }
+
+  grid.innerHTML = keys.map(key => {
+    const meta = FACTION_GUIDE_META[key];
+    const isMyFaction = key === myYol;
+    const entries = Object.entries(Ranks[key] || {}).map(([thr, rName]) => [Number(thr), rName]).sort((a, b) => a[0] - b[0]);
+    let myCurrentThr = -1;
+    if (isMyFaction) {
+      entries.forEach(([thr]) => { if (effectiveKarma >= thr) myCurrentThr = thr; });
+    }
+    const caps = capstonesByFaction[key] || [];
+
+    const rowsHtml = entries.map(([thr, rName]) => {
+      const reached = isMyFaction && effectiveKarma >= thr;
+      const isActiveStep = isMyFaction && thr === myCurrentThr;
+      const hitSearch = q && rName.toLowerCase().includes(q);
+      return `
+        <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition-colors ${
+          isActiveStep
+            ? 'bg-purple-600/25 border border-purple-400/60'
+            : hitSearch
+              ? 'bg-amber-500/15 border border-amber-400/45'
+              : reached
+                ? 'bg-emerald-950/20 border border-emerald-500/20'
+                : 'bg-white/[0.02] border border-transparent'
+        }">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-10 font-bold text-[10px] shrink-0" style="color:${meta.color};">${labels[thr] || thr}</span>
+            <span class="text-xs truncate ${isActiveStep ? 'text-white font-bold' : reached ? 'text-zinc-200' : 'text-zinc-400'}">${escapeHtml(rName)}</span>
+          </div>
+          ${isActiveStep
+            ? '<span class="font-mono text-[8px] font-black px-1.5 py-0.5 rounded bg-fuchsia-500 text-white shrink-0">ŞU AN</span>'
+            : reached
+              ? '<span class="font-mono text-[10px] text-emerald-400 shrink-0">✓</span>'
+              : (thr === 1000000 ? '<span class="font-mono text-[9px] text-amber-300 shrink-0">👑</span>' : '')}
+        </li>`;
+    }).join('');
+
+    return `
+      <article class="kf-boutique-card !p-4 ${isMyFaction ? 'is-equipped' : ''}" style="border-top:2px solid ${meta.color};">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0 border" style="background:${meta.color}1c;border-color:${meta.color}55;">${meta.icon}</span>
+            <div class="min-w-0">
+              <h3 class="font-display text-2xl tracking-wider leading-none truncate" style="color:${meta.color};">${escapeHtml(meta.name)}</h3>
+              <p class="font-mono text-[9px] text-zinc-400 uppercase tracking-wider mt-0.5 truncate">${escapeHtml(meta.universe)}</p>
+            </div>
+          </div>
+          ${isMyFaction ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-black font-mono text-[9px] font-black shrink-0">SENİN YOLUN</span>' : ''}
+        </div>
+        <p class="text-[11px] text-zinc-400 leading-relaxed mb-3">${escapeHtml(meta.blurb)}</p>
+        <ul class="space-y-1 font-mono flex-1">${rowsHtml}</ul>
+        ${caps.length ? `
+          <div class="mt-3 pt-2.5 border-t border-white/10">
+            <p class="font-mono text-[9px] text-amber-300 uppercase tracking-widest mb-1">👑 1.000.000 KARMA ÖZEL SETİ</p>
+            <p class="text-[10px] text-zinc-300 leading-snug">${caps.map(escapeHtml).join(' · ')}</p>
+          </div>` : ''}
+      </article>`;
+  }).join('');
+};
