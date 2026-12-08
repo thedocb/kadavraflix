@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Kadavraflix Sync — Birlikte İzle Eklentisi",
-  "version": "1.0.0",
-  "description": "Kadavraflix Birlikte İzle odalarında oynatıcıyı (oynat/durdur/sar) odadaki herkesle otomatik senkronize eder.",
+  "version": "1.1.0",
+  "description": "Kadavraflix Birlikte İzle odalarında oynatıcıyı otomatik senkronize eder ve gömülü oynatıcı pop-up reklamlarını engeller.",
   "icons": {
     "48": "icon48.png",
     "128": "icon128.png"
@@ -24,6 +24,13 @@
       "js": ["bridge.js"],
       "all_frames": false,
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["popup_guard.js"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
     },
     {
       "matches": ["https://*/*", "http://*/*"],

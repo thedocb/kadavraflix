@@ -89,7 +89,7 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w26`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w27`;
 }
 
 async function tmdb(path, params = {}) {

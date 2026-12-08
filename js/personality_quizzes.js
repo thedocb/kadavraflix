@@ -298,9 +298,9 @@ function _renderPqHubCardsHtml(list) {
         return `
           <div class="pq-hub-card pq-card-anim group relative rounded-xl overflow-hidden border bg-[#111115] flex flex-col" style="animation-delay:${delayMs}ms;border-color:${done ? `${accentColor}44` : 'rgba(255,255,255,0.1)'};">
             ${done ? `<span class="absolute inset-x-0 top-0 h-[2px] z-20" style="background:${accentColor};"></span>` : ''}
-            <div class="relative h-32 bg-zinc-900 overflow-hidden cursor-pointer" onclick="startPersonalityQuiz('${quiz.id}')">
+            <div class="relative h-36 bg-zinc-900 overflow-hidden cursor-pointer" onclick="startPersonalityQuiz('${quiz.id}')">
               <div data-pq-tmdb="${escapeAttr(quiz.tmdb || '')}" class="absolute inset-0 bg-cover bg-center opacity-0 transition-all duration-700 group-hover:scale-110"></div>
-              <div class="absolute inset-0 bg-gradient-to-t from-[#111115] via-[#111115]/50 to-black/25"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#111115] via-[#111115]/70 to-black/25"></div>
               <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
                 <span class="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm border border-white/15 font-mono text-[9px] text-zinc-200 tracking-widest uppercase">${escapeHtml(catObj ? catObj.label : quiz.category)}</span>
               </div>
@@ -308,7 +308,7 @@ function _renderPqHubCardsHtml(list) {
                 <span class="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[9px] text-zinc-400">${quiz.questions.length} SORU</span>
               </div>
               <div class="absolute bottom-2.5 left-3.5 right-3.5 z-10">
-                <h4 class="font-display text-2xl text-white tracking-wider leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] line-clamp-1 group-hover:text-[#e2caa0] transition-colors">${escapeHtml(quiz.title)}</h4>
+                <h4 class="font-display text-[21px] sm:text-[22px] text-white tracking-wide leading-[1.08] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] line-clamp-2 group-hover:text-[#e2caa0] transition-colors">${escapeHtml(quiz.title)}</h4>
               </div>
             </div>
             <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
