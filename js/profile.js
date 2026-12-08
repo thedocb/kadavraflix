@@ -12,6 +12,13 @@ let profileThemeHidden = false;
 let _vipBannerShown = false;
 let _musicIsVip = false;
 let _profileAchCat = 'all';
+let _viewerAchievementsMap = {};
+
+function _canRevealSecretTrophy(ach, isMeProfile) {
+  if (!ach || !ach.secret) return true;
+  if (isMeProfile) return true;
+  return !!(_viewerAchievementsMap && _viewerAchievementsMap[ach.id]);
+}
 
 const PROFILE_RARITY_ORDER = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
 const PROFILE_TIER_META = {
@@ -535,6 +542,20 @@ function bootProfilePage() {
   targetSafeNick = toSafeNick(targetNick);
   document.title = `${targetNick} | Kadavraflix Profil`;
 
+  // Load viewer's own unlocked achievements so secret trophies on other profiles NEVER spoil!
+  _viewerAchievementsMap = {};
+  if (me && me.toLowerCase() !== targetNick.toLowerCase()) {
+    database.ref(`kullanicilar/${toSafeNick(me)}/achievements`).once('value').then(vSnap => {
+      _viewerAchievementsMap = vSnap.exists() ? (vSnap.val() || {}) : {};
+      if (targetUserData) {
+        renderProfileUI(targetUserData, false);
+        if (!document.getElementById('profile-trophies-modal')?.classList.contains('hidden')) {
+          renderProfileTrophiesModal();
+        }
+      }
+    }).catch(() => {});
+  }
+
   if (_profileRef) _profileRef.off('value');
   _profileRef = database.ref('kullanicilar/' + targetSafeNick);
 
@@ -551,6 +572,7 @@ function bootProfilePage() {
     document.getElementById('profile-state-box').classList.add('hidden');
     document.getElementById('profile-root').classList.remove('hidden');
     renderProfileUI(targetUserData, isMe);
+    if (typeof renderProfileWatchDiary === 'function') renderProfileWatchDiary(targetSafeNick, targetUserData, targetNick);
   });
 
   attachWallListener(targetSafeNick);
@@ -660,11 +682,17 @@ function renderProfileUI(data, isMe) {
       trophiesGrid.className = top3.length === 1 ? 'grid grid-cols-1 gap-2.5' : top3.length === 2 ? 'grid grid-cols-2 gap-2.5' : 'grid grid-cols-3 gap-2.5';
       trophiesGrid.innerHTML = top3.map(a => {
         const [tLbl, tCol, tBg] = PROFILE_TIER_META[a.tier] || PROFILE_TIER_META.common;
+        const canReveal = _canRevealSecretTrophy(a, isMe);
+        const showIcon = canReveal ? a.icon : '🕵️';
+        const showName = canReveal ? a.name : 'GİZLİ KUPA';
+        const showTip = canReveal
+          ? `${a.name} — ${a.desc}`
+          : 'Gizli Başarım — Spoiler koruması aktif! Nasıl açıldığını görmek için önce kendin keşfet.';
         return `
-          <button type="button" onclick="openProfileTrophiesModal()" title="${escapeAttr(a.name + ' — ' + a.desc)}" class="trophy-showcase-card trophy-${a.tier} cursor-pointer">
+          <button type="button" onclick="openProfileTrophiesModal()" title="${escapeAttr(showTip)}" class="trophy-showcase-card trophy-${a.tier} cursor-pointer">
             <span class="font-mono text-[8px] font-extrabold tracking-widest px-1.5 py-0.5 rounded border mb-2 ${tBg} ${tCol}">${tLbl}</span>
-            <div class="text-4xl leading-none mb-2 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]">${a.icon}</div>
-            <p class="font-display text-base sm:text-lg text-white tracking-wider leading-tight line-clamp-2">${escapeHtml(a.name)}</p>
+            <div class="text-4xl leading-none mb-2 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]">${showIcon}</div>
+            <p class="font-display text-base sm:text-lg text-white tracking-wider leading-tight line-clamp-2">${escapeHtml(showName)}</p>
           </button>`;
       }).join('');
     } else {
@@ -1254,31 +1282,38 @@ function renderProfileTrophiesModal() {
     return (PROFILE_RARITY_ORDER[b.tier] || 0) - (PROFILE_RARITY_ORDER[a.tier] || 0);
   });
 
+  const isMeProfile = !!(getCurrentUser() && getCurrentUser().toLowerCase() === targetNick.toLowerCase());
   grid.innerHTML = list.map(a => {
     const info = unlockedMap[a.id];
     const isUnlocked = !!info;
-    const isSecretHidden = !!(a.secret && !isUnlocked);
+    const canReveal = _canRevealSecretTrophy(a, isMeProfile);
+    const isSecretSpoilerShield = !!(a.secret && isUnlocked && !canReveal);
+    const isSecretLocked = !!(a.secret && !isUnlocked && !canReveal);
     const [tLbl, tCol] = PROFILE_TIER_META[a.tier] || PROFILE_TIER_META.common;
     const dt = (isUnlocked && info.unlockedAt)
       ? new Date(info.unlockedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
       : 'KİLİTLİ';
-    const shownIcon = isUnlocked ? a.icon : (isSecretHidden ? '❓' : '🔒');
-    const shownName = isSecretHidden ? 'GİZLİ BAŞARIM' : a.name;
-    const shownDesc = isSecretHidden ? `🕵️ İpucu: ${a.hint || 'Keşfedilmeyi bekliyor...'}` : a.desc;
+    const shownIcon = isUnlocked ? (canReveal ? a.icon : '🕵️') : (isSecretLocked ? '❓' : '🔒');
+    const shownName = (isSecretSpoilerShield || isSecretLocked) ? 'GİZLİ BAŞARIM' : a.name;
+    const shownDesc = isSecretSpoilerShield
+      ? '🔒 Spoiler koruması: Bu üye gizli başarımı çözdü. Nasıl açıldığını görmek için önce kendin keşfet!'
+      : isSecretLocked
+        ? `🕵️ İpucu: ${a.hint || 'Keşfedilmeyi bekliyor...'}`
+        : a.desc;
     return `
       <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
         isUnlocked
           ? `bg-[#120b1f] trophy-${a.tier}`
-          : (isSecretHidden ? 'bg-black/55 border-purple-500/20 opacity-75' : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]')
+          : (isSecretLocked ? 'bg-black/55 border-purple-500/20 opacity-75' : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]')
       }">
         <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${shownIcon}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}</h4>
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}${isSecretSpoilerShield ? ' <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-300 align-middle">GİZLİ</span>' : ''}</h4>
             <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLbl}</span>
           </div>
-          <p class="text-[11px] ${isSecretHidden ? 'text-purple-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
-          <p class="font-mono text-[9px] mt-2 ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (isSecretHidden ? '🕵️ GİZLİ KEŞİF' : 'HENÜZ AÇILMADI')}</p>
+          <p class="text-[11px] ${(isSecretSpoilerShield || isSecretLocked) ? 'text-purple-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
+          <p class="font-mono text-[9px] mt-2 ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (isSecretLocked ? '🕵️ GİZLİ KEŞİF' : 'HENÜZ AÇILMADI')}</p>
         </div>
       </div>
     `;
@@ -1292,6 +1327,7 @@ document.addEventListener('keydown', e => {
     closeProfileSettings();
     closeRanksModal();
     closeProfileTrophiesModal();
+    closeBackdropModal('watch-diary-modal');
   }
 });
 

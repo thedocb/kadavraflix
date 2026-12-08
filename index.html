@@ -44,8 +44,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w16" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w16" />
+  <link rel="stylesheet" href="css/style.css?v=2026w17" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w17" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -477,6 +477,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openWatchPartyLobby()" class="kf-btn kf-btn-primary px-4 py-2 text-sm">🍿 BİRLİKTE İZLE</button>
+          <button onclick="openVetoDrawModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-rose-300">🎯 ORTAK ÇEKİLİŞ</button>
           <button onclick="openSagaCollectionsModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-amber-300">📚 SERİ KOLEKSİYONLARI</button>
           <button onclick="openKarmaMarket()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">🛒 KARA BORSA</button>
           <button onclick="openAchievementsModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">🏆 KUPALAR</button>
@@ -581,6 +582,7 @@
 
           <div class="kf-surface p-5 space-y-2.5">
             <p class="font-mono text-[10px] tracking-[0.28em] text-zinc-400 uppercase">KULÜP HİZMETLERİ</p>
+            <button onclick="openVetoDrawModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-rose-200"><span>🎯 Ortak Film Çekilişi (Veto)</span><span class="text-xs opacity-50">→</span></button>
             <button onclick="openSagaCollectionsModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-amber-200"><span>📚 Seri Koleksiyonları & Maratonlar</span><span class="text-xs opacity-50">→</span></button>
             <button id="club-os-notif-btn" onclick="requestSystemNotifPermission()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>🔔 Masaüstü & Mobil Bildirimleri Aç</span><span class="text-xs text-amber-300">AÇ →</span></button>
             <button onclick="openObserverModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>👁️ Observer Duyuruları</span><span class="text-xs opacity-50">→</span></button>
@@ -1439,10 +1441,14 @@
         <p class="font-mono text-[10px] tracking-[0.35em] text-rose-400 uppercase mb-1">SENKRONİZE ÇOKLU İZLEME & CANLI ODA SOHBETİ</p>
         <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">🍿 BİRLİKTE <span class="text-fuchsia-400">İZLE</span></h2>
       </div>
-      <div class="flex gap-2 mb-4 shrink-0">
+      <div class="flex gap-2 mb-3 shrink-0">
         <input type="text" id="wp-join-code-input" placeholder="ODA KODU GİR (Örn: KDF-482)" class="kf-input text-xs uppercase flex-1" onkeydown="if(event.key==='Enter') joinWatchPartyByCode()" />
         <button onclick="joinWatchPartyByCode()" class="kf-btn kf-btn-primary px-5 text-lg">KATIL</button>
       </div>
+      <button type="button" onclick="closeWatchPartyLobby(); openVetoDrawModal()" class="w-full mb-4 px-3.5 py-2 rounded-lg bg-rose-600/15 hover:bg-rose-600/30 border border-rose-400/40 font-mono text-[11px] text-rose-200 flex items-center justify-between transition-colors shrink-0 cursor-pointer">
+        <span>🎯 Ne izleyeceğinize karar veremediniz mi? <strong>Ortak Film Çekilişi & Veto Odası</strong></span>
+        <span>AÇ →</span>
+      </button>
 
       <!-- KADAVRAFLIX SYNC EKLENTİSİ İNDİRME & 30 SANİYELİK KURULUM REHBERİ -->
       <div class="rounded-xl p-3.5 sm:p-4 mb-4 bg-gradient-to-br from-purple-950/60 via-[#120a24] to-fuchsia-950/35 border border-fuchsia-500/40 shrink-0">
@@ -1621,13 +1627,14 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w16"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w16"></script>
-  <script src="js/app.js?v=2026w16"></script>
-  <script src="js/wrapped.js?v=2026w16"></script>
-  <script src="js/features.js?v=2026w16"></script>
-  <script src="js/cinema_studio.js?v=2026w16"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w16"></script>
-  <script src="js/memes_and_qol.js?v=2026w16"></script>
+  <script src="js/core.js?v=2026w17"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w17"></script>
+  <script src="js/app.js?v=2026w17"></script>
+  <script src="js/wrapped.js?v=2026w17"></script>
+  <script src="js/features.js?v=2026w17"></script>
+  <script src="js/cinema_studio.js?v=2026w17"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w17"></script>
+  <script src="js/memes_and_qol.js?v=2026w17"></script>
+  <script src="js/veto_and_diary.js?v=2026w17"></script>
 </body>
 </html>

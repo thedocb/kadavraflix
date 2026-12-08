@@ -218,6 +218,7 @@ function _getStaticCommands() {
     { icon: '📚', title: 'Seri Koleksiyonları & Maratonlar', sub: 'Fate, Evangelion, LotR, Star Wars, Nolan, Tarkovsky...', run: () => openSagaCollectionsModal() },
     { icon: '🪦', title: 'Kadavra Mezarlığı', sub: 'Fişi çekilenler & Press [F] to Pay Respects', run: () => openGraveyardModal() },
     { icon: '🍿', title: 'Birlikte İzle (Watch Party)', sub: 'Senkron oda aç veya katıl', run: () => openWatchPartyLobby() },
+    { icon: '🎯', title: 'Ortak Film Çekilişi (Veto Odası)', sub: 'Aday at, veto et, kazananla direkt seans aç', run: () => openVetoDrawModal() },
     { icon: '🛒', title: 'Kara Borsa (Market)', sub: 'Temalar, çerçeveler, auralar, giriş şovları', run: () => openKarmaMarket() },
     { icon: '🎰', title: 'Mojave Lucky 38 Kumarhanesi', sub: 'Çark, Şeytanın Zarı, Rus Ruleti, Düello', run: () => openMojaveCasino() },
     { icon: '🏆', title: 'Kupa Vitrini (82 Başarım + 20 Gizli)', sub: 'Kalıcı başarımlar ve ödül eşikleri', run: () => openAchievementsModal() },

@@ -1423,6 +1423,29 @@ window.initCinematicPulse = function() {
     });
     triggerSystemNotification(`🍿 Yeni Seans Odası: ${r.title || r.code}`, `${r.host} birlikte izleme odası açtı (${r.code}).`, `kdf-room-${r.code}`, 'watchparty');
   });
+
+  // Live Ortak Film Çekilişi (Veto Draw) room alert
+  database.ref('film_cekilisi').on('child_added', snap => {
+    const r = snap.val();
+    if (!r || !r.code || !r.createdAt) return;
+    const key = 'veto_' + r.code;
+    if (_seenRoomAlertKeys.has(key)) return;
+    _seenRoomAlertKeys.add(key);
+    if (Number(r.createdAt) < _pulseSessionStart - 4000) return;
+    const me = getCurrentUser();
+    if (me && toSafeNick(r.host) === toSafeNick(me)) return;
+
+    showCinematicAlert({
+      kind: 'gala',
+      tag: '🎯 ORTAK FİLM ÇEKİLİŞİ AÇILDI',
+      title: `${r.host || 'Bir üye'} karar masası kurdu!`,
+      body: `Adayını at, istemediğini veto et — kazanan filmle seans açılsın (${r.code}).`,
+      actionLabel: 'MASAYA KATIL →',
+      onAction: () => { if (typeof openVetoDrawModal === 'function') openVetoDrawModal(r.code); },
+      duration: 9000
+    });
+    triggerSystemNotification(`🎯 Ortak Film Çekilişi (${r.code})`, `${r.host} film çekilişi odası açtı, adayını at!`, `kdf-veto-${r.code}`, 'club');
+  });
 };
 
 // Auto-register Service Worker early on page load (for PWA installability even before login)
