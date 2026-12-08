@@ -710,7 +710,7 @@ function openMemberPeek(nick) {
           <span>${rProg.isMax ? '👑 ZİRVE RÜTBE' : `SONRAKİ: ${escapeHtml(rProg.nextRank)}`}</span>
           <span class="text-[#e2caa0] font-bold">${rProg.pct}%</span>
         </div>
-        <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-zinc-800/90 to-zinc-900/95" style="width:${rProg.pct}%;"></div></div>
+        <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-[#c8a96e] to-[#f0ddb4]" style="width:${rProg.pct}%;"></div></div>
       </div>
       ${d.statusText ? `<p class="text-xs text-zinc-300 italic mt-2">"${escapeHtml(d.statusText)}"</p>` : ''}
       <p class="text-sm text-zinc-400 mt-3 leading-relaxed">${escapeHtml(d.bio || 'Henüz biyografi eklenmemiş.')}</p>
@@ -2226,9 +2226,12 @@ async function doSearch(q) {
     const snap = await database.ref('kullanicilar').once('value');
     if (snap.exists()) {
       snap.forEach(child => {
-        const uNick = child.key.replace(/_/g, '.');
-        if (uNick.toLowerCase().includes(safeQ)) {
-          users.push({ nick: uNick, pp: child.val().pp || getAvatar(uNick), karma: child.val().karma || 0, infiniteKarma: !!child.val().infiniteKarma });
+        const uVal = child.val() || {};
+        if (uVal.banned && uVal.banned.active) return;
+        const rawKeyNick = child.key.replace(/_/g, '.');
+        const shownNick = uVal.displayNick || rawKeyNick;
+        if (shownNick.toLowerCase().includes(safeQ) || rawKeyNick.toLowerCase().includes(safeQ)) {
+          users.push({ nick: shownNick, accountKey: child.key, pp: uVal.pp || getAvatar(shownNick), karma: uVal.karma || 0, infiniteKarma: !!uVal.infiniteKarma });
         }
       });
     }
@@ -2373,9 +2376,12 @@ async function openFullSearchView(rawQuery) {
     const snap = await database.ref('kullanicilar').once('value');
     if (snap.exists()) {
       snap.forEach(c => {
-        const nick = c.key.replace(/_/g, '.');
-        if (nick.toLowerCase().includes(safeQ)) {
-          users.push({ nick, pp: c.val().pp || getAvatar(nick), karma: c.val().karma || 0, infiniteKarma: !!c.val().infiniteKarma, bio: c.val().bio || '' });
+        const uVal = c.val() || {};
+        if (uVal.banned && uVal.banned.active) return;
+        const rawKeyNick = c.key.replace(/_/g, '.');
+        const nick = uVal.displayNick || rawKeyNick;
+        if (nick.toLowerCase().includes(safeQ) || rawKeyNick.toLowerCase().includes(safeQ)) {
+          users.push({ nick, accountKey: c.key, pp: uVal.pp || getAvatar(nick), karma: uVal.karma || 0, infiniteKarma: !!uVal.infiniteKarma, bio: uVal.bio || '' });
         }
       });
     }
@@ -3896,7 +3902,7 @@ function renderMarketItems(tab) {
         <div class="flex gap-2">
           ${isActive
             ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent flex-1 py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
-            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-base rounded-xl bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 text-white hover:brightness-110">KUŞAN</button>`}
+            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-base rounded-xl bg-[#c8a96e] text-black font-bold hover:brightness-110">KUŞAN</button>`}
           <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45">🎁</button>
         </div>`;
     } else {
@@ -5586,15 +5592,25 @@ async function _adminResolveUserKey(rawNick) {
   const safe = toSafeNick(trimmed);
   const direct = await database.ref('kullanicilar/' + safe).once('value');
   if (direct.exists()) return { key: safe, data: direct.val() || {} };
-  // Fallback case-insensitive & punctuation-normalized scan (handles legacy uppercase keys!)
+  if (typeof resolveAccountKeyByNick === 'function') {
+    const viaAlias = await resolveAccountKeyByNick(trimmed);
+    if (viaAlias) return viaAlias;
+  }
+  // Fallback case-insensitive & displayNick scan
   const allSnap = await database.ref('kullanicilar').once('value');
   if (allSnap.exists()) {
     let found = null;
     allSnap.forEach(c => {
       if (found) return;
       const k = c.key;
-      if (k === trimmed || k.toLowerCase() === trimmed.toLowerCase() || toSafeNick(k) === safe || toSafeNick(k.replace(/_/g, '.')) === safe) {
-        found = { key: k, data: c.val() || {} };
+      const val = c.val() || {};
+      const dn = String(val.displayNick || '').trim();
+      if (
+        k === trimmed || k.toLowerCase() === trimmed.toLowerCase() ||
+        toSafeNick(k) === safe || toSafeNick(k.replace(/_/g, '.')) === safe ||
+        (dn && (dn.toLowerCase() === trimmed.toLowerCase() || toSafeNick(dn) === safe))
+      ) {
+        found = { key: k, data: val };
       }
     });
     if (found) return found;
@@ -5631,7 +5647,11 @@ function openAdminPanel() {
     snap.forEach(child => {
       const u = child.val() || {};
       const exactKey = child.key;
-      const nick = exactKey.replace(/_/g, '.');
+      const keyLabel = exactKey.replace(/_/g, '.');
+      const nick = u.displayNick || keyLabel;
+      const oldIdTag = (u.displayNick && toSafeNick(u.displayNick) !== exactKey)
+        ? `<span class="ml-1.5 text-[10px] font-mono text-zinc-500">(@${escapeHtml(exactKey)})</span>`
+        : '';
       const date = u.sonGiris ? new Date(u.sonGiris).toLocaleString('tr-TR') : 'Bilinmiyor';
       const vipSt = getVipStatus(u, nick);
       const vipBadge = vipSt.isVip
@@ -5652,7 +5672,7 @@ function openAdminPanel() {
       html += `
         <div class="kf-surface p-3.5">
           <div class="flex justify-between items-center cursor-pointer gap-2" onclick="_adminSelectTarget('${escapeAttr(exactKey)}', '${escapeAttr(nick)}')">
-            <span class="font-display text-xl text-white tracking-wider truncate">${escapeHtml(nick)} ▾${vipBadge}${banBadge}</span>
+            <span class="font-display text-xl text-white tracking-wider truncate">${escapeHtml(nick)}${oldIdTag} ▾${vipBadge}${banBadge}</span>
             <span class="font-mono text-xs text-amber-400 font-bold shrink-0">🏆 ${achCount} · ⚡ ${formatKarma(u.karma, u.infiniteKarma)}</span>
           </div>
           <p class="font-mono text-[10px] text-zinc-500 mt-1">Son giriş: ${date}</p>
@@ -5711,31 +5731,27 @@ function openAdminPanel() {
 
 function closeAdminPanel() { closeBackdropModal('admin-modal'); }
 
-function adminSetKarma() {
+async function adminSetKarma() {
   const nick = document.getElementById('admin-target-nick').value.trim();
   const val = parseInt(document.getElementById('admin-karma-val').value.trim(), 10);
   if (!nick || isNaN(val)) return;
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    logKarmaEvent('admin', val, 'İstihbarat Merkezi Müdahalesi', nick);
-    database.ref('kullanicilar/' + safeNick).update({ karma: val, infiniteKarma: false });
-    showToast(`${nick} karması ${val} yapıldı.`);
-    document.getElementById('admin-karma-val').value = '';
-    openAdminPanel();
-  });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast('Kullanıcı bulunamadı.'); return; }
+  logKarmaEvent('admin', val, 'İstihbarat Merkezi Müdahalesi', target.key);
+  await database.ref('kullanicilar/' + target.key).update({ karma: val, infiniteKarma: false });
+  showToast(`${nick} karması ${val} yapıldı.`);
+  document.getElementById('admin-karma-val').value = '';
+  openAdminPanel();
 }
 
-function adminSetInfiniteKarma() {
+async function adminSetInfiniteKarma() {
   const nick = document.getElementById('admin-target-nick').value.trim();
   if (!nick) return;
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    database.ref('kullanicilar/' + safeNick).update({ infiniteKarma: true });
-    showToast(`${nick} artık Onur Konuğu (∞)`);
-    openAdminPanel();
-  });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast('Kullanıcı bulunamadı.'); return; }
+  await database.ref('kullanicilar/' + target.key).update({ infiniteKarma: true });
+  showToast(`${nick} artık Onur Konuğu (∞)`);
+  openAdminPanel();
 }
 
 window.adminToggleVipGrant = async function(grant) {
@@ -5755,24 +5771,24 @@ window.adminToggleVipGrant = async function(grant) {
   openAdminPanel();
 };
 
-function adminSetCustomRole() {
+async function adminSetCustomRole() {
   const nick = document.getElementById('admin-target-nick').value.trim();
   const role = document.getElementById('admin-custom-role').value.trim();
   if (!nick || !role) return;
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    database.ref('kullanicilar/' + safeNick).update({ adminRol: role });
-    showToast('Özel unvan verildi.');
-    document.getElementById('admin-custom-role').value = '';
-    openAdminPanel();
-  });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast('Kullanıcı bulunamadı.'); return; }
+  await database.ref('kullanicilar/' + target.key).update({ adminRol: role });
+  showToast('Özel unvan verildi.');
+  document.getElementById('admin-custom-role').value = '';
+  openAdminPanel();
 }
 
-function adminClearCustomRole() {
+async function adminClearCustomRole() {
   const nick = document.getElementById('admin-target-nick').value.trim();
   if (!nick) return;
-  database.ref('kullanicilar/' + toSafeNick(nick)).update({ adminRol: null });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast('Kullanıcı bulunamadı.'); return; }
+  await database.ref('kullanicilar/' + target.key).update({ adminRol: null });
   showToast('Özel unvan kaldırıldı.');
   openAdminPanel();
 }
@@ -6534,7 +6550,7 @@ function listenMovieNight() {
                   <span class="text-[#e2caa0] font-bold">${pct}%</span>
                 </div>
                 <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-zinc-800/90 to-zinc-900/95' : 'bg-white/[0.08]'}" style="width:${pct}%;"></div>
+                  <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-[#c8a96e] to-[#f0ddb4]' : 'bg-white/35'}" style="width:${pct}%;"></div>
                 </div>
               </div>
             </div>
@@ -6639,7 +6655,7 @@ window.openVipModal = function() {
           </div>
           <p class="font-mono text-[10px] text-zinc-400 mb-2.5">${sub}</p>
           <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-700 ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-zinc-800/90 to-zinc-900/95'}" style="width:${pct}%;"></div>
+            <div class="h-full rounded-full transition-all duration-700 ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-[#c8a96e] to-[#f0ddb4]'}" style="width:${pct}%;"></div>
           </div>
         </div>
       `;

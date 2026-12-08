@@ -793,7 +793,7 @@ function _renderArenaUI(arena) {
           ${sideHtml(m.b, 'b', vb, pctB, votedB)}
         </div>
         <div class="h-1.5 w-full rounded-full overflow-hidden flex bg-white/10">
-          <div class="h-full bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 transition-all duration-500" style="width:${pctA}%;"></div>
+          <div class="h-full bg-gradient-to-r from-[#c8a96e] to-[#f0ddb4] transition-all duration-500" style="width:${pctA}%;"></div>
           <div class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500" style="width:${pctB}%;"></div>
         </div>
       </div>`;

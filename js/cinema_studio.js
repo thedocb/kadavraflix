@@ -1252,7 +1252,7 @@ window.renderProfileRatingHistogram = function(targetSafeNick) {
         <div class="flex-1 flex flex-col items-center gap-1.5" title="${star} Yıldız: ${cnt} film">
           <span class="font-mono text-[9px] text-zinc-400">${cnt > 0 ? cnt : ''}</span>
           <div class="w-full h-16 flex items-end">
-            <div class="w-full rounded-t transition-all duration-700 ${cnt > 0 ? 'bg-gradient-to-t from-zinc-800/90 to-zinc-900/95' : 'bg-white/10'}" style="height:${hPct}%;"></div>
+            <div class="w-full rounded-t transition-all duration-700 ${cnt > 0 ? 'bg-gradient-to-t from-[#b8944f] to-[#f0ddb4]' : 'bg-white/10'}" style="height:${hPct}%;"></div>
           </div>
           <span class="font-mono text-[10px] text-zinc-400">${star}★</span>
         </div>`;

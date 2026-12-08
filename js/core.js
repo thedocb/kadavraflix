@@ -77,7 +77,8 @@ function escapeAttr(str) {
 }
 
 function getAvatar(name) {
-  const safe = encodeURIComponent(name || 'K');
+  const shown = (typeof getDisplayNick === 'function' ? getDisplayNick(name) : name) || name || 'K';
+  const safe = encodeURIComponent(shown);
   return `https://ui-avatars.com/api/?name=${safe}&background=111117&color=e50914&size=256&font-size=0.42&bold=true`;
 }
 
@@ -89,7 +90,7 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w29`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w30`;
 }
 
 /* ==========================================================================
@@ -241,7 +242,7 @@ function _ensureNickChangeModalDom() {
   if (document.getElementById('nick-change-modal')) return;
   const wrap = document.createElement('div');
   wrap.id = 'nick-change-modal';
-  wrap.className = 'kf-modal-backdrop fixed inset-0 z-[2750] p-4';
+  wrap.className = 'kf-modal-backdrop fixed inset-0 z-[6500] p-4';
   wrap.onclick = (e) => { if (e.target === wrap) closeBackdropModal('nick-change-modal'); };
   wrap.innerHTML = `
     <div class="kf-modal-panel w-full max-w-md overflow-hidden" onclick="event.stopPropagation()">

@@ -195,7 +195,13 @@ async function _hydrateMediaItemMeta(item) {
 }
 
 async function _computeWrapped2026Stats(targetNick) {
-  const safeNick = toSafeNick(targetNick);
+  let safeNick = toSafeNick(targetNick);
+  if (typeof resolveAccountKeyByNick === 'function') {
+    try {
+      const resolved = await resolveAccountKeyByNick(targetNick);
+      if (resolved && resolved.key) safeNick = resolved.key;
+    } catch (e) {}
+  }
   const [usersSnap, reviewsSnap, listsSnap, quickSnap] = await Promise.all([
     database.ref('kullanicilar').once('value'),
     database.ref('yeralti_incelemeler').once('value'),
@@ -620,7 +626,7 @@ window.openWrapped2026Modal = async function(nickOverride = null) {
     shell.style.background = ed.shellBg;
     shell.style.color = ed.ink;
   }
-  if (hdrNick) hdrNick.textContent = String(user).toUpperCase();
+  if (hdrNick) hdrNick.textContent = (typeof getDisplayNick === 'function' ? getDisplayNick(user) : String(user)).toUpperCase();
   if (stage) {
     stage.innerHTML = `
       <div class="my-auto text-center space-y-3 py-12">
@@ -632,6 +638,9 @@ window.openWrapped2026Modal = async function(nickOverride = null) {
 
   try {
     _wrappedStats = await _computeWrapped2026Stats(user);
+    if (hdrNick && _wrappedStats && _wrappedStats.nick) {
+      hdrNick.textContent = String(_wrappedStats.nick).toUpperCase();
+    }
     _wrappedSlideIdx = 0;
     _wrappedPickerOpen = false;
     _wrappedStoryBlob = null;

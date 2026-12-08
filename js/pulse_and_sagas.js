@@ -1601,7 +1601,7 @@ window._renderTmdbDirectorDetailBody = function(filterQ = '') {
               <span class="text-[#e2caa0] font-bold">%${pct}</span>
             </div>
             <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-zinc-800/90 to-zinc-900/95" style="width:${pct}%;"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-[#c8a96e] to-[#f0ddb4]" style="width:${pct}%;"></div>
             </div>
           </div>
         </div>

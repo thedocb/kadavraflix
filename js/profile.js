@@ -778,9 +778,9 @@ function renderProfileUI(data, isMe) {
 
   // Avatar & Cover
   const ppEl = document.getElementById('up-pp');
-  ppEl.onerror = () => { ppEl.onerror = null; ppEl.src = getAvatar(targetNick); };
-  ppEl.src = data.pp || getAvatar(targetNick);
-  ppEl.alt = targetNick;
+  ppEl.onerror = () => { ppEl.onerror = null; ppEl.src = getAvatar(shownNick); };
+  ppEl.src = data.pp || getAvatar(shownNick);
+  ppEl.alt = shownNick;
 
   const bgEl = document.getElementById('up-bg');
   if (data.bg) {
@@ -831,7 +831,8 @@ function renderProfileUI(data, isMe) {
 
   if (isMe) {
     actionsDiv.innerHTML = `
-      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn px-4 py-2.5 text-base bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 text-white hover:brightness-110 shadow-[0_0_20px_rgba(200,169,110,0.25)]">✨ 2026 WRAPPED</button>
+      <button onclick="openWrapped2026Modal('${escapeAttr(targetSafeNick)}')" class="kf-btn px-4 py-2.5 text-base bg-[#c8a96e]/20 hover:bg-[#c8a96e]/30 border border-[#c8a96e]/55 text-[#f0ddb4]">✨ 2026 WRAPPED</button>
+      <button onclick="openNickChangeModal()" class="kf-btn kf-btn-ghost px-4 py-2.5 text-sm !border-white/20 hover:!border-[#c8a96e]/60 text-zinc-200" title="75.000 ⚡ Karma ile kod adını değiştir">🪪 KOD ADI</button>
       <button onclick="openProfileSettings()" class="kf-btn kf-btn-white px-5 py-2.5 text-lg">PROFİLİ DÜZENLE</button>
     `;
   } else if (myUser) {

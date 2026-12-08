@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w29" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w29" />
+  <link rel="stylesheet" href="css/style.css?v=2026w30" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w30" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -1300,11 +1300,17 @@
             <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Kara Borsa</h2>
             <p class="font-mono text-[10px] text-zinc-400 tracking-wider mt-1.5">TEMALAR · ÇERÇEVELER · GİRİŞ ŞOVLARI · AURALAR · MÜHÜRLER</p>
           </div>
-          <div class="rounded-2xl px-5 py-2.5 bg-gradient-to-r from-amber-500/12 via-black/70 to-zinc-900/40 border border-amber-400/35 flex items-center gap-3.5 self-start sm:self-auto shadow-[0_12px_32px_-16px_rgba(245,158,11,0.4)]">
-            <span class="text-xl">⚡</span>
-            <div>
-              <span class="font-mono text-[9px] tracking-[0.26em] text-amber-300/80 uppercase block leading-none">CÜZDAN BAKİYESİ</span>
-              <span class="font-display text-3xl text-white leading-none tracking-wider"><span id="market-karma-display">0</span> <span class="text-[10px] font-mono text-amber-300">KARMA</span></span>
+          <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <button type="button" onclick="openNickChangeModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#c8a96e]/15 hover:bg-[#c8a96e]/25 border border-[#c8a96e]/55 font-mono text-[11px] font-bold text-[#f0ddb4] tracking-wider uppercase transition-all cursor-pointer shadow-[0_8px_24px_-10px_rgba(200,169,110,0.45)]" title="75.000 ⚡ Karma ile kod adını değiştir">
+              <span>🪪 KOD ADI DEĞİŞTİR</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/55 text-[9px] text-[#d4b06a]">75K ⚡</span>
+            </button>
+            <div class="rounded-2xl px-5 py-2.5 bg-gradient-to-r from-amber-500/12 via-black/70 to-zinc-900/40 border border-amber-400/35 flex items-center gap-3.5 shadow-[0_12px_32px_-16px_rgba(245,158,11,0.4)]">
+              <span class="text-xl">⚡</span>
+              <div>
+                <span class="font-mono text-[9px] tracking-[0.26em] text-amber-300/80 uppercase block leading-none">CÜZDAN BAKİYESİ</span>
+                <span class="font-display text-3xl text-white leading-none tracking-wider"><span id="market-karma-display">0</span> <span class="text-[10px] font-mono text-amber-300">KARMA</span></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1319,7 +1325,6 @@
           <button onclick="switchMarketTab('badges')" id="market-tab-badges" class="market-tab kf-market-pill">🏷️ Mühürler</button>
           <button onclick="switchMarketTab('chatBubbles')" id="market-tab-chatBubbles" class="market-tab kf-market-pill">💬 Balonlar</button>
           <button onclick="switchMarketTab('top3')" id="market-tab-top3" class="market-tab kf-market-pill is-baron">👑 Top 3 Baronlar</button>
-          <button onclick="openNickChangeModal()" class="kf-market-pill !border-[#c8a96e]/50 !text-[#e2caa0] hover:!bg-[#c8a96e]/20">🪪 Kod Adı Değiştir (75K ⚡)</button>
         </div>
 
         <!-- Arama & Segmente Filtre Çubuğu -->
@@ -1844,16 +1849,16 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w29"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w29"></script>
-  <script src="js/app.js?v=2026w29"></script>
-  <script src="js/wrapped.js?v=2026w29"></script>
-  <script src="js/features.js?v=2026w29"></script>
-  <script src="js/cinema_studio.js?v=2026w29"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w29"></script>
-  <script src="js/memes_and_qol.js?v=2026w29"></script>
-  <script src="js/veto_and_diary.js?v=2026w29"></script>
-  <script src="js/personality_quizzes_data.js?v=2026w29"></script>
-  <script src="js/personality_quizzes.js?v=2026w29"></script>
+  <script src="js/core.js?v=2026w30"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w30"></script>
+  <script src="js/app.js?v=2026w30"></script>
+  <script src="js/wrapped.js?v=2026w30"></script>
+  <script src="js/features.js?v=2026w30"></script>
+  <script src="js/cinema_studio.js?v=2026w30"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w30"></script>
+  <script src="js/memes_and_qol.js?v=2026w30"></script>
+  <script src="js/veto_and_diary.js?v=2026w30"></script>
+  <script src="js/personality_quizzes_data.js?v=2026w30"></script>
+  <script src="js/personality_quizzes.js?v=2026w30"></script>
 </body>
 </html>
