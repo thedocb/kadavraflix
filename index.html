@@ -43,8 +43,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w12" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w12" />
+  <link rel="stylesheet" href="css/style.css?v=2026w13" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w13" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -143,8 +143,8 @@
   <nav id="navbar" class="fixed top-0 md:top-3 left-0 md:left-5 right-0 md:right-5 z-50 md:rounded-2xl px-4 lg:px-6 py-3">
     <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
 
-      <!-- Sol: Marka + Observer -->
-      <div class="flex items-center gap-2.5 md:gap-4">
+      <!-- Sol: Marka + Sezon + Observer -->
+      <div class="flex items-center gap-2 md:gap-3">
         <a href="#home" onclick="switchView('home'); return false;" class="flex items-center gap-2.5 select-none group">
           <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-purple-700 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)] group-hover:scale-105 transition-transform">
             <span class="font-display text-2xl text-white leading-none mt-0.5">K</span>
@@ -152,15 +152,20 @@
           <span class="font-display text-2xl md:text-3xl text-white tracking-[0.14em] hidden sm:inline mt-0.5">KADAVRA<span class="text-purple-400">FLIX</span></span>
         </a>
 
-        <button onclick="openObserverModal()" title="Observer Protokolleri" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 hover:border-purple-400/60 text-purple-200 hover:text-white font-mono text-[11px] tracking-widest uppercase transition-all">
+        <button onclick="switchView('club')" title="Aktif Sezon & Kulüp Salonu" class="hidden sm:inline-flex items-center px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 border border-white/15 font-mono text-[10px] font-bold text-fuchsia-300 tracking-widest transition-colors">
+          <span id="nav-season-pill">S1</span>
+        </button>
+
+        <button onclick="openObserverModal()" title="Observer Protokolleri" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 hover:border-purple-400/60 text-purple-200 hover:text-white font-mono text-[11px] tracking-widest uppercase transition-all">
           <svg class="w-3.5 h-3.5 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span class="hidden xl:inline">OBSERVER</span>
+          <span class="hidden 2xl:inline">OBSERVER</span>
         </button>
       </div>
 
-      <!-- Orta: Pill Sekmeli Ana Görünüm Geçişi -->
+      <!-- Orta: Pill Sekmeli Ana Görünüm Geçişi (Saf Sinema + Kulüp Salonu) -->
       <div class="hidden md:flex items-center gap-1 nav-pill-group">
-        <a href="#home" data-view="home" onclick="switchView('home'); return false;" class="nav-link active">ANASAYFA</a>
+        <a href="#home" data-view="home" onclick="switchView('home'); return false;" class="nav-link active">KEŞFET</a>
+        <a href="#club" data-view="club" onclick="switchView('club'); return false;" class="nav-link">KULÜP</a>
         <a href="#movies" data-view="movies" onclick="switchView('movies'); return false;" class="nav-link">FİLMLER</a>
         <a href="#series" data-view="series" onclick="switchView('series'); return false;" class="nav-link">DİZİLER</a>
         <a href="#members" data-view="members" onclick="switchView('members'); return false;" class="nav-link">ÜYELER</a>
@@ -355,22 +360,14 @@
                 </div>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-purple-500/20">
-              <button onclick="openKasaModal()" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
-                <span class="text-lg">🧰</span>
-                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">ZULA</p><p class="font-mono text-[9px] text-emerald-400 truncate">12S KASA</p></div>
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
+              <button onclick="switchView('club')" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
+                <span class="text-base">🎭</span>
+                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">KULÜP</p><p class="font-mono text-[9px] text-purple-300 truncate">SEANS & ARENA</p></div>
               </button>
-              <button onclick="openDailyModal()" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
-                <span class="text-lg">📅</span>
-                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">RACON</p><p class="font-mono text-[9px] text-sky-400 truncate">7G SERİ</p></div>
-              </button>
-              <button onclick="openKarmaMarket()" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
-                <span class="text-lg">🛒</span>
-                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">BORSA</p><p class="font-mono text-[9px] text-purple-300 truncate">KOZMETİK</p></div>
-              </button>
-              <button onclick="openMojaveCasino()" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
-                <span class="text-lg">🎰</span>
-                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">MOJAVE</p><p class="font-mono text-[9px] text-rose-400 truncate">LUCKY 38</p></div>
+              <button onclick="openWatchPartyLobby()" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
+                <span class="text-base">🍿</span>
+                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">BİRLİKTE</p><p class="font-mono text-[9px] text-rose-300 truncate">SENKRON ODA</p></div>
               </button>
             </div>
           </div>
@@ -384,63 +381,25 @@
        ====================================================================== -->
   <main id="main-content" class="kf-page-layer max-w-[1600px] mx-auto px-4 lg:px-10 pb-24 space-y-12 -mt-2">
 
-    <!-- ANASAYFA GÖRÜNÜMÜ -->
-    <div id="view-home" class="space-y-12">
-      <!-- SADELEŞTİRİLMİŞ TEK SATIR KULÜP BAR (5 ANA SÜTUN) -->
-      <section id="club-bento-bar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-        <button onclick="openWatchPartyLobby()" class="club-bento-btn p-3.5 text-left flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-rose-600/15 border border-rose-400/35 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">🍿</div>
-          <div class="min-w-0">
-            <p class="font-display text-lg sm:text-xl text-white tracking-wider leading-none">BİRLİKTE İZLE</p>
-            <p class="font-mono text-[9px] text-zinc-400 truncate mt-1">Senkron Oda & Chat</p>
-          </div>
-        </button>
-        <button onclick="openClubHubModal()" class="club-bento-btn p-3.5 text-left flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-sky-600/15 border border-sky-400/35 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">🎭</div>
-          <div class="min-w-0">
-            <p class="font-display text-lg sm:text-xl text-white tracking-wider leading-none">ETKİNLİKLER</p>
-            <p class="font-mono text-[9px] text-zinc-400 truncate mt-1">Quiz · Arena · Rulet · Seçki</p>
-          </div>
-        </button>
-        <button onclick="openKarmaMarket()" class="club-bento-btn p-3.5 text-left flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-purple-600/15 border border-purple-400/35 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">🛒</div>
-          <div class="min-w-0">
-            <p class="font-display text-lg sm:text-xl text-white tracking-wider leading-none">KARA BORSA</p>
-            <p class="font-mono text-[9px] text-zinc-400 truncate mt-1">Kozmetik & Hediye</p>
-          </div>
-        </button>
-        <button onclick="openAchievementsModal()" class="club-bento-btn p-3.5 text-left flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-amber-600/15 border border-amber-400/35 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">🏆</div>
-          <div class="min-w-0">
-            <p class="font-display text-lg sm:text-xl text-white tracking-wider leading-none">KUPA & VIP</p>
-            <p class="font-mono text-[9px] text-zinc-400 truncate mt-1">62 Başarım · Ödüller</p>
-          </div>
-        </button>
-        <button onclick="openWrapped2026Modal()" class="col-span-2 sm:col-span-1 club-bento-btn p-3.5 text-left flex items-center gap-3 group !border-white/25 bg-white/[0.03] hover:!border-white/50">
-          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center font-display text-lg text-white shrink-0 group-hover:scale-105 transition-transform">26</div>
-          <div class="min-w-0">
-            <p class="font-display text-lg sm:text-xl text-white tracking-wider leading-none">2026 WRAPPED</p>
-            <p class="font-mono text-[9px] text-zinc-300 truncate mt-1">Arşiv Özeti & Story</p>
-          </div>
-        </button>
+    <!-- ANASAYFA (KEŞFET) — SAF SİNEMA AKIŞI + İNCE GÜNÜN REPLİĞİ ŞERİDİ -->
+    <div id="view-home" class="space-y-11">
+
+      <!-- GÜNÜN REPLİĞİ EDİTORYAL ŞERİDİ + HIZLI KULÜP GEÇİŞİ -->
+      <section id="daily-quote-bar" class="border-y border-white/10 py-3.5 px-1 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-baseline gap-3 min-w-0 flex-1">
+          <span class="font-mono text-[9px] tracking-[0.3em] text-rose-400 uppercase shrink-0">35MM REPLİK</span>
+          <p class="min-w-0 truncate sm:whitespace-normal">
+            <span id="daily-quote-text" class="font-editorial italic text-xl sm:text-2xl text-zinc-100 leading-snug">“Sinema, saniyede yirmi dört kare hakikattir.”</span>
+            <span id="daily-quote-meta" class="font-mono text-[10px] text-zinc-500 ml-2 whitespace-nowrap">— Le Petit Soldat (1963)</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button onclick="openQuoteSuggestModal()" class="px-2.5 py-1.5 rounded border border-white/10 hover:border-white/30 font-mono text-[10px] text-zinc-400 hover:text-white transition-colors">+ REPLİK ÖNER</button>
+          <button onclick="switchView('club')" class="px-3 py-1.5 rounded bg-purple-600/20 hover:bg-purple-600/35 border border-purple-400/40 font-mono text-[10px] font-bold text-purple-200 transition-colors">🎭 KULÜP SALONU →</button>
+          <button onclick="openWrapped2026Modal()" class="px-3 py-1.5 rounded bg-white/[0.06] hover:bg-white text-white hover:text-black border border-white/20 font-mono text-[10px] font-bold transition-colors">2026 WRAPPED</button>
+        </div>
       </section>
 
-      <!-- GECENİN SEANSI — CANLI KULÜP OYLAMASI (2X KARMA SEÇKİSİ) -->
-      <section id="movie-night-section" class="rounded-2xl border border-purple-500/30 bg-gradient-to-br from-[#160c26] via-[#0d0818] to-[#1a0814] p-4 sm:p-6 shadow-[0_18px_50px_rgba(0,0,0,0.65)]">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <p class="font-mono text-[10px] tracking-[0.3em] text-fuchsia-300 uppercase mb-0.5">KULÜP OYLAMASI · KAZANAN FİLMDE 2X İZLEME KARMASI</p>
-            <h2 class="section-title !text-2xl sm:!text-3xl">GECENİN <span>SEANSI</span></h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="movie-night-vip-hint" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200">💎 VIP OYU = 2X</span>
-            <button id="movie-night-admin-btn" onclick="adminStartNewMovieNightRound()" class="hidden kf-btn kf-btn-ghost px-3 py-1.5 text-xs !border-fuchsia-400/50 !text-fuchsia-200">🎲 YENİ TUR (ADMİN)</button>
-          </div>
-        </div>
-        <div id="movie-night-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <p class="text-xs font-mono text-zinc-500 col-span-full py-4 text-center">Gecenin seansı adayları yükleniyor...</p>
-        </div>
-      </section>
       <section id="tayfa-izliyor-section" class="hidden">
         <div class="section-header">
           <h2 class="section-title">TAYFA ŞU AN <span>NE İZLİYOR?</span></h2>
@@ -456,17 +415,8 @@
         <div id="continue-row" class="slider-track"></div>
       </section>
 
-      <!-- YERALTI ÜYELERİ / PROFİLLER VİTRİNİ -->
-      <section id="members-preview-section">
-        <div class="section-header">
-          <h2 class="section-title">YERALTI <span>ÜYELERİ</span></h2>
-          <button onclick="switchView('members')" class="font-mono text-[11px] text-zinc-400 hover:text-red-400 tracking-widest uppercase transition-colors">TÜM PROFİLLER →</button>
-        </div>
-        <div id="members-preview-row" class="slider-track"></div>
-      </section>
-
-      <!-- ALGORİTMİK KİŞİSEL ÖNERİ MOTORU (İZLEME GEÇMİŞİ & HEDEF LİSTESİ BAZLI) -->
-      <section id="recommended-section" class="hidden rounded-2xl border border-purple-500/25 bg-gradient-to-br from-purple-950/20 via-[#0d0917] to-rose-950/15 p-4 sm:p-6">
+      <!-- ALGORİTMİK KİŞİSEL ÖNERİ MOTORU -->
+      <section id="recommended-section" class="hidden rounded-2xl border border-purple-500/20 bg-white/[0.02] p-4 sm:p-6">
         <div class="section-header flex-wrap">
           <h2 class="section-title">SANA ÖZEL <span>SEÇKİLER</span></h2>
           <span id="recommended-reason" class="font-mono text-[10px] text-purple-300/90 tracking-widest uppercase"></span>
@@ -493,6 +443,124 @@
         <div class="section-header"><h2 class="section-title">SİCİLLİ <span>DİZİLER</span></h2></div>
         <div id="series-row" class="slider-track"></div>
       </section>
+
+      <!-- YERALTI ÜYELERİ VİTRİNİ -->
+      <section id="members-preview-section" class="pt-4 border-t border-white/10">
+        <div class="section-header">
+          <h2 class="section-title">YERALTI <span>ÜYELERİ</span></h2>
+          <button onclick="switchView('members')" class="font-mono text-[11px] text-zinc-400 hover:text-purple-300 tracking-widest uppercase transition-colors">TÜM PROFİLLER →</button>
+        </div>
+        <div id="members-preview-row" class="slider-track"></div>
+      </section>
+    </div>
+
+    <!-- YENİ TAM SAYFA KULÜP SALONU GÖRÜNÜMÜ (FERAH, DERGİ DÜZENİ) -->
+    <div id="view-club" class="space-y-8 hidden pt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+        <div>
+          <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300 uppercase mb-1">KAPALI SİNEMA TOPLULUĞU · CANLI ETKİNLİK & SEZON MERKEZİ</p>
+          <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Kadavra Kulüp Salonu</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openWatchPartyLobby()" class="kf-btn kf-btn-primary px-4 py-2 text-sm">🍿 BİRLİKTE İZLE</button>
+          <button onclick="openKarmaMarket()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">🛒 KARA BORSA</button>
+          <button onclick="openAchievementsModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">🏆 KUPALAR</button>
+          <button onclick="openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-fuchsia-300">💎 VIP</button>
+          <button onclick="openWrapped2026Modal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-white">2026 WRAPPED</button>
+        </div>
+      </div>
+
+      <!-- 1. SATIR: GECENİN SEANSI (SOL) + KÖR GÖSTERİM & PLANLI GALALAR (SAĞ) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <section id="movie-night-section" class="xl:col-span-7 rounded-2xl border border-purple-500/25 bg-white/[0.02] p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <p class="font-mono text-[10px] tracking-[0.28em] text-fuchsia-300 uppercase mb-0.5">KULÜP OYLAMASI · KAZANAN FİLMDE 2X KARMA</p>
+              <h3 class="section-title !text-2xl sm:!text-3xl">GECENİN <span>SEANSI</span></h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="movie-night-vip-hint" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200">💎 VIP OYU = 2X</span>
+              <button id="movie-night-admin-btn" onclick="adminStartNewMovieNightRound()" class="hidden kf-btn kf-btn-ghost px-3 py-1.5 text-xs !border-fuchsia-400/50 !text-fuchsia-200">🎲 YENİ TUR</button>
+            </div>
+          </div>
+          <div id="movie-night-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <p class="text-xs font-mono text-zinc-500 col-span-full py-4 text-center">Gecenin seansı adayları yükleniyor...</p>
+          </div>
+        </section>
+
+        <section class="xl:col-span-5 rounded-2xl border border-white/12 bg-white/[0.02] p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+            <h3 class="section-title !text-2xl">ÖZEL <span>GÖSTERİMLER</span></h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="club-spot-tab-mystery" onclick="switchClubSpotlightTab('mystery')" class="px-3 py-1 rounded font-mono text-[10px] tracking-widest border bg-rose-600/25 border-rose-400 text-rose-200 font-bold">🕵️ KÖR GÖSTERİM</button>
+              <button type="button" id="club-spot-tab-galas" onclick="switchClubSpotlightTab('galas')" class="px-3 py-1 rounded font-mono text-[10px] tracking-widest border bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white">🗓️ GALALAR</button>
+            </div>
+          </div>
+          <div id="club-mystery-pane"></div>
+          <div id="club-galas-pane" class="hidden"></div>
+        </section>
+      </div>
+
+      <!-- 2. SATIR: OYUNLAR, SEÇKİLER & AKTİVİTELER -->
+      <section>
+        <p class="font-mono text-[10px] tracking-[0.3em] text-zinc-500 uppercase mb-3">ETKİNLİK & OYUN SALONU</p>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          <button onclick="openCineQuizModal()" class="kf-surface p-4 text-left hover:border-sky-400/55 transition-all group cursor-pointer">
+            <span class="text-2xl block mb-2">🧩</span>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-sky-300">KAREDEN BİL</p>
+            <p class="font-mono text-[9px] text-zinc-400 mt-1">Günlük Quiz · +3.5K ⚡</p>
+          </button>
+          <button onclick="openFilmRouletteModal()" class="kf-surface p-4 text-left hover:border-rose-400/55 transition-all group cursor-pointer">
+            <span class="text-2xl block mb-2">🎲</span>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-rose-300">FİLM RULETİ</p>
+            <p class="font-mono text-[9px] text-zinc-400 mt-1">Ne İzlesek Çarkı</p>
+          </button>
+          <button onclick="openArenaModal()" class="kf-surface p-4 text-left hover:border-amber-400/55 transition-all group cursor-pointer">
+            <span class="text-2xl block mb-2">⚔️</span>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-amber-300">KADAVRA ARENA</p>
+            <p class="font-mono text-[9px] text-zinc-400 mt-1">8'li Turnuva · +5K ⚡</p>
+          </button>
+          <button onclick="openCuratedListsModal()" class="kf-surface p-4 text-left hover:border-purple-400/55 transition-all group cursor-pointer">
+            <span class="text-2xl block mb-2">📼</span>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-purple-300">SEÇKİLER</p>
+            <p class="font-mono text-[9px] text-zinc-400 mt-1">Özel Film Listeleri</p>
+          </button>
+          <button onclick="openMojaveCasino()" class="kf-surface p-4 text-left hover:border-amber-500/55 transition-all group cursor-pointer">
+            <span class="text-2xl block mb-2">🎰</span>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-amber-300">MOJAVE 38</p>
+            <p class="font-mono text-[9px] text-zinc-400 mt-1">Çark · Zar · Düello</p>
+          </button>
+          <button onclick="openKasaModal()" class="kf-surface p-4 text-left hover:border-emerald-400/55 transition-all group cursor-pointer">
+            <span class="text-2xl block mb-2">🧰</span>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-emerald-300">ZULA KASASI</p>
+            <p class="font-mono text-[9px] text-zinc-400 mt-1">12 Saatlik Sandık</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. SATIR: SEZON ŞEREF KÜRSÜSÜ (HALL OF FAME) + HIZLI KULÜP ARAÇLARI -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-8 rounded-2xl border border-white/12 bg-white/[0.02] p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+            <div>
+              <p class="font-mono text-[10px] tracking-[0.28em] text-amber-300 uppercase">KALICI MÜZE DUVARI</p>
+              <h3 class="section-title !text-2xl sm:!text-3xl">SEZON ŞEREF <span>KÜRSÜSÜ</span></h3>
+            </div>
+            <button onclick="openLeaderboard()" class="font-mono text-[10px] text-zinc-400 hover:text-amber-300 uppercase tracking-widest">CANLI TOP 10 →</button>
+          </div>
+          <div id="club-hall-of-fame"></div>
+        </section>
+
+        <section class="lg:col-span-4 space-y-3">
+          <div class="kf-surface p-5 space-y-3">
+            <p class="font-mono text-[10px] tracking-[0.28em] text-zinc-400 uppercase">KULÜP HİZMETLERİ</p>
+            <button onclick="openObserverModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>👁️ Observer Duyuruları</span><span class="text-xs opacity-50">→</span></button>
+            <button onclick="openDailyModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>📅 Günlük Racon & Seri</span><span class="text-xs opacity-50">→</span></button>
+            <button onclick="openGiftCosmeticModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-fuchsia-200"><span>🎁 Kozmetik Hediye Et</span><span class="text-xs opacity-50">→</span></button>
+            <button onclick="openRanksModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>📜 Sicil & Yol Rehberi</span><span class="text-xs opacity-50">→</span></button>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- FİLMLER GÖRÜNÜMÜ -->
@@ -636,6 +704,9 @@
               </button>
               <button onclick="openAddToCollectionModal()" class="kf-btn kf-btn-ghost px-5 py-3 text-xl !text-amber-400 !border-amber-600/40 hover:!border-amber-400">
                 <span>ARŞİVE AT</span>
+              </button>
+              <button onclick="openTicketStudioModal()" class="kf-btn kf-btn-ghost px-5 py-3 text-xl !text-zinc-100 !border-white/25 hover:!border-white" title="Bu film için 1080×1920 35mm Sinema Bileti PNG bas">
+                <span>🎟️ BİLET BAS</span>
               </button>
             </div>
 
@@ -936,6 +1007,7 @@
                 <button onclick="adminResetUserMarket()" class="kf-btn kf-btn-outline-accent py-2 text-xs">HEDEFİN MAĞAZASINI SIFIRLA</button>
                 <button onclick="adminResetAllMarket()" class="kf-btn kf-btn-ghost py-2 text-xs !border-red-700/60 !text-red-400 hover:!bg-red-950/40">⚠️ TÜM MAĞAZALARI SIFIRLA</button>
               </div>
+              <button onclick="closeAdminPanel(); openSeasonAdminModal()" class="kf-btn w-full py-2 text-xs bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-black border border-amber-400/50 mt-2">🏛️ SEZON ARŞİVLE & YENİ SEZON BAŞLAT</button>
             </div>
           </div>
 
@@ -1229,15 +1301,15 @@
   <nav id="mobile-bottom-nav" class="md:hidden flex items-center justify-around">
     <button type="button" data-mob-view="home" onclick="switchView('home')" class="mob-tab-btn active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>Ana</span>
+      <span>Keşfet</span>
+    </button>
+    <button type="button" data-mob-view="club" onclick="switchView('club')" class="mob-tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+      <span>Kulüp</span>
     </button>
     <button type="button" data-mob-view="movies" onclick="switchView('movies')" class="mob-tab-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></svg>
       <span>Film</span>
-    </button>
-    <button type="button" data-mob-view="members" onclick="switchView('members')" class="mob-tab-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span>Üyeler</span>
     </button>
     <button type="button" onclick="openKarmaMarket()" class="mob-tab-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
@@ -1463,9 +1535,10 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w12"></script>
-  <script src="js/app.js?v=2026w12"></script>
-  <script src="js/wrapped.js?v=2026w12"></script>
-  <script src="js/features.js?v=2026w12"></script>
+  <script src="js/core.js?v=2026w13"></script>
+  <script src="js/app.js?v=2026w13"></script>
+  <script src="js/wrapped.js?v=2026w13"></script>
+  <script src="js/features.js?v=2026w13"></script>
+  <script src="js/cinema_studio.js?v=2026w13"></script>
 </body>
 </html>

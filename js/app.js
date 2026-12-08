@@ -397,6 +397,7 @@ function girisBasarili(user, pass, isAuto = false) {
   listenMovieNight();
   listenNotifications();
   listenAnnouncements();
+  if (typeof initCinemaStudio === 'function') initCinemaStudio();
   checkDailyStatus();
   init();
   handleDeepLinkOpen();
@@ -825,7 +826,7 @@ async function renderHero(item) {
 
 async function switchView(viewName) {
   closeAll();
-  ['home', 'movies', 'series', 'members', 'reviews', 'search'].forEach(v => {
+  ['home', 'club', 'movies', 'series', 'members', 'reviews', 'search'].forEach(v => {
     const el = document.getElementById('view-' + v);
     if (el) el.classList.toggle('hidden', v !== viewName);
   });
@@ -838,9 +839,12 @@ async function switchView(viewName) {
   });
 
   const hero = document.getElementById('hero');
-  if (hero) hero.classList.toggle('hidden', viewName === 'reviews' || viewName === 'search' || viewName === 'members');
+  if (hero) hero.classList.toggle('hidden', viewName === 'club' || viewName === 'reviews' || viewName === 'search' || viewName === 'members');
 
-  if (viewName === 'home') {
+  if (viewName === 'club') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof initCinemaStudio === 'function') initCinemaStudio();
+  } else if (viewName === 'home') {
     loadHero('all');
   } else if (viewName === 'members') {
     renderMembersDirectory();
@@ -2314,6 +2318,7 @@ function loadMovieReviews(movieId) {
               <button type="button" onclick="toggleReviewQuickReact('${movieId}', '${escapeAttr(rev._key)}', 'hotTake')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${mySafe && rev.reactions && rev.reactions.hotTake && rev.reactions.hotTake[mySafe] ? 'bg-rose-500/20 border-rose-400/60 text-rose-200' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}">🤡 ${rev.reactions && rev.reactions.hotTake ? Object.keys(rev.reactions.hotTake).length : 0}</button>
             </div>
             <div class="flex items-center gap-1.5">
+              ${mySafe && rev.authorSafe === mySafe ? `<button type="button" onclick="openTicketStudioModal(null, ${Number(rev.score) || 5}, null)" class="font-mono text-[10px] px-2 py-1 rounded border bg-white/[0.04] border-white/20 text-zinc-200 hover:bg-white hover:text-black transition-colors" title="Bu incelemeyle 35mm Sinema Bileti bas">🎟️ BİLET</button>` : ''}
               ${mySafe && rev.authorSafe !== mySafe ? `<button type="button" onclick="openTipModal('${escapeAttr(rev.author)}')" class="font-mono text-[10px] px-2 py-1 rounded border bg-amber-500/10 border-amber-400/40 text-amber-300 hover:bg-amber-500 hover:text-black transition-colors" title="Yazara Karma bahşişi at">⚡ BAHŞİŞ</button>` : ''}
               <button type="button" onclick="toggleReviewVote('${movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors ${
                 votedByMe

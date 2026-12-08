@@ -556,6 +556,7 @@ function bootProfilePage() {
   attachWallListener(targetSafeNick);
   attachCollectionsListener(targetSafeNick);
   if (typeof renderProfileCuratedLists === 'function') renderProfileCuratedLists(targetSafeNick);
+  if (typeof renderProfileRatingHistogram === 'function') renderProfileRatingHistogram(targetSafeNick);
 }
 
 function renderProfileUI(data, isMe) {

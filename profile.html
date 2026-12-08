@@ -32,8 +32,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w11" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w11" />
+  <link rel="stylesheet" href="css/style.css?v=2026w13" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w13" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -180,6 +180,18 @@
           <button id="up-trophies-more-btn" type="button" onclick="openProfileTrophiesModal()" class="kf-btn kf-btn-ghost w-full mt-3.5 py-2 text-sm !border-purple-500/35 hover:!border-fuchsia-400 text-purple-200">
             🏆 DEVAMINI GÖR (TÜM BAŞARIMLAR) →
           </button>
+        </div>
+
+        <!-- LETTERBOXD TARZI 5-BAR PUAN DAĞILIMI HİSTOGRAMI -->
+        <div id="up-rating-histogram-card" class="kf-surface p-5 hidden">
+          <div class="flex items-baseline justify-between gap-2 mb-3">
+            <div>
+              <h3 class="section-title !text-xl">PUAN <span>DAĞILIMI</span></h3>
+              <p id="up-rating-persona" class="font-mono text-[9px] text-zinc-400 tracking-widest uppercase mt-0.5">—</p>
+            </div>
+            <span id="up-rating-avg" class="font-display text-3xl text-fuchsia-300 leading-none">★ 0.0</span>
+          </div>
+          <div id="up-rating-bars" class="flex items-end gap-2 pt-2"></div>
         </div>
 
         <div id="up-favs-card" class="kf-surface p-5 hidden">
@@ -386,9 +398,10 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2026w11"></script>
-  <script src="js/profile.js?v=2026w11"></script>
-  <script src="js/wrapped.js?v=2026w11"></script>
-  <script src="js/features.js?v=2026w11"></script>
+  <script src="js/core.js?v=2026w13"></script>
+  <script src="js/profile.js?v=2026w13"></script>
+  <script src="js/wrapped.js?v=2026w13"></script>
+  <script src="js/features.js?v=2026w13"></script>
+  <script src="js/cinema_studio.js?v=2026w13"></script>
 </body>
 </html>
