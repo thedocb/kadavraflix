@@ -671,8 +671,8 @@ body.watching-movie #theme-ambient-canvas {
 
 .kf-modal-panel {
   background:
-    radial-gradient(ellipse 85% 38% at 50% 0%, rgba(200, 169, 110, 0.08) 0%, transparent 72%),
-    linear-gradient(168deg, rgba(21, 16, 35, 0.975) 0%, rgba(10, 8, 17, 0.99) 55%, rgba(7, 6, 12, 0.995) 100%);
+    radial-gradient(ellipse 85% 38% at 50% 0%, rgba(200, 169, 110, 0.06) 0%, transparent 72%),
+    linear-gradient(168deg, rgba(20, 20, 25, 0.985) 0%, rgba(12, 12, 16, 0.992) 55%, rgba(9, 9, 12, 0.998) 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
   box-shadow:
@@ -2007,4 +2007,141 @@ body.kf-barrel-roll {
   color: #71717a;
   border-color: rgba(255, 255, 255, 0.08);
   cursor: not-allowed;
+}
+
+
+/* ==========================================================================
+   PERSONALITY QUIZZES — MOTION, 3D COLLECTOR CARDS & PROFILE SHOWCASE
+   ========================================================================== */
+
+@keyframes pqCardIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pqQuestionIn {
+  0% { opacity: 0; transform: translateX(20px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pqResultReveal {
+  0% { opacity: 0; transform: translateY(22px) scale(0.93); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes pqCrestGlow {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(1.16); opacity: 0.8; }
+}
+
+@keyframes pqFoilSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  30% { opacity: 0.45; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes pqBarGrow {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+.pq-card-anim {
+  animation: pqCardIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pq-hub-card {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 260ms ease;
+}
+
+.pq-hub-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.pq-question-anim {
+  animation: pqQuestionIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pq-option-btn {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.pq-option-btn:hover {
+  transform: translateX(4px);
+}
+
+.pq-option-btn.pq-selected {
+  transform: scale(0.985);
+  border-color: #d4b06a !important;
+  background: rgba(212, 176, 106, 0.16) !important;
+  box-shadow: 0 0 24px -6px rgba(212, 176, 106, 0.45);
+}
+
+.pq-result-reveal {
+  animation: pqResultReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pq-collector-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  will-change: transform;
+}
+
+.pq-collector-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.14), transparent 70%);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  z-index: 25;
+}
+
+.pq-collector-card:hover::after {
+  opacity: 1;
+}
+
+.pq-foil-beam {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: pqFoilSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  z-index: 24;
+}
+
+.pq-crest-halo {
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+  filter: blur(14px);
+  animation: pqCrestGlow 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pq-match-fill {
+  transform-origin: left center;
+  animation: pqBarGrow 680ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+}
+
+.pq-showcase-badge {
+  position: relative;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 260ms ease, background-color 220ms ease;
+}
+
+.pq-showcase-badge:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.9);
+}
+
+.pq-showcase-badge:hover .pq-crest-wrap {
+  transform: scale(1.08);
+}
+
+.pq-crest-wrap {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }

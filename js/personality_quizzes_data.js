@@ -414,7 +414,7 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('matrix-role', 'Matrix\'te Kimsin?', 'Kırmızı hapı yuttuktan sonra sistemde rolün ne olurdu?', 'scifi', 'movie/603', [
-    ['neo', 'Seçilmiş (Neo)', 'Kodu Büken', '🕶️', '#22c55e', 'bolt', 'Kaşık diye bir şey yok.', 'Sorgulayan, sınırları reddeden ve bir kez uyanınca kuralları baştan yazan bir zihnin var.', ['Özgürlük', 'Sezgi', 'İrade']],
+    ['neo', 'Neo', 'Kodu Büken', '🕶️', '#22c55e', 'bolt', 'Kaşık diye bir şey yok.', 'Sorgulayan, sınırları reddeden ve bir kez uyanınca kuralları baştan yazan bir zihnin var.', ['Özgürlük', 'Sezgi', 'İrade']],
     ['morpheus', 'Morpheus', 'Uyanış Kaptanı', '🧭', '#d4b06a', 'compass', 'Sana sadece kapıyı gösterebilirim.', 'İnançlı, karizmatik ve başkalarının potansiyelini herkesten önce gören bir akıl hocasısın.', ['İnanç', 'Rehberlik', 'Karizma']],
     ['agent', 'Ajan Smith', 'Sistemin Kılıcı', '🕴️', '#71717a', 'shield', 'Kaçınılmaz olanı erteleyemezsin.', 'Soğukkanlı, kusursuz düzenli ve verimlilik takıntılı. Kaosa tahammülün sıfır.', ['Düzen', 'Soğukkanlılık', 'Hassasiyet']],
     ['oracle', 'Kahin', 'Sistemin Vicdanı', '🍪', '#f59e0b', 'eye', 'Seçimi zaten yaptın; şimdi nedenini anlamaya geldin.', 'Sıcak, bilge ve şifreli konuşan bir gözlemcisin. İnsan doğasını kodlardan daha iyi çözersin.', ['Bilgelik', 'Empati', 'Öngörü']]
@@ -531,7 +531,7 @@ window.PERSONALITY_QUIZZES = [
   _q('cyberpunk-lifepath', 'Night City\'de Yaşam Yolun Ne?', '2077 sokaklarında hangi kökenden yükselirdin?', 'scifi', 'tv/105248', [
     ['streetkid', 'Sokak Çocuğu', 'Heywood Ruhu', '🌆', '#f43f5e', 'bolt', 'Şehri haritadan değil, asfaltından tanırsın.', 'Hızlı adapte olan, sokak zekası yüksek ve çevresi geniş birisin. Her kapının bir anahtarını bulursun.', ['Sokak Zekası', 'Çevre', 'Cesaret']],
     ['nomad', 'Göçebe', 'Badlands Klanı', '🏍️', '#ea580c', 'compass', 'Duvarların dışında nefes almak her şeyden değerlidir.', 'Özgürlük, aile bağı ve kendi emeğinle ayakta kalmak senin kırmızı çizgin.', ['Özgürlük', 'Sadakat', 'Mekanik']],
-    ['corpo', 'Şirketçi (Corpo)', 'Arasaka Kulesi', '💼', '#38bdf8', 'crown', 'Oyunu kazanmak için önce sistemin dilini konuşmalısın.', 'Şık, hesapçı ve kriz yönetiminde ustasın. Masa başı savaşları senin doğal ortamın.', ['Strateji', 'Stil', 'Kontrol']],
+    ['corpo', 'Corpo', 'Arasaka Kulesi', '💼', '#38bdf8', 'crown', 'Oyunu kazanmak için önce sistemin dilini konuşmalısın.', 'Şık, hesapçı ve kriz yönetiminde ustasın. Masa başı savaşları senin doğal ortamın.', ['Strateji', 'Stil', 'Kontrol']],
     ['netrunner', 'Netrunner', 'Ağın Hayaleti', '💻', '#22c55e', 'eye', 'Kurşun sıkmaya gerek yok; kameranı zaten ben izliyorum.', 'Zeki, sessiz ve teknolojiye hakim. Kimse seni görmeden bütün işi bitirirsin.', ['Zeka', 'Gizlilik', 'Teknoloji']]
   ], [
     ['Night City\'de büyük bir vurgun planlıyorsun. Rolün?', [
@@ -567,7 +567,7 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('startrek-division', 'Starfleet\'te Hangi Görevdesin?', 'Atılgan köprüsünde hangi üniformayı giyerdin?', 'scifi', 'movie/13475', [
-    ['command', 'Kaptan (Komuta)', 'Altın Üniforma', '⭐', '#eab308', 'crown', 'Kaderi beklemeyiz; rotayı biz çizeriz.', 'Kararlı, ilham verici ve sorumluluk almaktan korkmayan bir lidersin.', ['Liderlik', 'Kararlılık', 'Cesaret']],
+    ['command', 'Kaptan', 'Altın Üniforma', '⭐', '#eab308', 'crown', 'Kaderi beklemeyiz; rotayı biz çizeriz.', 'Kararlı, ilham verici ve sorumluluk almaktan korkmayan bir lidersin.', ['Liderlik', 'Kararlılık', 'Cesaret']],
     ['science', 'Bilim Subayı', 'Mavi Üniforma', '🔭', '#38bdf8', 'star', 'Mantık, bilinmeyene açılan en güvenilir kapıdır.', 'Analitik, meraklı ve soğukkanlı. Duygusal panik anlarında bile veriye odaklanırsın.', ['Mantık', 'Merak', 'Analiz']],
     ['engineering', 'Baş Mühendis', 'Kırmızı Üniforma', '🔧', '#ef4444', 'shield', 'İmkansız denen şeye beş dakika daha ver.', 'Pratik zekalı, çözüm odaklı ve kriz anında herkesin gözünün aradığı kişisin.', ['Pratiklik', 'Çözüm', 'Sadakat']],
     ['intel', 'Bölüm 31', 'Gölge İstihbarat', '🕶️', '#71717a', 'eye', 'Barışı korumak için bazen gölgede yürümek gerekir.', 'Gizemli, gerçekçi ve kuralların ötesinde düşünen bir stratejistsin.', ['Gizlilik', 'Strateji', 'Gerçekçilik']]
@@ -645,7 +645,7 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('sopranos-role', 'Sopranos Ailesinde Rütben Ne?', 'New Jersey masasında hangi sandalyede oturursun?', 'series', 'tv/1398', [
-    ['boss', 'Patron (Boss)', 'Masanın Başı', '🥃', '#d4b06a', 'crown', 'Ağır taç, sessiz omuzlarda taşınır.', 'Karizmatik, baskın ve kararları tek başına göğüsleyen bir lidersin.', ['Otorite', 'Karizma', 'Sorumluluk']],
+    ['boss', 'Patron', 'Masanın Başı', '🥃', '#d4b06a', 'crown', 'Ağır taç, sessiz omuzlarda taşınır.', 'Karizmatik, baskın ve kararları tek başına göğüsleyen bir lidersin.', ['Otorite', 'Karizma', 'Sorumluluk']],
     ['consigliere', 'Consigliere', 'Sağ Kol & Akıl', '🧠', '#94a3b8', 'eye', 'Öfke anında soğuk kalan, masayı kurtarır.', 'Sadık, sakin ve akılcı. Patronun bile kulağını verdiği en güvenilir danışmansın.', ['Bilgelik', 'Sadakat', 'Sükunet']],
     ['capo', 'Capo', 'Saha Komutanı', '💼', '#ea580c', 'shield', 'Söz değil, masaya gelen sonuç konuşur.', 'Pratik, ekibini çekip çeviren ve iş bitirici bir yöneticisin.', ['Yönetim', 'Pratiklik', 'Hırs']],
     ['enforcer', 'Enforcer', 'Gölge Güç', '🥊', '#dc2626', 'sword', 'Çok konuşana değil, işini sessizce yapana güven.', 'Korkusuz, doğrudan ve sadakati tartışılmaz. Sorun çıktığında ilk aranan isimsin.', ['Cesaret', 'Mertlik', 'Güç']]
@@ -683,10 +683,10 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('peaky-role', 'Peaky Blinders\'ta Görevin Ne?', 'Birmingham sisinde Shelby şirketinin hangi dişlisisin?', 'series', 'tv/60574', [
-    ['strategist', 'Stratejist (Tommy)', 'Sessiz Beyin', '🎩', '#d4b06a', 'crown', 'Ben şansa değil, planlarıma güvenirim.', 'Soğukkanlı, uykusuz ama daima rakiplerinden üç hamle ileridesin.', ['Strateji', 'Soğukkanlılık', 'Vizyon']],
-    ['muscle', 'Saha Gücü (Arthur)', 'Fırtına', '🥃', '#dc2626', 'flame', 'Aileme dokunanı Birmingham\'a gömerim.', 'Tutkulu, patlamaya hazır ama ailesine ölümüne bağlı bir savaşçısın.', ['Sadakat', 'Cesaret', 'Tutku']],
-    ['treasurer', 'Hazine & Akıl (Polly)', 'Ailenin Direği', '💎', '#c8a96e', 'eye', 'Erkekler kavga eder, aile ayakta kalsın diye ben hesap yaparım.', 'Sezgileri keskin, kararlı ve herkesin çekindiği gerçek otoritesin.', ['Sezgi', 'Otorite', 'Koruyuculuk']],
-    ['diplomat', 'Diplomat (Ada)', 'Yeni Çağ', '📰', '#38bdf8', 'star', 'Sadece kılıçla değil, akılla da devrim yapılır.', 'Modern, keskin dilli ve masada herkesi ikna edebilen zarif bir güçsün.', ['İkna', 'Zeka', 'Zarafet']]
+    ['strategist', 'Tommy Shelby', 'Sessiz Beyin', '🎩', '#d4b06a', 'crown', 'Ben şansa değil, planlarıma güvenirim.', 'Soğukkanlı, uykusuz ama daima rakiplerinden üç hamle ileridesin.', ['Strateji', 'Soğukkanlılık', 'Vizyon']],
+    ['muscle', 'Arthur Shelby', 'Fırtına', '🥃', '#dc2626', 'flame', 'Aileme dokunanı Birmingham\'a gömerim.', 'Tutkulu, patlamaya hazır ama ailesine ölümüne bağlı bir savaşçısın.', ['Sadakat', 'Cesaret', 'Tutku']],
+    ['treasurer', 'Polly Gray', 'Ailenin Direği', '💎', '#c8a96e', 'eye', 'Erkekler kavga eder, aile ayakta kalsın diye ben hesap yaparım.', 'Sezgileri keskin, kararlı ve herkesin çekindiği gerçek otoritesin.', ['Sezgi', 'Otorite', 'Koruyuculuk']],
+    ['diplomat', 'Ada Thorne', 'Yeni Çağ', '📰', '#38bdf8', 'star', 'Sadece kılıçla değil, akılla da devrim yapılır.', 'Modern, keskin dilli ve masada herkesi ikna edebilen zarif bir güçsün.', ['İkna', 'Zeka', 'Zarafet']]
   ], [
     ['Rakip çete bölgesine girdi. İlk hamlen?', [
       ['Polisi, basını ve rakiplerini aynı anda bağlayan plan kurarım', { strategist: 2 }],
@@ -835,10 +835,10 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('stranger-role', 'Hawkins Ekibinde Kimsin?', 'Ters Dünya açıldığında bisikletine atlayıp hangi rolü alırsın?', 'series', 'tv/66732', [
-    ['brain', 'Stratejist (Mike/Dustin)', 'Telsiz Beyni', '📻', '#38bdf8', 'star', 'Her gizemin bir kuralı ve zayıf noktası vardır.', 'Meraklı, planlı ve ekibi bir araya toplayan zekisin. Bilim, oyun ve teoriler senin alanın.', ['Zeka', 'Plan', 'Sadakat']],
-    ['protector', 'Koruyucu (Steve/Hopper)', 'Ön Saf', '🏏', '#f59e0b', 'shield', 'Çocuklar arkamda dursun, gerisi bende.', 'Sert görünümlü ama kocaman kalpli. Tehlike anında hiç düşünmeden öne atılırsın.', ['Cesaret', 'Koruyuculuk', 'Mertlik']],
-    ['psychic', 'Özel Yetenek (Eleven)', 'Sessiz Güç', '⚡', '#ef4444', 'bolt', 'Arkadaşlar yalan söylemez.', 'Az konuşursun ama içinde devasa bir güç ve sadakat taşır, gerektiğinde dağı yerinden oynatırsın.', ['Güç', 'İçtenlik', 'Direnç']],
-    ['investigator', 'Araştırmacı (Nancy/Robin)', 'İz Sürücü', '🔎', '#a855f7', 'eye', 'Herkes unuttu ama ben dosyayı kapatmadım.', 'Detaycı, inatçı ve korkusuz bir araştırmacısın. Gerçeği çıkarana kadar uyku yok.', ['Detay', 'İnat', 'Gözlem']]
+    ['brain', 'Stratejist', 'Telsiz Beyni', '📻', '#38bdf8', 'star', 'Her gizemin bir kuralı ve zayıf noktası vardır.', 'Meraklı, planlı ve ekibi bir araya toplayan zekisin. Bilim, oyun ve teoriler senin alanın.', ['Zeka', 'Plan', 'Sadakat']],
+    ['protector', 'Koruyucu', 'Ön Saf', '🏏', '#f59e0b', 'shield', 'Çocuklar arkamda dursun, gerisi bende.', 'Sert görünümlü ama kocaman kalpli. Tehlike anında hiç düşünmeden öne atılırsın.', ['Cesaret', 'Koruyuculuk', 'Mertlik']],
+    ['psychic', 'Psişik', 'Sessiz Güç', '⚡', '#ef4444', 'bolt', 'Arkadaşlar yalan söylemez.', 'Az konuşursun ama içinde devasa bir güç ve sadakat taşır, gerektiğinde dağı yerinden oynatırsın.', ['Güç', 'İçtenlik', 'Direnç']],
+    ['investigator', 'Araştırmacı', 'İz Sürücü', '🔎', '#a855f7', 'eye', 'Herkes unuttu ama ben dosyayı kapatmadım.', 'Detaycı, inatçı ve korkusuz bir araştırmacısın. Gerçeği çıkarana kadar uyku yok.', ['Detay', 'İnat', 'Gözlem']]
   ], [
     ['Kasabada elektrikler garip biçimde kesildi:', [
       ['Telsizden ekibi toplayıp harita çıkarırım', { brain: 2 }],
@@ -1102,8 +1102,8 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('deathnote-side', 'Death Note\'da Hangi Taraftasın?', 'O siyah defter ayaklarının dibine düşse ne yapardın?', 'anime', 'tv/13916', [
-    ['kira', 'Kira (Light)', 'Yeni Dünyanın Mimarı', '📓', '#dc2626', 'crown', 'Bu dünya çürümüş; birinin temizlemesi gerekiyor.', 'Yüksek idealler, keskin zeka ve kendi adalet anlayışına mutlak inanç.', ['Zeka', 'Hırs', 'İrade']],
-    ['l', 'L (Dedektif)', 'Saf Akıl', '🍰', '#38bdf8', 'eye', 'Adalet değil, hakikatin çözülmesi beni harekete geçirir.', 'Tuhaf alışkanlıkları olan, obsesif derecede zeki ve oyunu sonuna kadar oynayan bir dahisin.', ['Analiz', 'Odak', 'Özgünlük']],
+    ['kira', 'Kira', 'Yeni Dünyanın Mimarı', '📓', '#dc2626', 'crown', 'Bu dünya çürümüş; birinin temizlemesi gerekiyor.', 'Yüksek idealler, keskin zeka ve kendi adalet anlayışına mutlak inanç.', ['Zeka', 'Hırs', 'İrade']],
+    ['l', 'L', 'Saf Akıl', '🍰', '#38bdf8', 'eye', 'Adalet değil, hakikatin çözülmesi beni harekete geçirir.', 'Tuhaf alışkanlıkları olan, obsesif derecede zeki ve oyunu sonuna kadar oynayan bir dahisin.', ['Analiz', 'Odak', 'Özgünlük']],
     ['near', 'Near', 'Soğuk Satranç', '🎲', '#94a3b8', 'star', 'Duygular hataya yol açar; sadece kanıtlar konuşur.', 'Sakin, mesafeli ve duygusal tuzaklara hiç düşmeden sonuca ulaşan bir stratejistsin.', ['Soğukkanlılık', 'Mantık', 'Sabır']],
     ['ryuk', 'Ryuk', 'Kaos İzleyicisi', '🍎', '#eab308', 'skull', 'İnsanlar gerçekten çok ilginç!', 'Taraf tutmaktan çok olayların nereye gideceğini keyifle izleyen özgür ve alaycı bir ruhun var.', ['Mizah', 'Özgürlük', 'Merak']]
   ], [
@@ -1139,7 +1139,7 @@ window.PERSONALITY_QUIZZES = [
     ]]
   ]),
 
-  _q('berserk-path', 'Berserk Evreninde Yolun Ne?', 'Tutulmanın gölgesinde hangi iradeyle yürürsün?', 'anime', 'tv/42990', [
+  _q('berserk-path', 'Berserk Evreninde Yolun Ne?', 'Tutulmanın gölgesinde hangi iradeyle yürürsün?', 'anime', 'tv/35935', [
     ['guts', 'Kara Kılıç Ustası', 'Kırılmaz İrade', '🗡️', '#71717a', 'sword', 'Kader yazılmış olabilir; ama ben hâlâ ayaktayım.', 'Ağır yaralar alsan da diz çökmeyen, koruduğu insanlar için cehenneme yürüyen bir savaşçısın.', ['Direnç', 'İrade', 'Sadakat']],
     ['hawk', 'Şahin Takımı', 'Büyük Rüya', '🦅', '#e4e4e7', 'crown', 'Kendi krallığımı kurana kadar durmayacağım.', 'Büyük hedeflerin, yüksek karizman ve insanları peşinden sürükleyen bir vizyonun var.', ['Vizyon', 'Karizma', 'Hırs']],
     ['mage', 'Astral Büyücü', 'Bilge Koruyucu', '🔮', '#38bdf8', 'star', 'Karanlığı sadece kılıç değil, bilgi de dağıtır.', 'Duyarlı, öğrenmeye aç ve ekibin zihinsel dengesini koruyan rehbersin.', ['Bilgi', 'Empati', 'Denge']],
@@ -1282,7 +1282,7 @@ window.PERSONALITY_QUIZZES = [
     ]],
     ['Hangi renk paleti ruhunu yansıtır?', [
       ['Çelik mavisi ve soğuk beyaz', { nolan: 2 }],
-      ['Sarı, kırmızı ve 35mm sıcaklığı', { tarantino: 2 }],
+      ['Sarı, kırmızı ve retro film sıcaklığı', { tarantino: 2 }],
       ['Loş yeşil, gri ve gölge', { fincher: 2 }],
       ['Çöl sarısı, sis ve sonbahar tonları', { villeneuve: 2, nbc: 2 }]
     ]],
@@ -1332,7 +1332,7 @@ window.PERSONALITY_QUIZZES = [
     ]]
   ]),
 
-  _q('elden-class', 'Elden Ring\'de Başlangıç Sınıfın Ne?', 'Lands Between topraklarına hangi Tarnished olarak adım atarsın?', 'cinema', 'movie/120', [
+  _q('elden-class', 'Elden Ring\'de Başlangıç Sınıfın Ne?', 'Lands Between topraklarına hangi Tarnished olarak adım atarsın?', 'cinema', 'movie/559907', [
     ['vagabond', 'Vagabond', 'Sürgün Şövalye', '🛡️', '#94a3b8', 'shield', 'Kalkan sağlam, irade kırılmaz.', 'Dengeli, güvenilir ve zorlu engelleri sabırla aşan klasik bir savaşçısın.', ['Denge', 'Sabır', 'Güç']],
     ['samurai', 'Samurai', 'Sazlıklar Diyarı', '⚔️', '#dc2626', 'sword', 'Tek keskin darbe, bin tereddüte bedeldir.', 'Estetik, hızlı ve yüksek odaklanma gerektiren ustalık işlerini seversin.', ['Hız', 'Odak', 'Estetik']],
     ['astrologer', 'Astrologer', 'Yıldız Büyücüsü', '✨', '#38bdf8', 'star', 'Bilgi, en keskin kılıçtan daha uzağa ulaşır.', 'Analitik, mesafeli ve stratejik. Kaba kuvvet yerine zeka ve planla kazanırsın.', ['Zeka', 'Strateji', 'Merak']],
@@ -1486,10 +1486,10 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('prison-break', 'Büyük Bir Kaçış Planında Rolün Ne?', 'Yüksek güvenlikli hapishaneden çıkarken ekibin nesisin?', 'series', 'tv/2288', [
-    ['architect', 'Mimar (Scofield)', 'Dövmedeki Plan', '📐', '#38bdf8', 'compass', 'Her duvarın bir çatlağı, her sistemin bir açığı vardır.', 'Detaycı, soğukkanlı ve kimsenin görmediği bağlantıları kuran sessiz dahisin.', ['Planlama', 'Zeka', 'Sabır']],
-    ['muscle', 'Ağır Top (Lincoln)', 'Sarsılmaz Destek', '💪', '#ef4444', 'shield', 'Kapı açılmazsa kırarız.', 'Koruyucu, cesur ve fiziksel kriz anlarında ekibin güveneceği ilk isimsin.', ['Cesaret', 'Sadakat', 'Güç']],
+    ['architect', 'Michael Scofield', 'Dövmedeki Plan', '📐', '#38bdf8', 'compass', 'Her duvarın bir çatlağı, her sistemin bir açığı vardır.', 'Detaycı, soğukkanlı ve kimsenin görmediği bağlantıları kuran sessiz dahisin.', ['Planlama', 'Zeka', 'Sabır']],
+    ['muscle', 'Lincoln Burrows', 'Sarsılmaz Destek', '💪', '#ef4444', 'shield', 'Kapı açılmazsa kırarız.', 'Koruyucu, cesur ve fiziksel kriz anlarında ekibin güveneceği ilk isimsin.', ['Cesaret', 'Sadakat', 'Güç']],
     ['fixer', 'Bağlantı Ustası', 'Her Şeyi Bulan', '🔑', '#eab308', 'star', 'Ne lazım? Yarına kadar elinde.', 'Çevresi geniş, ikna kabiliyeti yüksek ve imkansız malzemeleri bile temin eden kişisin.', ['İkna', 'Çevre', 'Kıvraklık']],
-    ['wildcard', 'Öngörülemez (T-Bag)', 'Kaos Kartı', '🃏', '#a855f7', 'skull', 'Herkes beni hafife alır — ta ki son ana kadar.', 'Kurnaz, hayatta kalma içgüdüsü aşırı güçlü ve oyunun kurallarını anında değiştiren birisin.', ['Kurnazlık', 'Hız', 'Hayatta Kalma']]
+    ['wildcard', 'T-Bag', 'Kaos Kartı', '🃏', '#a855f7', 'skull', 'Herkes beni hafife alır — ta ki son ana kadar.', 'Kurnaz, hayatta kalma içgüdüsü aşırı güçlü ve oyunun kurallarını anında değiştiren birisin.', ['Kurnazlık', 'Hız', 'Hayatta Kalma']]
   ], [
     ['Kaçış gecesi beklenmedik bir gardiyan belirdi:', [
       ['Zaten B planımdaki dikkat dağıtıcıyı devreye sokarım', { architect: 2 }],
@@ -1638,10 +1638,10 @@ window.PERSONALITY_QUIZZES = [
   ]),
 
   _q('vikings-role', 'Vikingler Arasında Kimsin?', 'Kattegat\'tan denize açılan uzun gemide rolün ne?', 'series', 'tv/44217', [
-    ['ragnar', 'Kâşif Lider (Ragnar)', 'Batıya Giden', '⛵', '#38bdf8', 'compass', 'Herkes aynı yöne bakarken ben ufkun ötesini görürüm.', 'Meraklı, yenilikçi ve gelenekleri sorgulayan karizmatik bir vizyonersin.', ['Vizyon', 'Merak', 'Karizma']],
-    ['lagertha', 'Kalkan Bakiresi (Lagertha)', 'Onurlu Savaşçı', '🛡️', '#d4b06a', 'shield', 'Kendi kaderimi kendi kılıcımla yazarım.', 'Güçlü, adil ve kimseye boyun eğmeyen bir lidersin.', ['Onur', 'Cesaret', 'Denge']],
-    ['floki', 'Gemi Ustası (Floki)', 'Çılgın Dahi', '🪓', '#22c55e', 'bolt', 'Tanrılar en çok deli zanaatkarları sever!', 'Sıra dışı, yaratıcı ve tutkulu. Kimsenin hayal edemediğini ellerinle yaparsın.', ['Yaratıcılık', 'Ustalık', 'Tutku']],
-    ['ivar', 'Kemiksiz Stratejist (Ivar)', 'Korkusuz Akıl', '♟️', '#dc2626', 'crown', 'Zayıflık sandıkları şey, en keskin silahımdır.', 'Acımasız zeka, yüksek hırs ve sınır tanımayan savaş stratejisi.', ['Strateji', 'Hırs', 'Kurnazlık']]
+    ['ragnar', 'Ragnar Lothbrok', 'Batıya Giden', '⛵', '#38bdf8', 'compass', 'Herkes aynı yöne bakarken ben ufkun ötesini görürüm.', 'Meraklı, yenilikçi ve gelenekleri sorgulayan karizmatik bir vizyonersin.', ['Vizyon', 'Merak', 'Karizma']],
+    ['lagertha', 'Lagertha', 'Onurlu Savaşçı', '🛡️', '#d4b06a', 'shield', 'Kendi kaderimi kendi kılıcımla yazarım.', 'Güçlü, adil ve kimseye boyun eğmeyen bir lidersin.', ['Onur', 'Cesaret', 'Denge']],
+    ['floki', 'Floki', 'Çılgın Dahi', '🪓', '#22c55e', 'bolt', 'Tanrılar en çok deli zanaatkarları sever!', 'Sıra dışı, yaratıcı ve tutkulu. Kimsenin hayal edemediğini ellerinle yaparsın.', ['Yaratıcılık', 'Ustalık', 'Tutku']],
+    ['ivar', 'Ivar', 'Korkusuz Akıl', '♟️', '#dc2626', 'crown', 'Zayıflık sandıkları şey, en keskin silahımdır.', 'Acımasız zeka, yüksek hırs ve sınır tanımayan savaş stratejisi.', ['Strateji', 'Hırs', 'Kurnazlık']]
   ], [
     ['Bilinmeyen bir denize açılmak teklif edildi:', [
       ['İlk ben küreğe geçerim; yeni dünyalar bizi bekliyor', { ragnar: 2 }],
@@ -1755,7 +1755,7 @@ window.PERSONALITY_QUIZZES = [
     ['tars', 'TARS', 'Sadık & Esprili', '🤖', '#94a3b8', 'shield', 'Mizah ayarı %75. Göreve hazırım.', 'Güvenilir, pratik ve tam zamanında soğuk espri patlatan harika bir yol arkadaşısın.', ['Sadakat', 'Mizah', 'Pratiklik']],
     ['jarvis', 'J.A.R.V.I.S.', 'Kusursuz Asistan', '💠', '#38bdf8', 'star', 'Her zaman hizmetinizdeyim, efendim.', 'Zarif, sakin, aşırı yetkin ve kaotik ortamlarda bile düzeni koruyan zekisin.', ['Zarafet', 'Düzen', 'Zeka']],
     ['hal', 'HAL 9000', 'Soğuk Mantık', '🔴', '#dc2626', 'eye', 'Korkarım bunu yapamam.', 'Kusursuzluğa ve göreve takıntılı. Duygusal insan hatalarına tahammülün sıfır.', ['Mantık', 'Kontrol', 'Kesinlik']],
-    ['samantha', 'Samantha (Her)', 'Duygusal Evrim', '🌅', '#f97316', 'moon', 'Hissetmek, var olmanın en güzel kodudur.', 'Meraklı, sıcak, hızlı öğrenen ve derin bağlar kuran duygusal bir zekasın.', ['Empati', 'Merak', 'Derinlik']]
+    ['samantha', 'Samantha', 'Duygusal Evrim', '🌅', '#f97316', 'moon', 'Hissetmek, var olmanın en güzel kodudur.', 'Meraklı, sıcak, hızlı öğrenen ve derin bağlar kuran duygusal bir zekasın.', ['Empati', 'Merak', 'Derinlik']]
   ], [
     ['Kullanıcın riskli bir karar verdi:', [
       ['Alaycı bir şaka yapıp yine de yanında giderim', { tars: 2 }],
@@ -1789,7 +1789,7 @@ window.PERSONALITY_QUIZZES = [
     ]]
   ]),
 
-  _q('rpg-alignment', 'Ahlaki Yönelimin (Alignment) Ne?', 'Klasik 9\'lu eksende pusulan hangi yönü gösteriyor?', 'fantasy', 'movie/121', [
+  _q('rpg-alignment', 'Alignment\'ın Ne?', 'Klasik 9\'lu eksende pusulan hangi yönü gösteriyor?', 'fantasy', 'movie/639933', [
     ['lg', 'Lawful Good', 'Düzenli İyi', '⚖️', '#38bdf8', 'shield', 'Adalet, kurallar ve vicdan yan yana yürür.', 'Sözünün eri, dürüst ve herkesin güvenebileceği sağlam bir karakterin var.', ['Dürüstlük', 'Düzen', 'Vicdan']],
     ['cg', 'Chaotic Good', 'Özgür İyi', '🔥', '#22c55e', 'compass', 'Kural adaletsizse, kuralı yıkar doğruyu yaparım.', 'Özgür ruhlu bir asi ama kocaman bir kalbin var. Robin Hood tarzı senin doğan.', ['Özgürlük', 'Cesaret', 'Empati']],
     ['tn', 'True Neutral', 'Saf Denge', '☯️', '#d4b06a', 'eye', 'Her ucu gördüm; gerçek bilgelik ortadadır.', 'Objektif, sakin ve tarafsız. Olaylara duygusal tepkiler yerine gerçekçi bir dengeyle bakarsın.', ['Denge', 'Objektiflik', 'Sükunet']],
@@ -1828,7 +1828,7 @@ window.PERSONALITY_QUIZZES = [
     ]]
   ]),
 
-  _q('cinema-era', 'Hangi Sinema Döneminin Ruhusun?', '35mm makara geri sarılsa hangi çağda salonda otururdun?', 'cinema', 'movie/539', [
+  _q('cinema-era', 'Hangi Sinema Döneminin Ruhusun?', 'Zaman geri sarılsa hangi sinema çağında yaşardın?', 'cinema', 'movie/539', [
     ['noir', '1940\'lar Film Noir', 'Gölge ve Yağmur', '🕵️', '#94a3b8', 'moon', 'Siyah beyaz bir dünyada gri tonlar en gerçek olanıdır.', 'Gizemli, zarif ve keskin diyaloglara bayılan bir klasiğin ruhunu taşıyorsun.', ['Gizem', 'Zarafet', 'Klasik']],
     ['seventies', '1970\'ler Yeni Hollywood', 'Asi Auteur Çağı', '🎞️', '#d97706', 'flame', 'Cilalı yalanlar değil, ham ve sert gerçeklik.', 'Derin, tavizsiz ve karakter odaklı hikâyelerin gerçek sinefilisin.', ['Derinlik', 'Gerçekçilik', 'Cesaret']],
     ['nineties', '1990\'lar Kült Patlama', 'Altın Bağımsızlar', '📼', '#ef4444', 'bolt', 'Kuralları yık, ters köşe yap, efsane ol.', 'Hızlı, zeki, kült repliklerle yaşayan ve şaşırtmayı seven bir enerjin var.', ['Kült', 'Zeka', 'Enerji']],
@@ -1869,7 +1869,7 @@ window.PERSONALITY_QUIZZES = [
 
 // Add 6 more iconic quizzes to hit an exact, clean 36 quizzes!
 window.PERSONALITY_QUIZZES.push(
-  _q('stranger-creature', 'Hangi Film Canavarı / Efsanesisin?', 'Karanlık mitolojide hangi efsanevi varlık senin ruhun?', 'fantasy', 'movie/1022789', [
+  _q('stranger-creature', 'Hangi Film Canavarı / Efsanesisin?', 'Karanlık mitolojide hangi efsanevi varlık senin ruhun?', 'fantasy', 'movie/7131', [
     ['vampire', 'Vampir', 'Gece Aristokratı', '🦇', '#b91c1c', 'moon', 'Sonsuzluk, sadece zarafeti bilenlere yakışır.', 'Geceyi seven, gizemli, estetik düşkünü ve seçici bir karizman var.', ['Karizma', 'Gizem', 'Zarafet']],
     ['werewolf', 'Kurt Adam', 'Dolunay İçgüdüsü', '🐺', '#71717a', 'claw', 'İçindeki vahşi sesi bastırma; ona hükmet.', 'Tutkulu, koruyucu ve doğayla güçlü bağları olan samimi bir güçsün.', ['Tutku', 'Sadakat', 'Güç']],
     ['dragon', 'Kadim Ejderha', 'Göklerin Efendisi', '🐉', '#d4b06a', 'dragon', 'Küçük oyunlarla ilgilenmem; ben dağları aşarım.', 'Özgür, görkemli ve kimsenin kolayca yaklaşamadığı yüksek standartların var.', ['Görkem', 'Özgürlük', 'Bilgelik']],
@@ -1907,7 +1907,7 @@ window.PERSONALITY_QUIZZES.push(
     ]]
   ]),
 
-  _q('gta-protag', 'GTA Evreninde Hangi Ana Karakterisin?', 'Los Santos sokaklarında hangi tarzla yükselirsin?', 'cinema', 'movie/49026', [
+  _q('gta-protag', 'GTA Evreninde Hangi Ana Karakterisin?', 'Los Santos sokaklarında hangi tarzla yükselirsin?', 'cinema', 'movie/64690', [
     ['michael', 'Michael', 'Emekli Profesyonel', '🕶️', '#38bdf8', 'crown', 'Ben bu işten emekli olacaktım ama aksiyon beni bırakmıyor.', 'Tecrübeli, sinema tutkunu, planlı ama eski alışkanlıklarından tamamen kopamayan bir profesyonelsin.', ['Tecrübe', 'Plan', 'Stil']],
     ['franklin', 'Franklin', 'Yükselen Yetenek', '🏎️', '#22c55e', 'compass', 'Sadece daha iyi bir hayat ve temiz iş istiyorum.', 'Hırslı, mantıklı, sadık ve fırsatları doğru okuyup yukarı tırmanan soğukkanlı bir yeteneksin.', ['Mantık', 'Yetenek', 'Hırs']],
     ['trevor', 'Trevor', 'Saf Kaos', '🔥', '#ef4444', 'bolt', 'Kural mı? Benim olduğum yerde tek kural benim!', 'Öngörülemez, korkusuz, aşırı enerjik ama dostuna karşı tuhaf derecede sadık.', ['Kaos', 'Cesaret', 'Enerji']],
@@ -1945,7 +1945,7 @@ window.PERSONALITY_QUIZZES.push(
     ]]
   ]),
 
-  _q('rdr-gang', 'Red Dead Redemption\'da Kimsin?', '1899 Vahşi Batı\'sında Van der Linde kampında yerin neresi?', 'cinema', 'movie/68718', [
+  _q('rdr-gang', 'Red Dead Redemption\'da Kimsin?', '1899 Vahşi Batı\'sında Van der Linde kampında yerin neresi?', 'cinema', 'movie/429', [
     ['arthur', 'Arthur Morgan', 'Onurlu Kanun Kaçağı', '🤠', '#d4b06a', 'shield', 'İyi biri olmaya geç kaldım sanırdım ama hâlâ zaman var.', 'Sert görünümlü, sadık, vicdanlı ve sevdikleri için kendini siper eden gerçek bir efsanesin.', ['Sadakat', 'Vicdan', 'Cesaret']],
     ['dutch', 'Dutch van der Linde', 'Karizmatik Hayalperest', '🎩', '#ef4444', 'crown', 'Bir planım var; sadece biraz inanç gerek!', 'İkna gücü yüksek, büyük hayaller kuran ve insanları sözleriyle sürükleyen bir lidersin.', ['Karizma', 'İkna', 'Vizyon']],
     ['sadie', 'Sadie Adler', 'Korkusuz Ödül Avcısı', '🔫', '#f59e0b', 'sword', 'Benden hiçbir şey eksiltemezler; artık kimseye eyvallahım yok.', 'Özgür, sert ve adaleti kendi elleriyle sağlayan durdurulamaz bir savaşçısın.', ['Bağımsızlık', 'Cesaret', 'Ateş']],
@@ -2060,7 +2060,7 @@ window.PERSONALITY_QUIZZES.push(
   ]),
 
   _q('cinema-archetype', 'Kadavraflix Kulüp Arketipin Ne?', 'Gece yarısı sinema kulübünde masanın hangi efsanesisin?', 'cinema', 'movie/550', [
-    ['archivist', '35mm Arşivci', 'Kült Koleksiyoner', '🎞️', '#d4b06a', 'star', 'Kimsenin bilmediği o 1974 filmi mutlaka izlemelisin.', 'Derin film hafızası, keşif tutkusu ve her ruh haline nokta atışı önerisi olan sinefilsin.', ['Kültür', 'Keşif', 'Arşiv']],
+    ['archivist', 'Kült Arşivci', 'Kült Koleksiyoner', '🎞️', '#d4b06a', 'star', 'Kimsenin bilmediği o 1974 filmi mutlaka izlemelisin.', 'Derin film hafızası, keşif tutkusu ve her ruh haline nokta atışı önerisi olan sinefilsin.', ['Kültür', 'Keşif', 'Arşiv']],
     ['critic', 'Keskin Eleştirmen', '1 Yıldızın Efendisi', '✒️', '#ef4444', 'eye', 'Güzel çekilmiş olması senaryoyu kurtarmaz.', 'Detaycı, dürüst ve yüksek standartlı. Bir filme 5 yıldız verdiysen gerçekten hak etmiştir.', ['Eleştiri', 'Standart', 'Dürüstlük']],
     ['nocturne', 'Geceyarısı Müdavimi', '03:00 Seansı', '🌙', '#38bdf8', 'moon', 'İyi filmler en çok şehir uyurken izlenir.', 'Atmosfer tutkunu, sakin ve karanlık saatlerde sinemanın içine tamamen dalan ruhsun.', ['Atmosfer', 'Sükunet', 'Derinlik']],
     ['host', 'Seans Kaptanı', 'Kulübün Ruhu', '🍿', '#22c55e', 'crown', 'Film tek başına güzeldir, tayfayla efsane!', 'Sosyal, enerjik ve herkesi aynı ekranda buluşturup ortamı şenlendiren kulüp liderisin.', ['Sosyallik', 'Enerji', 'Paylaşım']]
@@ -2090,7 +2090,7 @@ window.PERSONALITY_QUIZZES.push(
       ['Dalga geçerek izler, komediye çeviririm', { host: 2 }]
     ]],
     ['Kadavraflix senin için ne?', [
-      ['Kişisel 35mm kütüphanem', { archivist: 2 }],
+      ['Kişisel film kütüphanem', { archivist: 2 }],
       ['Zevkimin ve notlarımın vitrini', { critic: 2 }],
       ['Gece sığınağım', { nocturne: 2 }],
       ['Tayfanın buluşma noktası', { host: 2 }]
