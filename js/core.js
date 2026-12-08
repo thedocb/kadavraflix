@@ -89,8 +89,252 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w28`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w29`;
 }
+
+/* ==========================================================================
+   KOD ADI (NICK) DEĞİŞİMİ & ALIAS SİSTEMİ (75.000 ⚡ KARMA + ADMİN ÜCRETSİZ)
+   Hesap verisi kullanicilar/{orijinalSafe} altında kalır -> %0 login/veri kaybı!
+   ========================================================================== */
+
+const NICK_CHANGE_PRICE = 75000;
+window._kdfDisplayNickMap = window._kdfDisplayNickMap || {};
+let _nickDisplaySyncStarted = false;
+
+function getDisplayNick(rawNick) {
+  if (!rawNick) return '';
+  const safe = toSafeNick(rawNick);
+  return (window._kdfDisplayNickMap && window._kdfDisplayNickMap[safe]) || String(rawNick);
+}
+
+function getCurrentDisplayNick() {
+  return getDisplayNick(getCurrentUser());
+}
+
+function initNickAliasesSync() {
+  if (_nickDisplaySyncStarted || typeof database === 'undefined') return;
+  _nickDisplaySyncStarted = true;
+  try {
+    database.ref('nick_display_map').on('value', (snap) => {
+      window._kdfDisplayNickMap = snap.val() || {};
+      const me = getCurrentUser();
+      if (me) {
+        const dn = getDisplayNick(me);
+        const ddEl = document.getElementById('dropdown-user-name');
+        if (ddEl) ddEl.textContent = dn.toUpperCase();
+        const badgeEl = document.getElementById('profile-badge');
+        if (badgeEl && !badgeEl.querySelector('img')) {
+          badgeEl.textContent = dn.charAt(0).toUpperCase();
+        }
+      }
+    });
+  } catch (e) {}
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNickAliasesSync);
+  else setTimeout(initNickAliasesSync, 50);
+}
+
+async function resolveAccountKeyByNick(inputNick) {
+  const clean = String(inputNick || '').trim();
+  if (!clean || typeof database === 'undefined') return null;
+  const safe = toSafeNick(clean);
+  if (!safe) return null;
+
+  // 1. Direct match under kullanicilar/{safe}
+  const directSnap = await database.ref('kullanicilar/' + safe).once('value');
+  if (directSnap.exists()) {
+    return { key: safe, data: directSnap.val() || {} };
+  }
+
+  // 2. Alias lookup under nick_aliases/{safe} -> canonical account key
+  const aliasSnap = await database.ref('nick_aliases/' + safe).once('value');
+  if (aliasSnap.exists()) {
+    const canonicalKey = String(aliasSnap.val() || '').trim();
+    if (canonicalKey) {
+      const targetSnap = await database.ref('kullanicilar/' + canonicalKey).once('value');
+      if (targetSnap.exists()) {
+        return { key: canonicalKey, data: targetSnap.val() || {} };
+      }
+    }
+  }
+  return null;
+}
+
+window.executeNicknameChange = async function(targetNickOrKey, newRawNick, opts = {}) {
+  const isAdminFree = !!opts.isAdminFree;
+  const newClean = String(newRawNick || '').trim().replace(/\s+/g, ' ');
+  if (newClean.length < 3 || newClean.length > 18) {
+    return { ok: false, error: 'Yeni kod adı 3 ile 18 karakter arasında olmalı.' };
+  }
+  if (!/^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ _.\-]+$/.test(newClean)) {
+    return { ok: false, error: 'Sadece harf, rakam, boşluk ve . _ - kullanabilirsin.' };
+  }
+  const newSafe = toSafeNick(newClean);
+  if (!newSafe || newSafe.length < 2) {
+    return { ok: false, error: 'Geçerli bir kod adı gir.' };
+  }
+
+  const resolved = await resolveAccountKeyByNick(targetNickOrKey);
+  if (!resolved) {
+    return { ok: false, error: 'Hesap bulunamadı.' };
+  }
+
+  const accountKey = resolved.key;
+  const u = resolved.data || {};
+  const oldDisplay = u.displayNick || accountKey;
+  if (oldDisplay === newClean) {
+    return { ok: false, error: 'Yeni kod adı mevcut adınla aynı.' };
+  }
+
+  // Collision check across both canonical accounts & active aliases
+  if (newSafe !== accountKey) {
+    const [existingUserSnap, existingAliasSnap] = await Promise.all([
+      database.ref('kullanicilar/' + newSafe).once('value'),
+      database.ref('nick_aliases/' + newSafe).once('value')
+    ]);
+    if (existingUserSnap.exists()) {
+      return { ok: false, error: 'Bu kod adı başka bir üye tarafından kullanılıyor.' };
+    }
+    if (existingAliasSnap.exists() && String(existingAliasSnap.val()) !== accountKey) {
+      return { ok: false, error: 'Bu kod adı başka bir üye tarafından alınmış.' };
+    }
+  }
+
+  // Karma check (75.000 ⚡ unless admin override or infinite karma)
+  const curKarma = Number(u.karma) || 0;
+  const hasInf = !!u.infiniteKarma;
+  if (!isAdminFree && !hasInf && curKarma < NICK_CHANGE_PRICE) {
+    return {
+      ok: false,
+      error: `Yetersiz Karma! Kod adı değişimi ${NICK_CHANGE_PRICE.toLocaleString('tr-TR')} ⚡ gerektirir (Mevcut: ${curKarma.toLocaleString('tr-TR')} ⚡).`
+    };
+  }
+
+  const oldAliasSafe = u.displayNick ? toSafeNick(u.displayNick) : '';
+  const updates = {};
+  if (oldAliasSafe && oldAliasSafe !== accountKey && oldAliasSafe !== newSafe) {
+    updates[`nick_aliases/${oldAliasSafe}`] = null;
+  }
+  if (newSafe !== accountKey) {
+    updates[`nick_aliases/${newSafe}`] = accountKey;
+  }
+  updates[`nick_display_map/${accountKey}`] = newClean;
+  updates[`kullanicilar/${accountKey}/displayNick`] = newClean;
+  updates[`kullanicilar/${accountKey}/nickChangedAt`] = Date.now();
+  if (!isAdminFree && !hasInf) {
+    updates[`kullanicilar/${accountKey}/karma`] = curKarma - NICK_CHANGE_PRICE;
+  }
+
+  await database.ref().update(updates);
+
+  if (!isAdminFree && !hasInf && typeof logKarmaEvent === 'function') {
+    logKarmaEvent('market', -NICK_CHANGE_PRICE, `Kod Adı Değişimi: ${newClean}`, accountKey);
+  }
+  window._kdfDisplayNickMap[accountKey] = newClean;
+
+  return { ok: true, accountKey, oldDisplay, displayNick: newClean };
+};
+
+function _ensureNickChangeModalDom() {
+  if (document.getElementById('nick-change-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'nick-change-modal';
+  wrap.className = 'kf-modal-backdrop fixed inset-0 z-[2750] p-4';
+  wrap.onclick = (e) => { if (e.target === wrap) closeBackdropModal('nick-change-modal'); };
+  wrap.innerHTML = `
+    <div class="kf-modal-panel w-full max-w-md overflow-hidden" onclick="event.stopPropagation()">
+      <div class="kf-modal-header flex items-center justify-between gap-3 px-5 py-4">
+        <div>
+          <span class="kf-eyebrow">KARA BORSA HİZMETİ</span>
+          <h3 class="font-display text-2xl text-white tracking-wider leading-none mt-1">KOD ADI DEĞİŞTİR</h3>
+        </div>
+        <button type="button" onclick="closeBackdropModal('nick-change-modal')" class="kf-modal-close" aria-label="Kapat">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-mono text-[9px] text-zinc-500 uppercase tracking-widest">MEVCUT KOD ADIN</p>
+            <p id="nc-current-nick" class="font-display text-2xl text-white tracking-wider truncate mt-0.5">—</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="font-mono text-[9px] text-zinc-500 uppercase tracking-widest">ÜCRET</p>
+            <p id="nc-price-label" class="font-mono text-sm font-bold text-[#d4b06a] mt-0.5">75.000 ⚡</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[10px] text-zinc-400 uppercase tracking-widest mb-1.5">YENİ KOD ADIN (3–18 KARAKTER)</label>
+          <input type="text" id="nc-new-input" maxlength="18" placeholder="Örn: Corleone" class="kf-input text-sm" onkeydown="if(event.key==='Enter') submitNickChangeFromModal()" />
+        </div>
+
+        <p id="nc-status-msg" class="hidden font-mono text-[11px] rounded-lg px-3 py-2 border"></p>
+
+        <div class="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/25 font-mono text-[10px] text-emerald-200/90 leading-relaxed">
+          ✓ Eski ve yeni kod adınla giriş yapabilirsin. İzleme geçmişin, kupaların, test sonuçların ve karman olduğu gibi korunur.
+        </div>
+
+        <button type="button" id="nc-submit-btn" onclick="submitNickChangeFromModal()" class="kf-btn kf-btn-white w-full py-3 text-lg">ONAYLA VE DEĞİŞTİR (75.000 ⚡)</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+}
+
+window.openNickChangeModal = async function() {
+  const me = getCurrentUser();
+  if (!me) { showToast('Önce giriş yapmalısın.'); return; }
+  _ensureNickChangeModalDom();
+  const curEl = document.getElementById('nc-current-nick');
+  const priceEl = document.getElementById('nc-price-label');
+  const btnEl = document.getElementById('nc-submit-btn');
+  const inpEl = document.getElementById('nc-new-input');
+  const msgEl = document.getElementById('nc-status-msg');
+  if (curEl) curEl.textContent = getDisplayNick(me).toUpperCase();
+  if (inpEl) inpEl.value = '';
+  if (msgEl) msgEl.classList.add('hidden');
+
+  const resolved = await resolveAccountKeyByNick(me);
+  const inf = !!(resolved && resolved.data && resolved.data.infiniteKarma);
+  if (priceEl) priceEl.textContent = inf ? 'ÜCRETSİZ (∞)' : `${NICK_CHANGE_PRICE.toLocaleString('tr-TR')} ⚡`;
+  if (btnEl) btnEl.textContent = inf ? 'ONAYLA VE DEĞİŞTİR (∞)' : `ONAYLA VE DEĞİŞTİR (${NICK_CHANGE_PRICE.toLocaleString('tr-TR')} ⚡)`;
+
+  openBackdropModal('nick-change-modal');
+  setTimeout(() => inpEl && inpEl.focus(), 120);
+};
+
+window.submitNickChangeFromModal = async function() {
+  const me = getCurrentUser();
+  if (!me) return;
+  const inpEl = document.getElementById('nc-new-input');
+  const msgEl = document.getElementById('nc-status-msg');
+  const btnEl = document.getElementById('nc-submit-btn');
+  const rawNew = (inpEl?.value || '').trim();
+
+  if (btnEl) btnEl.disabled = true;
+  const res = await executeNicknameChange(me, rawNew, { isAdminFree: false });
+  if (btnEl) btnEl.disabled = false;
+
+  if (!res.ok) {
+    if (msgEl) {
+      msgEl.textContent = res.error;
+      msgEl.className = 'font-mono text-[11px] rounded-lg px-3 py-2 border bg-red-950/40 border-red-500/40 text-red-200';
+      msgEl.classList.remove('hidden');
+    }
+    return;
+  }
+
+  closeBackdropModal('nick-change-modal');
+  if (typeof playSfx === 'function') playSfx('win', 0.7);
+  showToast(`✓ Yeni kod adın aktif: ${res.displayNick}!`, true);
+
+  const ddEl = document.getElementById('dropdown-user-name');
+  if (ddEl) ddEl.textContent = res.displayNick.toUpperCase();
+  const marketBal = document.getElementById('market-karma-display');
+  if (marketBal && typeof openKarmaMarket === 'function' && !document.getElementById('karma-market-modal')?.classList.contains('hidden')) {
+    openKarmaMarket(typeof currentMarketTab !== 'undefined' ? currentMarketTab : 'themes');
+  }
+};
 
 async function tmdb(path, params = {}) {
   const q = new URLSearchParams({ api_key: API_KEY, language: LANG, ...params });
@@ -1432,12 +1676,12 @@ function _renderTop3FrameSvg(rankNum) {
   // 🥉 #3 PRINCE OF DARKNESS: Gothic Obsidian Bat-Winged Diadem + Dripping Blood Amethyst Crest!
   const gK3 = _nextSvgId('t3p');
   return `
-    <svg viewBox="0 0 176 86" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:152px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 16px rgba(168,85,247,0.85));">
+    <svg viewBox="0 0 176 86" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:152px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 16px rgba(200,169,110,0.32));">
       <defs><linearGradient id="${gK3}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#090512"/></linearGradient></defs>
       <path d="M 8 56 C 28 24, 52 24, 70 42 L 88 10 L 106 42 C 124 24, 148 24, 168 56 C 142 46, 124 58, 110 72 L 88 56 L 66 72 C 52 58, 34 46, 8 56 Z" fill="url(#${gK3})" stroke="#e9d5ff" stroke-width="1.8"/>
       <polygon points="88,24 96,42 88,54 80,42" fill="#e11d48" stroke="#fef08a" stroke-width="1.2" style="filter:drop-shadow(0 0 10px #e11d48);"/>
     </svg>
-    <div style="position:absolute; bottom:-15px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#1e0536,#09040e,#3b0764); border:1.5px solid #c084fc; color:#f3e8ff; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.16em; padding:2px 10px; white-space:nowrap; z-index:27; box-shadow:0 0 18px rgba(168,85,247,0.75);">🥉 #3 PRINCE OF DARKNESS</div>`;
+    <div style="position:absolute; bottom:-15px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#1e0536,#09040e,#3b0764); border:1.5px solid #c084fc; color:#f3e8ff; font-family:'Cinzel',serif; font-size:9px; font-weight:900; letter-spacing:0.16em; padding:2px 10px; white-space:nowrap; z-index:27; box-shadow:0 0 18px rgba(200,169,110,0.32);">🥉 #3 PRINCE OF DARKNESS</div>`;
 }
 
 function _renderCapstoneFrameSvg(faction) {
@@ -1922,7 +2166,7 @@ const karmaMarketItems = {
     {
       id: 'mace-windu', name: 'Mor Işın Kılıcı (Electrum)', icon: '⚔️', price: 150000,
       desc: 'Altın Electrum işlemeli Mace Windu kabzası ve titreyen mor plazma bıçağı.',
-      accentHex: '#a855f7', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 26px rgba(168,85,247,0.5)',
+      accentHex: '#a855f7', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 26px rgba(200,169,110,0.28)',
       renderOverlay: () => {
         const gMw = _nextSvgId('mwg');
         return `
@@ -2159,11 +2403,11 @@ const karmaMarketItems = {
     {
       id: 'dio-stone-mask-frame', name: 'JoJo: Taş Maske (Stone Mask)', icon: '🗿', price: 295000,
       desc: 'İnsanlığı terk ettiren antik taş maske, parlayan kızıl gözler ve WRYYYY! bandı.',
-      accentHex: '#c084fc', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 28px rgba(168,85,247,0.58)',
+      accentHex: '#c084fc', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 28px rgba(200,169,110,0.32)',
       renderOverlay: () => {
         const gSm = _nextSvgId('stmf');
         return `
-        <svg viewBox="0 0 130 94" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:114px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 16px rgba(147,51,234,0.65));">
+        <svg viewBox="0 0 130 94" style="position:absolute; top:-44px; left:50%; transform:translateX(-50%); width:114px; pointer-events:none; z-index:26; filter:drop-shadow(0 8px 16px rgba(200,169,110,0.28));">
           <defs><linearGradient id="${gSm}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="55%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
           <path d="M 32 18 Q 65 4 98 18 L 102 62 L 65 88 L 28 62 Z" fill="url(#${gSm})" stroke="#0f172a" stroke-width="2"/>
           <path d="M 42 40 L 58 44 L 46 50 Z M 88 40 L 72 44 L 84 50 Z" fill="#ef4444" style="filter:drop-shadow(0 0 8px #ef4444);"/>
@@ -2175,9 +2419,9 @@ const karmaMarketItems = {
     {
       id: 'eva-unit01-frame', name: 'Evangelion: Unit-01 Berserk', icon: '🤖', price: 310000,
       desc: 'Mor-neon yeşil EVA-01 zırh boynuzu, parlayan sarı gözler ve SYNC 400% etiketi.',
-      accentHex: '#a855f7', borderStyle: '2px solid #4ade80', shadowStyle: '0 0 28px rgba(168,85,247,0.65)',
+      accentHex: '#a855f7', borderStyle: '2px solid #4ade80', shadowStyle: '0 0 28px rgba(200,169,110,0.32)',
       renderOverlay: () => `
-        <svg viewBox="0 0 150 96" style="position:absolute; top:-50px; left:50%; transform:translateX(-50%); width:136px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 14px rgba(168,85,247,0.85));">
+        <svg viewBox="0 0 150 96" style="position:absolute; top:-50px; left:50%; transform:translateX(-50%); width:136px; pointer-events:none; z-index:26; filter:drop-shadow(0 0 14px rgba(200,169,110,0.32));">
           <!-- Iconic EVA-01 Central Horn -->
           <polygon points="75,4 82,48 68,48" fill="#7e22ce" stroke="#4ade80" stroke-width="1.8"/>
           <!-- Purple Armored Helmet + Neon Green Vents -->
@@ -2291,7 +2535,7 @@ const karmaMarketItems = {
       id: 'top3-prince-frame', slot: 'frames', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 #3 PRINCE OF DARKNESS',
       name: 'Karanlıklar Prensi Diademi', icon: '🦇', price: null,
       desc: 'İlk 3\'e özel: Gotik obsidyen yarasa kanatlı taç ve kan kırmızısı ametist taşı.',
-      accentHex: '#a855f7', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 28px rgba(168,85,247,0.6)',
+      accentHex: '#a855f7', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 28px rgba(200,169,110,0.32)',
       renderOverlay: () => _renderTop3FrameSvg(3)
     },
     {
@@ -2408,7 +2652,7 @@ const karmaMarketItems = {
   badges: [
     {
       id: 'badge-35mm', name: '35mm Kült Sinefil', icon: '🎞️', label: '35MM', price: 180000,
-      bg: 'rgba(147,51,234,0.22)', border: '#c084fc', color: '#f3e8ff',
+      bg: 'rgba(200,169,110,0.12)', border: '#c084fc', color: '#f3e8ff',
       desc: 'Profilinde, sohbet odasında ve üye vitrininde adının yanında 35mm sinema mührü taşır.'
     },
     {
@@ -2433,7 +2677,7 @@ const karmaMarketItems = {
     },
     {
       id: 'badge-abyss', name: 'Geceyarısı Ametisti', icon: '🔮', label: 'ABYSS', price: 500000,
-      bg: 'linear-gradient(90deg,rgba(147,51,234,0.35),rgba(217,27,92,0.35))', border: '#e879f9', color: '#fdf4ff',
+      bg: 'linear-gradient(90deg,rgba(200,169,110,0.19),rgba(217,27,92,0.35))', border: '#e879f9', color: '#fdf4ff',
       desc: 'Kadavraflix\'in mor-kadife kızıl gece kulübü imzasını taşıyan en nadir mühür.'
     },
     {
@@ -2445,7 +2689,7 @@ const karmaMarketItems = {
     {
       id: 'badge-ach-45', name: 'Ölümsüz Arşiv Lordu', icon: '👑', label: 'ARŞİV LORDU', price: null,
       milestoneReq: 45, exclusiveMilestoneLabel: '🏆 45 BAŞARIM ÖDÜLÜ',
-      bg: 'linear-gradient(90deg,rgba(244,63,94,0.3),rgba(147,51,234,0.35))', border: '#f43f5e', color: '#ffe4e6',
+      bg: 'linear-gradient(90deg,rgba(244,63,94,0.3),rgba(200,169,110,0.19))', border: '#f43f5e', color: '#ffe4e6',
       desc: 'Satın alınamaz! 45 başarım eşiğine ulaşanlara özel Arşiv Lordu tacı mührü.'
     },
     {
@@ -3531,7 +3775,7 @@ function startCapstoneThemeCanvas(ctx, getDims, themeId) {
       // 🥉 #3 PRINCE OF DARKNESS: Gothic Cathedral Rose-Window Moonlight + Shadow Ravens + Violet Abyss Mist
       const cx = w * 0.82, cy = h * 0.36;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.08);
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.2)'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(200,169,110,0.11)'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(0, 0, 145, 0, Math.PI * 2); ctx.stroke();
       for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI) / 6;
@@ -3541,7 +3785,7 @@ function startCapstoneThemeCanvas(ctx, getDims, themeId) {
       for (const p of pts.slice(0, 60)) {
         p.y -= 0.8; p.x += Math.sin(t + p.a) * 0.7;
         if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
-        ctx.fillStyle = p.side ? 'rgba(168, 85, 247, 0.34)' : 'rgba(225, 29, 72, 0.3)';
+        ctx.fillStyle = p.side ? 'rgba(200,169,110,0.19)' : 'rgba(225, 29, 72, 0.3)';
         ctx.beginPath(); ctx.arc(((p.x % w) + w) % w, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       }
     } else if (themeId === 'hotline-miami') {
@@ -4331,11 +4575,11 @@ function playEntranceShow(entranceId, rawUserName) {
     };
     draw();
     const ring = document.createElement('div');
-    ring.style.cssText = 'position:absolute;border:3px solid rgba(168,85,247,0.8);border-radius:50%;box-shadow:0 0 70px #a855f7, inset 0 0 70px #38bdf8;animation:shockwaveExpand 2.8s ease forwards;';
+    ring.style.cssText = 'position:absolute;border:3px solid rgba(200,169,110,0.32);border-radius:50%;box-shadow:0 0 70px #a855f7, inset 0 0 70px #38bdf8;animation:shockwaveExpand 2.8s ease forwards;';
     overlay.appendChild(ring);
     const t = document.createElement('div');
     t.className = 'relative z-10 text-center px-6 select-none'; t.style.animation = 'entranceTitleReveal 4.5s ease forwards';
-    t.innerHTML = `<p class="font-mono text-xs text-purple-300 tracking-[0.5em] mb-3">領域展開 // UNLIMITED VOID</p><h1 class="font-display text-6xl md:text-9xl text-white tracking-[0.18em]" style="text-shadow:0 0 50px #a855f7;">${displayName}</h1><p class="font-mono text-sm text-purple-200 mt-4 px-5 py-2 border border-purple-500/50 bg-black/55 inline-block tracking-[0.25em]">SINIRSIZ BOŞLUK AKTİF</p>`;
+    t.innerHTML = `<p class="font-mono text-xs text-[#e2caa0] tracking-[0.5em] mb-3">領域展開 // UNLIMITED VOID</p><h1 class="font-display text-6xl md:text-9xl text-white tracking-[0.18em]" style="text-shadow:0 0 50px #a855f7;">${displayName}</h1><p class="font-mono text-sm text-zinc-200 mt-4 px-5 py-2 border border-white/15 bg-black/55 inline-block tracking-[0.25em]">SINIRSIZ BOŞLUK AKTİF</p>`;
     overlay.appendChild(t);
     playSfx('void');
   } else if (entranceId === 'batman') {
@@ -4519,7 +4763,7 @@ function playEntranceShow(entranceId, rawUserName) {
     ui.innerHTML = `
       <p class="ent-font-jp text-2xl sm:text-4xl text-amber-300 tracking-[0.4em] mb-2" style="text-shadow:0 0 24px #facc15;">ザ・ワールド // 時よ止まれ</p>
       <h1 class="dio-name font-display text-7xl sm:text-9xl md:text-[10.5rem] ent-gold-text tracking-[0.14em] leading-none" style="filter:drop-shadow(0 0 36px rgba(250,204,21,0.75));">${displayName}</h1>
-      <p class="dio-sub font-mono text-xs sm:text-sm text-purple-200 bg-black/75 border border-amber-400/70 px-6 py-2 mt-4 tracking-[0.38em] uppercase">ZA WARUDO! TIME HAS STOPPED</p>
+      <p class="dio-sub font-mono text-xs sm:text-sm text-zinc-200 bg-black/75 border border-amber-400/70 px-6 py-2 mt-4 tracking-[0.38em] uppercase">ZA WARUDO! TIME HAS STOPPED</p>
     `;
     overlay.appendChild(ui);
     if (window.gsap) {
@@ -5072,7 +5316,7 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
       </div>
 
       <!-- Rewind Golden Flash & Shockwave -->
-      <div class="ger-flash absolute inset-0 bg-gradient-to-br from-amber-200 via-white to-purple-300 pointer-events-none z-40" style="opacity:0;"></div>
+      <div class="ger-flash absolute inset-0 bg-gradient-to-br from-amber-200 via-white to-[#e2caa0] pointer-events-none z-40" style="opacity:0;"></div>
 
       <!-- Act 2 & 3: GOLD EXPERIENCE REQUIEM — INFINITE ZERO ECHOES -->
       <div class="ger-main relative z-20 flex flex-col items-center text-center">
@@ -5103,15 +5347,15 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
 
         <!-- ICONIC 5-LAYER INFINITE DIAVOLO ECHO TRAIL BEHIND DISPLAY NAME! -->
         <div class="relative inline-block">
-          <h1 class="ger-echo-4 absolute inset-0 font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-purple-500/30 pointer-events-none select-none">${displayName}</h1>
-          <h1 class="ger-echo-3 absolute inset-0 font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-fuchsia-400/45 pointer-events-none select-none">${displayName}</h1>
+          <h1 class="ger-echo-4 absolute inset-0 font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-[#c8a96e]/30 pointer-events-none select-none">${displayName}</h1>
+          <h1 class="ger-echo-3 absolute inset-0 font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-[#e2caa0]/45 pointer-events-none select-none">${displayName}</h1>
           <h1 class="ger-echo-2 absolute inset-0 font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-sky-300/55 pointer-events-none select-none">${displayName}</h1>
           <h1 class="ger-echo-1 absolute inset-0 font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-amber-300/75 pointer-events-none select-none">${displayName}</h1>
           <h1 class="ger-echo-0 relative font-display text-6xl sm:text-8xl md:text-9xl tracking-[0.14em] leading-none text-white" style="text-shadow:0 0 38px #eab308, 0 0 65px #a855f7;">${displayName}</h1>
         </div>
 
         <p class="ger-sub ent-font-jp text-lg md:text-2xl text-amber-200 tracking-[0.26em] mt-4">終わりがないのが終わり</p>
-        <p class="font-mono text-xs md:text-sm text-purple-200 mt-2 px-5 py-1.5 border border-amber-400/60 bg-purple-950/75 tracking-[0.26em] uppercase">
+        <p class="font-mono text-xs md:text-sm text-zinc-200 mt-2 px-5 py-1.5 border border-amber-400/60 bg-zinc-900/75 tracking-[0.26em] uppercase">
           GOLD EXPERIENCE REQUIEM // GERÇEĞE ASLA ULAŞAMAYACAKSIN
         </p>
       </div>
@@ -5586,7 +5830,7 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
       <p class="font-mono text-xs md:text-sm tracking-[0.52em] text-yellow-300 uppercase mb-3 font-extrabold">MILITECH "APOGEE" SANDEVISTAN // TIME DILATION 85%</p>
       <div class="relative inline-block">
         <h1 class="sd-c5 absolute inset-0 ent-font-tf2 text-6xl sm:text-8xl md:text-9xl tracking-[0.12em] leading-none text-rose-500/45 pointer-events-none">${displayName}</h1>
-        <h1 class="sd-c4 absolute inset-0 ent-font-tf2 text-6xl sm:text-8xl md:text-9xl tracking-[0.12em] leading-none text-purple-500/50 pointer-events-none">${displayName}</h1>
+        <h1 class="sd-c4 absolute inset-0 ent-font-tf2 text-6xl sm:text-8xl md:text-9xl tracking-[0.12em] leading-none text-[#c8a96e]/50 pointer-events-none">${displayName}</h1>
         <h1 class="sd-c3 absolute inset-0 ent-font-tf2 text-6xl sm:text-8xl md:text-9xl tracking-[0.12em] leading-none text-sky-400/60 pointer-events-none">${displayName}</h1>
         <h1 class="sd-c2 absolute inset-0 ent-font-tf2 text-6xl sm:text-8xl md:text-9xl tracking-[0.12em] leading-none text-emerald-400/70 pointer-events-none">${displayName}</h1>
         <h1 class="sd-c1 absolute inset-0 ent-font-tf2 text-6xl sm:text-8xl md:text-9xl tracking-[0.12em] leading-none text-yellow-300/85 pointer-events-none">${displayName}</h1>
@@ -5688,7 +5932,7 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
     ui.innerHTML = `
       <p class="ent-font-cinzel text-xs md:text-sm tracking-[0.52em] text-sky-300 uppercase mb-2 font-bold">🥈 SIRALAMA #2 // THE HONORABLE ONE</p>
       <h1 class="t2-name ent-font-cinzel font-black text-5xl sm:text-7xl md:text-9xl text-white tracking-[0.14em] leading-none" style="text-shadow:0 0 46px #c084fc, 0 0 80px #38bdf8;">${displayName}</h1>
-      <p class="t2-sub ent-font-cinzel italic text-base md:text-2xl text-purple-200 tracking-[0.26em] mt-5">"GÖKLERDE VE YERYÜZÜNDE YALNIZCA BEN ONURLUYUM."</p>
+      <p class="t2-sub ent-font-cinzel italic text-base md:text-2xl text-zinc-200 tracking-[0.26em] mt-5">"GÖKLERDE VE YERYÜZÜNDE YALNIZCA BEN ONURLUYUM."</p>
     `;
     overlay.appendChild(ui);
     if (window.gsap) {
@@ -5716,7 +5960,7 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
       ctx.fillStyle = 'rgba(6, 2, 10, 0.24)'; ctx.fillRect(0, 0, w, h);
       // Giant Gothic Cathedral Stained-Glass Rose Window behind Title
       ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(t * 0.02);
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.28)'; ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(200,169,110,0.15)'; ctx.lineWidth = 3;
       const R = Math.min(w, h) * 0.38;
       ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
       for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
@@ -5734,9 +5978,9 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
     const ui = document.createElement('div');
     ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
     ui.innerHTML = `
-      <p class="ent-font-cinzel text-xs md:text-sm tracking-[0.52em] text-purple-300 uppercase mb-2 font-bold">🥉 SIRALAMA #3 // PRINCE OF DARKNESS</p>
+      <p class="ent-font-cinzel text-xs md:text-sm tracking-[0.52em] text-[#e2caa0] uppercase mb-2 font-bold">🥉 SIRALAMA #3 // PRINCE OF DARKNESS</p>
       <h1 class="t3-name ent-font-cinzel font-black text-5xl sm:text-7xl md:text-9xl text-white tracking-[0.14em] leading-none" style="text-shadow:0 0 42px #9333ea, 0 5px 0 #1e0536;">${displayName}</h1>
-      <p class="ent-font-cinzel font-bold text-lg md:text-2xl tracking-[0.34em] text-purple-400 mt-4">GECENİN VE GÖLGELERİN PRENSİ</p>
+      <p class="ent-font-cinzel font-bold text-lg md:text-2xl tracking-[0.34em] text-[#e2caa0] mt-4">GECENİN VE GÖLGELERİN PRENSİ</p>
     `;
     overlay.appendChild(ui);
     if (window.gsap) {
@@ -5893,9 +6137,9 @@ function _playCapstoneEntrance(id, overlay, canvas, ctx, w, h, displayName) {
     ui.className = 'relative z-10 flex flex-col items-center text-center px-6 select-none';
     ui.innerHTML = `
       <div class="plat-icon text-7xl sm:text-8xl mb-3" style="filter:drop-shadow(0 0 32px #e879f9);">🏆</div>
-      <p class="font-mono text-xs tracking-[0.52em] text-sky-300 bg-black/60 border border-fuchsia-400/60 px-4 py-1 uppercase mb-3">100% PLATINUM COMPLETION // 62 / 62 TROPHIES</p>
+      <p class="font-mono text-xs tracking-[0.52em] text-sky-300 bg-black/60 border border-[#c8a96e]/45 px-4 py-1 uppercase mb-3">100% PLATINUM COMPLETION // 62 / 62 TROPHIES</p>
       <h1 class="plat-name ent-font-cinzel font-black text-5xl sm:text-8xl text-white tracking-[0.18em] leading-none" style="text-shadow:0 0 38px #e879f9, 0 0 70px #38bdf8;">${displayName}</h1>
-      <p class="font-mono text-xs sm:text-base text-fuchsia-200 tracking-[0.34em] mt-4 uppercase">PLATİN KADAVRA TANRISI</p>
+      <p class="font-mono text-xs sm:text-base text-zinc-200 tracking-[0.34em] mt-4 uppercase">PLATİN KADAVRA TANRISI</p>
     `;
     overlay.appendChild(ui);
     if (window.gsap) {
@@ -6520,7 +6764,7 @@ window.renderModernRanksGuide = function(userData = {}, userNick = '') {
       ? '👑 Yolunun 1.000.000 Karma zirvesine ulaştın!'
       : `${prog.nextRank} için ${(Math.max(0, prog.nextThreshold - myKarma)).toLocaleString('tr-TR')} ⚡ kaldı`;
     hero.innerHTML = `
-      <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-purple-950/40 via-[#100b1d] to-rose-950/25 border border-purple-400/25 space-y-4">
+      <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-zinc-800/90 to-zinc-900/95 border border-[#c8a96e]/45 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border" style="background:${myMeta.color}20;border-color:${myMeta.color}65;">${myMeta.icon}</div>
@@ -6533,17 +6777,17 @@ window.renderModernRanksGuide = function(userData = {}, userNick = '') {
           <div class="w-full md:w-64 shrink-0">
             <div class="flex items-center justify-between font-mono text-[10px] mb-1.5">
               <span class="text-amber-300 font-bold">⚡ ${formatKarma(myKarma, isInf)} KARMA</span>
-              <span class="text-fuchsia-300 font-bold">%${prog.pct}</span>
+              <span class="text-[#e2caa0] font-bold">%${prog.pct}</span>
             </div>
             <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 transition-all duration-500" style="width:${prog.pct}%;"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-[#c8a96e] via-[#c8a96e] to-amber-400 transition-all duration-500" style="width:${prog.pct}%;"></div>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-white/10 font-mono text-[10px]">
           <div class="rounded-xl p-2.5 bg-black/40 border border-white/[0.07]">
-            <span class="text-fuchsia-300 font-bold block">🎬 İZLEME & SEANS</span>
+            <span class="text-[#e2caa0] font-bold block">🎬 İZLEME & SEANS</span>
             <span class="text-zinc-400">Her 5 dk izlemede artan karma + Gecenin Seansı 2x</span>
           </div>
           <div class="rounded-xl p-2.5 bg-black/40 border border-white/[0.07]">
@@ -6623,7 +6867,7 @@ window.renderModernRanksGuide = function(userData = {}, userNick = '') {
       return `
         <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition-colors ${
           isActiveStep
-            ? 'bg-purple-600/25 border border-purple-400/60'
+            ? 'bg-white/[0.08] border border-[#c8a96e]/45'
             : hitSearch
               ? 'bg-amber-500/15 border border-amber-400/45'
               : reached
@@ -6635,7 +6879,7 @@ window.renderModernRanksGuide = function(userData = {}, userNick = '') {
             <span class="text-xs truncate ${isActiveStep ? 'text-white font-bold' : reached ? 'text-zinc-200' : 'text-zinc-400'}">${escapeHtml(rName)}</span>
           </div>
           ${isActiveStep
-            ? '<span class="font-mono text-[8px] font-black px-1.5 py-0.5 rounded bg-fuchsia-500 text-white shrink-0">ŞU AN</span>'
+            ? '<span class="font-mono text-[8px] font-black px-1.5 py-0.5 rounded bg-white text-black shrink-0">ŞU AN</span>'
             : reached
               ? '<span class="font-mono text-[10px] text-emerald-400 shrink-0">✓</span>'
               : (thr === 1000000 ? '<span class="font-mono text-[9px] text-amber-300 shrink-0">👑</span>' : '')}

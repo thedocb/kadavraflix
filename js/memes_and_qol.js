@@ -78,10 +78,10 @@ window.triggerCinemaMemeOverlay = function(kind, subtitle = '') {
     if (typeof playSfx === 'function') playSfx('konami', 0.9);
     el.classList.add('kf-meme-konami');
     el.innerHTML = `
-      <div class="kf-meme-stamp-card bg-[#070414]/96 border-2 border-fuchsia-400 shadow-[0_0_55px_rgba(217,70,239,0.55)]">
+      <div class="kf-meme-stamp-card bg-[#070414]/96 border-2 border-[#c8a96e]/45 shadow-[0_0_55px_rgba(200,169,110,0.30)]">
         <p class="font-mono text-[10px] tracking-[0.36em] text-cyan-300 uppercase mb-1">↑ ↑ ↓ ↓ ← → ← → B A</p>
         <div class="font-display text-5xl sm:text-6xl text-white tracking-[0.18em] leading-none">KONAMI CODE</div>
-        <p class="font-mono text-xs text-fuchsia-300 font-bold tracking-[0.24em] mt-2">+30 LIVES // GİZLİ MİTİK KUPA AÇILDI!</p>
+        <p class="font-mono text-xs text-[#e2caa0] font-bold tracking-[0.24em] mt-2">+30 LIVES // GİZLİ MİTİK KUPA AÇILDI!</p>
       </div>`;
     duration = 2400;
   }
@@ -139,7 +139,7 @@ window.toggleChatStickerBar = function() {
   if (!bar.dataset.built) {
     bar.dataset.built = '1';
     bar.innerHTML = Object.entries(CHAT_MEME_STICKERS).map(([id, m]) => `
-      <button type="button" onclick="sendChatSticker('${id}')" class="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-purple-600/35 border border-white/10 hover:border-purple-400/50 font-mono text-[10px] text-zinc-200 whitespace-nowrap transition-colors cursor-pointer">${escapeHtml(m.label)}</button>
+      <button type="button" onclick="sendChatSticker('${id}')" class="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.08] border border-white/10 hover:border-[#c8a96e]/45 font-mono text-[10px] text-zinc-200 whitespace-nowrap transition-colors cursor-pointer">${escapeHtml(m.label)}</button>
     `).join('');
   }
   bar.classList.toggle('hidden');
@@ -246,9 +246,9 @@ function _ensureCommandPaletteDom() {
   wrap.className = 'kf-modal-backdrop z-[8500] hidden items-start pt-[10vh]';
   wrap.onclick = (e) => { if (e.target === wrap) closeCommandPalette(); };
   wrap.innerHTML = `
-    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-0 overflow-hidden border-purple-500/40 shadow-[0_32px_90px_rgba(0,0,0,0.96)]">
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-0 overflow-hidden border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.96)]">
       <div class="flex items-center gap-3 px-4 py-3.5 border-b border-white/10 bg-black/60">
-        <span class="font-mono text-xs text-purple-400 font-bold">⌘K</span>
+        <span class="font-mono text-xs text-[#e2caa0] font-bold">⌘K</span>
         <input type="text" id="kf-cmd-input" autocomplete="off" placeholder="Film, dizi, üye veya komut ara... (Örn: Fate, Mezarlık, Nolan)" class="w-full bg-transparent text-sm text-white outline-none placeholder-zinc-500 font-body" />
         <kbd class="px-2 py-0.5 rounded bg-white/10 text-zinc-400 font-mono text-[10px]">ESC</kbd>
       </div>
@@ -297,7 +297,7 @@ function _renderCmdItems(items) {
     return;
   }
   box.innerHTML = items.map((it, idx) => `
-    <button type="button" data-cmd-idx="${idx}" onclick="_cmdExecute(${idx})" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${idx === 0 ? 'bg-purple-600/25 border border-purple-400/50 text-white' : 'bg-transparent border border-transparent hover:bg-white/[0.06] text-zinc-200'}">
+    <button type="button" data-cmd-idx="${idx}" onclick="_cmdExecute(${idx})" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${idx === 0 ? 'bg-white/[0.08] border border-[#c8a96e]/45 text-white' : 'bg-transparent border border-transparent hover:bg-white/[0.06] text-zinc-200'}">
       ${it.poster ? `<img src="${escapeAttr(it.poster)}" class="w-7 h-10 rounded object-cover shrink-0 border border-white/15" />` : `<span class="w-7 h-7 rounded-md bg-white/[0.06] border border-white/10 flex items-center justify-center text-base shrink-0">${it.icon || '⚡'}</span>`}
       <div class="min-w-0 flex-1">
         <p class="text-sm font-semibold truncate leading-tight">${escapeHtml(it.title)}</p>
@@ -314,7 +314,7 @@ function _cmdMove(delta) {
   if (!box) return;
   box.querySelectorAll('[data-cmd-idx]').forEach((btn, idx) => {
     const active = idx === _cmdActiveIdx;
-    btn.className = `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${active ? 'bg-purple-600/25 border border-purple-400/50 text-white' : 'bg-transparent border border-transparent hover:bg-white/[0.06] text-zinc-200'}`;
+    btn.className = `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${active ? 'bg-white/[0.08] border border-[#c8a96e]/45 text-white' : 'bg-transparent border border-transparent hover:bg-white/[0.06] text-zinc-200'}`;
     if (active) btn.scrollIntoView({ block: 'nearest' });
   });
 }
@@ -415,7 +415,7 @@ window.setClubRatedSort = function(mode) {
   _clubRatedSortMode = mode === 'recent' ? 'recent' : 'top';
   const topBtn = document.getElementById('club-rated-sort-top');
   const recBtn = document.getElementById('club-rated-sort-recent');
-  const activeCls = 'px-2.5 py-1 rounded font-mono text-[10px] font-bold bg-purple-600/35 border border-purple-400/60 text-white cursor-pointer';
+  const activeCls = 'px-2.5 py-1 rounded font-mono text-[10px] font-bold bg-white/[0.08] border border-[#c8a96e]/45 text-white cursor-pointer';
   const idleCls = 'px-2.5 py-1 rounded font-mono text-[10px] text-zinc-400 hover:text-white border border-transparent cursor-pointer';
   if (topBtn) topBtn.className = _clubRatedSortMode === 'top' ? activeCls : idleCls;
   if (recBtn) recBtn.className = _clubRatedSortMode === 'recent' ? activeCls : idleCls;
@@ -471,7 +471,7 @@ window.renderClubRatedShelf = async function() {
     const scoreCls = item.avgNum >= 4.2
       ? 'bg-amber-500/90 text-black border-amber-300'
       : item.avgNum >= 3.0
-        ? 'bg-purple-600/90 text-white border-purple-300/60'
+        ? 'bg-white/[0.08] text-white border-[#c8a96e]/45'
         : 'bg-rose-700/90 text-white border-rose-400/60';
     const topLeft = `<span class="absolute top-2 left-2 z-20 px-2 py-0.5 rounded border font-mono text-[10px] font-extrabold shadow-lg ${scoreCls}">★ ${escapeHtml(item.avg)} · ${item.count} OY</span>`;
     const card = createMediaCard(
@@ -702,7 +702,7 @@ window.showPostWatchRatingPrompt = async function(item) {
         : `<div class="w-11 h-16 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center text-xl shrink-0">🎬</div>`}
       <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between gap-2 mb-0.5">
-          <span class="font-mono text-[9px] font-bold tracking-[0.26em] text-fuchsia-300 uppercase">SEANS SONRASI · NASIL BULDUN?</span>
+          <span class="font-mono text-[9px] font-bold tracking-[0.26em] text-[#e2caa0] uppercase">SEANS SONRASI · NASIL BULDUN?</span>
           <button type="button" onclick="dismissPostWatchPrompt()" class="text-zinc-500 hover:text-white text-xs leading-none px-1 cursor-pointer" title="Kapat">✕</button>
         </div>
         <p class="text-sm font-semibold text-white truncate leading-snug mb-2">${escapeHtml(_postWatchCtx.title)}</p>
@@ -713,7 +713,7 @@ window.showPostWatchRatingPrompt = async function(item) {
             `).join('')}
             <span class="font-mono text-[9px] text-emerald-400 ml-1.5">+25 ⚡</span>
           </div>
-          <button type="button" onclick="openReviewFromPostWatch()" class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-purple-600/35 border border-white/12 hover:border-purple-400/50 text-zinc-200 transition-colors cursor-pointer">✍️ Not Yaz</button>
+          <button type="button" onclick="openReviewFromPostWatch()" class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.08] border border-white/12 hover:border-[#c8a96e]/45 text-zinc-200 transition-colors cursor-pointer">✍️ Not Yaz</button>
         </div>
       </div>
     </div>`;

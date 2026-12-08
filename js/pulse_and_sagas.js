@@ -465,10 +465,10 @@ function _renderOnlinePresenceUI() {
           ? `${m.nick} — ${m.status === 'odada' ? 'Seans odasında: ' : 'İzliyor: '}${m.watchingTitle} (Etiketlemek için tıkla)`
           : `${m.nick} — Mekanda (@etiketlemek için tıkla)`;
         return `
-          <button type="button" onclick="insertChatMention('${escapeAttr(m.nick)}')" title="${escapeAttr(titleTip)}" class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white/[0.05] hover:bg-purple-600/30 border border-white/10 hover:border-purple-400/50 transition-colors shrink-0 cursor-pointer">
+          <button type="button" onclick="insertChatMention('${escapeAttr(m.nick)}')" title="${escapeAttr(titleTip)}" class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-[#c8a96e]/45 transition-colors shrink-0 cursor-pointer">
             <span class="relative w-4 h-4 rounded-full overflow-hidden bg-zinc-900 shrink-0">
               <img src="${escapeAttr(m.pp || getAvatar(m.nick))}" onerror="this.src='${getAvatar(m.nick)}'" alt="" class="w-full h-full object-cover" />
-              <span class="absolute bottom-0 right-0 w-1.5 h-1.5 rounded-full ${m.status === 'odada' ? 'bg-fuchsia-400' : m.status === 'izliyor' ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+              <span class="absolute bottom-0 right-0 w-1.5 h-1.5 rounded-full ${m.status === 'odada' ? 'bg-[#d4b06a]' : m.status === 'izliyor' ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
             </span>
             <span class="font-mono text-[10px] text-zinc-200 max-w-[82px] truncate">${badge}${escapeHtml(m.nick)}</span>
           </button>`;
@@ -497,9 +497,9 @@ function _renderOnlinePresenceUI() {
           : m.status === 'izliyor'
             ? `🎬 İzliyor${m.watchingTitle ? ' · ' + m.watchingTitle : ''}`
             : '● Mekanda geziniyor';
-        const dotCls = m.status === 'odada' ? 'bg-fuchsia-400' : m.status === 'izliyor' ? 'bg-amber-400' : 'bg-emerald-400';
+        const dotCls = m.status === 'odada' ? 'bg-[#d4b06a]' : m.status === 'izliyor' ? 'bg-amber-400' : 'bg-emerald-400';
         return `
-          <div onclick="openProfilePage('${escapeAttr(m.nick)}')" class="flex items-center gap-2.5 p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-purple-400/40 transition-colors cursor-pointer">
+          <div onclick="openProfilePage('${escapeAttr(m.nick)}')" class="flex items-center gap-2.5 p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-[#c8a96e]/45 transition-colors cursor-pointer">
             <div class="relative w-8 h-8 rounded-lg overflow-hidden bg-black border border-white/15 shrink-0">
               <img src="${escapeAttr(m.pp || getAvatar(m.nick))}" onerror="this.src='${getAvatar(m.nick)}'" alt="" class="w-full h-full object-cover" />
               <span class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full ${dotCls} ring-2 ring-[#0a0812]"></span>
@@ -640,7 +640,7 @@ window.loadMovieClubRating = function(item, type = 'movie') {
 
     const avgBadgeHtml = totalVotes > 0
       ? `<div class="flex items-center gap-2">
-           <span class="px-2 py-0.5 rounded bg-fuchsia-600/20 border border-fuchsia-400/45 font-mono text-[10px] font-bold text-fuchsia-200 tracking-wider">KDF KULÜP ORT.</span>
+           <span class="px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 font-mono text-[10px] font-bold text-zinc-200 tracking-wider">KDF KULÜP ORT.</span>
            <span class="font-display text-2xl text-white leading-none">★ ${avg.toFixed(1)}</span>
            <span class="font-mono text-[10px] text-zinc-400">(${totalVotes} üye)</span>
          </div>`
@@ -664,7 +664,7 @@ window.loadMovieClubRating = function(item, type = 'movie') {
              const pillCls = m.score >= 4
                ? 'bg-amber-500/12 border-amber-400/40 text-amber-200 hover:border-amber-300'
                : m.score === 3
-                 ? 'bg-white/[0.05] border-white/15 text-zinc-200 hover:border-purple-400'
+                 ? 'bg-white/[0.05] border-white/15 text-zinc-200 hover:border-[#c8a96e]/45'
                  : m.score > 0
                    ? 'bg-rose-500/12 border-rose-400/40 text-rose-200 hover:border-rose-300'
                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200 hover:border-emerald-300';
@@ -982,13 +982,13 @@ window.renderHomeSagasShelf = function() {
     </div>`).join('');
 
   const directorHubCard = `
-    <div onclick="openSagaCollectionsModal('tmdb_directors')" class="saga-shelf-card shrink-0 w-[270px] sm:w-[300px] rounded-2xl overflow-hidden border border-purple-400/40 hover:border-fuchsia-300 bg-gradient-to-br from-purple-950/55 via-[#110a1f] to-rose-950/35 relative cursor-pointer transition-all group flex flex-col justify-between p-4">
+    <div onclick="openSagaCollectionsModal('tmdb_directors')" class="saga-shelf-card shrink-0 w-[270px] sm:w-[300px] rounded-2xl overflow-hidden border border-[#c8a96e]/45 hover:border-[#c8a96e]/45 bg-gradient-to-br from-zinc-800/90 to-zinc-900/95 relative cursor-pointer transition-all group flex flex-col justify-between p-4">
       <div class="flex -space-x-2.5 mb-2">
         ${CURATED_TMDB_DIRECTORS.slice(0, 5).map(d => `<img src="${IMG_BASE}w185${escapeAttr(d.profile)}" alt="${escapeAttr(d.name)}" class="w-11 h-11 rounded-full object-cover border-2 border-[#0e0a18] shadow-lg" loading="lazy" />`).join('')}
       </div>
       <div>
-        <span class="font-mono text-[9px] tracking-[0.26em] text-fuchsia-300 uppercase font-bold">20+ KÜLT YÖNETMEN · TMDB CANLI</span>
-        <h3 class="font-editorial italic text-2xl text-white leading-tight mt-0.5 group-hover:text-fuchsia-200">Yönetmen Filmografileri</h3>
+        <span class="font-mono text-[9px] tracking-[0.26em] text-[#e2caa0] uppercase font-bold">20+ KÜLT YÖNETMEN · TMDB CANLI</span>
+        <h3 class="font-editorial italic text-2xl text-white leading-tight mt-0.5 group-hover:text-zinc-200">Yönetmen Filmografileri</h3>
         <p class="font-mono text-[10px] text-zinc-400 mt-1">Nolan, Kubrick, Tarkovsky, Lynch, Miyazaki ve tüm yönetmenler →</p>
       </div>
     </div>`;
@@ -1013,7 +1013,7 @@ window.renderHomeSagasShelf = function() {
           </div>
         </div>
         <div class="p-3.5">
-          <h3 class="font-display text-xl text-white tracking-wider leading-tight line-clamp-1 group-hover:text-fuchsia-200 transition-colors">${escapeHtml(saga.title)}</h3>
+          <h3 class="font-display text-xl text-white tracking-wider leading-tight line-clamp-1 group-hover:text-zinc-200 transition-colors">${escapeHtml(saga.title)}</h3>
           <div class="mt-2.5 flex items-center justify-between gap-2 font-mono text-[10px] mb-1">
             <span class="${prog.isComplete ? 'text-emerald-400 font-bold' : 'text-zinc-300'}">${prog.isComplete ? (prog.rewardClaimed ? '✓ TAMAMLANDI' : '🏆 ÖDÜL HAZIR!') : `${prog.watchedCount} / ${prog.total} İZLENDİ`}</span>
             <span class="text-zinc-500">%${prog.pct}</span>
@@ -1101,12 +1101,12 @@ window.openSagaCollectionsModal = function(initialTab = 'tmdb_series') {
     el.className = 'kf-modal-backdrop z-[5450] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('saga-collections-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-6xl mx-4 p-5 md:p-7 max-h-[91vh] flex flex-col border-purple-500/35">
+      <div class="kf-modal-panel w-full max-w-6xl mx-4 p-5 md:p-7 max-h-[91vh] flex flex-col border-white/15">
         <button onclick="closeBackdropModal('saga-collections-modal')" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0 space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">TMDB CANLI SERİ ARŞİVİ · KÜLT YÖNETMENLER · ANİME MARATONLARI</p>
+              <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">TMDB CANLI SERİ ARŞİVİ · KÜLT YÖNETMENLER · ANİME MARATONLARI</p>
               <h2 class="font-editorial italic text-4xl text-white leading-none">Seri Koleksiyonları & Yönetmenler</h2>
             </div>
             <div class="flex flex-wrap items-center gap-1.5" id="saga-filter-bar"></div>
@@ -1234,19 +1234,19 @@ function _renderSagaCollectionsGrid() {
       return `
         <article onclick="openTmdbCollectionDetail(${col.id})" class="kf-boutique-card !p-0 overflow-hidden cursor-pointer group">
           <div class="h-36 relative overflow-hidden bg-black shrink-0">
-            ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" loading="lazy" />` : `<div class="w-full h-full bg-gradient-to-br from-purple-950/60 to-black flex items-center justify-center text-4xl">🎞️</div>`}
+            ${bgUrl ? `<img src="${escapeAttr(bgUrl)}" alt="" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" loading="lazy" />` : `<div class="w-full h-full bg-gradient-to-br from-zinc-900/60 to-black flex items-center justify-center text-4xl">🎞️</div>`}
             <div class="absolute inset-0 bg-gradient-to-t from-[#0b0813] via-[#0b0813]/40 to-transparent"></div>
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-full font-mono text-[9px] font-bold tracking-widest uppercase border backdrop-blur-sm" style="background:${accent}2e;border-color:${accent}85;color:#fff;">${escapeHtml(col.tag)}</span>
-              ${col.count ? `<span class="font-mono text-[10px] text-zinc-200 bg-black/75 px-2 py-0.5 rounded-full border border-white/15">${col.count} FİLM</span>` : `<span class="font-mono text-[9px] text-fuchsia-300 bg-black/75 px-2 py-0.5 rounded-full border border-fuchsia-400/35">TMDB CANLI</span>`}
+              ${col.count ? `<span class="font-mono text-[10px] text-zinc-200 bg-black/75 px-2 py-0.5 rounded-full border border-white/15">${col.count} FİLM</span>` : `<span class="font-mono text-[9px] text-[#e2caa0] bg-black/75 px-2 py-0.5 rounded-full border border-[#c8a96e]/45">TMDB CANLI</span>`}
             </div>
           </div>
           <div class="p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <h3 class="font-display text-2xl text-white tracking-wider leading-tight truncate group-hover:text-fuchsia-200 transition-colors">${escapeHtml(col.name)}</h3>
+              <h3 class="font-display text-2xl text-white tracking-wider leading-tight truncate group-hover:text-zinc-200 transition-colors">${escapeHtml(col.name)}</h3>
               <p class="font-mono text-[10px] text-zinc-400 mt-0.5">Kronolojik sıra & izleme takibi →</p>
             </div>
-            <span class="w-8 h-8 rounded-full bg-white/[0.06] group-hover:bg-purple-600 border border-white/15 flex items-center justify-center text-xs text-white shrink-0 transition-colors">→</span>
+            <span class="w-8 h-8 rounded-full bg-white/[0.06] group-hover:bg-white/15 border border-white/15 flex items-center justify-center text-xs text-white shrink-0 transition-colors">→</span>
           </div>
         </article>`;
     }).join('');
@@ -1286,7 +1286,7 @@ function _renderSagaCollectionsGrid() {
           </div>
           <div class="min-w-0 flex-1">
             <span class="font-mono text-[9px] font-bold tracking-[0.2em] uppercase" style="color:${accent};">${escapeHtml(dir.tag)}</span>
-            <h3 class="font-editorial italic text-2xl text-white leading-tight truncate group-hover:text-fuchsia-200 transition-colors mt-0.5">${escapeHtml(dir.name)}</h3>
+            <h3 class="font-editorial italic text-2xl text-white leading-tight truncate group-hover:text-zinc-200 transition-colors mt-0.5">${escapeHtml(dir.name)}</h3>
             <p class="font-mono text-[10px] text-zinc-400 mt-1">Tüm filmografiyi TMDB’den aç →</p>
           </div>
         </article>`;
@@ -1324,7 +1324,7 @@ function _renderSagaCollectionsGrid() {
         </div>
         <div class="p-4 flex-1 flex flex-col justify-between">
           <div>
-            <h3 class="font-display text-2xl text-white tracking-wider leading-tight group-hover:text-fuchsia-200 transition-colors">${escapeHtml(saga.title)}</h3>
+            <h3 class="font-display text-2xl text-white tracking-wider leading-tight group-hover:text-zinc-200 transition-colors">${escapeHtml(saga.title)}</h3>
             <p class="text-xs text-zinc-400 mt-1 leading-relaxed line-clamp-2">${escapeHtml(saga.subtitle || '')}</p>
           </div>
           <div class="mt-4 pt-3 border-t border-white/10">
@@ -1444,7 +1444,7 @@ window._renderTmdbCollectionDetailBody = function(filterQ = '') {
               <span class="font-bold text-amber-300">%${pct}</span>
             </div>
             <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 transition-all duration-500" style="width:${pct}%;"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-[#c8a96e] transition-all duration-500" style="width:${pct}%;"></div>
             </div>
           </div>
           <div class="shrink-0">${ctaHtml}</div>
@@ -1460,9 +1460,9 @@ window._renderTmdbCollectionDetailBody = function(filterQ = '') {
         const stepNo = String(idx + 1).padStart(2, '0');
         const posterUrl = it.poster ? `${IMG_BASE}w185${it.poster}` : '';
         return `
-          <div onclick="openSagaEntryMovie(${it.id}, 'movie')" class="flex items-center gap-3.5 p-3 rounded-xl border transition-all cursor-pointer group ${it.watched ? 'bg-emerald-950/15 border-emerald-500/35 hover:border-emerald-400/70' : isNext ? 'bg-purple-950/25 border-fuchsia-400/60' : 'bg-white/[0.025] border-white/10 hover:border-white/30'}">
+          <div onclick="openSagaEntryMovie(${it.id}, 'movie')" class="flex items-center gap-3.5 p-3 rounded-xl border transition-all cursor-pointer group ${it.watched ? 'bg-emerald-950/15 border-emerald-500/35 hover:border-emerald-400/70' : isNext ? 'bg-zinc-900/25 border-[#c8a96e]/45' : 'bg-white/[0.025] border-white/10 hover:border-white/30'}">
             <div class="w-9 text-center shrink-0">
-              <span class="font-display text-3xl leading-none ${it.watched ? 'text-emerald-400' : isNext ? 'text-fuchsia-300' : 'text-zinc-500'}">${stepNo}</span>
+              <span class="font-display text-3xl leading-none ${it.watched ? 'text-emerald-400' : isNext ? 'text-[#e2caa0]' : 'text-zinc-500'}">${stepNo}</span>
             </div>
             ${posterUrl ? `<img src="${escapeAttr(posterUrl)}" alt="" class="w-12 h-18 rounded-md object-cover border border-white/15 shrink-0 shadow-md" loading="lazy" />` : `<div class="w-12 h-18 rounded-md bg-zinc-900 border border-white/10 shrink-0"></div>`}
             <div class="min-w-0 flex-1">
@@ -1470,9 +1470,9 @@ window._renderTmdbCollectionDetailBody = function(filterQ = '') {
                 ${it.year ? `<span class="font-mono text-[10px] text-zinc-400">${escapeHtml(it.year)}</span>` : ''}
                 ${it.rating ? `<span class="font-mono text-[10px] text-amber-300 font-bold">★ ${it.rating}</span>` : ''}
                 ${it.watched ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-300">✓ İZLENDİ</span>` : ''}
-                ${isNext ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/60 text-fuchsia-200">▶ SIRADAKİ</span>` : ''}
+                ${isNext ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">▶ SIRADAKİ</span>` : ''}
               </div>
-              <h4 class="font-display text-xl sm:text-2xl text-white tracking-wider leading-tight group-hover:text-fuchsia-200 transition-colors truncate">${escapeHtml(it.title)}</h4>
+              <h4 class="font-display text-xl sm:text-2xl text-white tracking-wider leading-tight group-hover:text-zinc-200 transition-colors truncate">${escapeHtml(it.title)}</h4>
               ${it.overview ? `<p class="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">${escapeHtml(it.overview)}</p>` : ''}
             </div>
             <span class="font-mono text-[11px] text-zinc-400 group-hover:text-white px-2.5 py-1.5 rounded border border-white/10 group-hover:border-white/35 shrink-0 hidden sm:inline">AÇ →</span>
@@ -1587,21 +1587,21 @@ window._renderTmdbDirectorDetailBody = function(filterQ = '') {
   const portrait = data.profile ? `${IMG_BASE}w185${data.profile}` : '';
 
   panel.innerHTML = `
-    <div class="relative p-6 sm:p-7 border-b border-white/10 shrink-0 bg-gradient-to-br from-purple-950/35 via-[#0e0a1a] to-[#08060e]">
+    <div class="relative p-6 sm:p-7 border-b border-white/10 shrink-0 bg-gradient-to-br from-zinc-900/35 via-[#0e0a1a] to-[#08060e]">
       <button onclick="closeBackdropModal('saga-detail-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9 z-20">✕</button>
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 pr-10">
-        ${portrait ? `<img src="${escapeAttr(portrait)}" alt="${escapeAttr(data.name)}" class="w-20 h-26 rounded-2xl object-cover border-2 border-purple-400/45 shadow-2xl shrink-0" />` : `<div class="w-20 h-26 rounded-2xl bg-zinc-900 border border-white/15 flex items-center justify-center text-3xl shrink-0">🎥</div>`}
+        ${portrait ? `<img src="${escapeAttr(portrait)}" alt="${escapeAttr(data.name)}" class="w-20 h-26 rounded-2xl object-cover border-2 border-[#c8a96e]/45 shadow-2xl shrink-0" />` : `<div class="w-20 h-26 rounded-2xl bg-zinc-900 border border-white/15 flex items-center justify-center text-3xl shrink-0">🎥</div>`}
         <div class="min-w-0 flex-1">
-          <span class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase">TMDB CANLI YÖNETMEN FİLMOGRAFİSİ · ${total} FİLM</span>
+          <span class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase">TMDB CANLI YÖNETMEN FİLMOGRAFİSİ · ${total} FİLM</span>
           <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none mt-1">${escapeHtml(data.name)}</h2>
           ${(data.birthday || data.birthplace) ? `<p class="font-mono text-[10px] text-zinc-400 mt-1.5">${data.birthday ? data.birthday : ''}${data.birthplace ? ' · ' + escapeHtml(data.birthplace) : ''}</p>` : ''}
           <div class="mt-3 max-w-md">
             <div class="flex items-center justify-between font-mono text-[10px] mb-1">
               <span class="text-zinc-200 font-bold">${watchedCount} / ${total} FİLM İZLENDİ</span>
-              <span class="text-fuchsia-300 font-bold">%${pct}</span>
+              <span class="text-[#e2caa0] font-bold">%${pct}</span>
             </div>
             <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500" style="width:${pct}%;"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-zinc-800/90 to-zinc-900/95" style="width:${pct}%;"></div>
             </div>
           </div>
         </div>
@@ -1614,21 +1614,21 @@ window._renderTmdbDirectorDetailBody = function(filterQ = '') {
         <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
       </div>
       <div class="flex gap-1 bg-black/55 p-1 rounded-xl border border-white/10 shrink-0">
-        <button type="button" onclick="setTmdbDirectorSort('rating')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] cursor-pointer ${_activeDirectorSort === 'rating' ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}">★ EN İYİLER</button>
-        <button type="button" onclick="setTmdbDirectorSort('chrono')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] cursor-pointer ${_activeDirectorSort === 'chrono' ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}">📅 KRONOLOJİK</button>
+        <button type="button" onclick="setTmdbDirectorSort('rating')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] cursor-pointer ${_activeDirectorSort === 'rating' ? 'bg-white text-black font-bold' : 'text-zinc-400 hover:text-white'}">★ EN İYİLER</button>
+        <button type="button" onclick="setTmdbDirectorSort('chrono')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] cursor-pointer ${_activeDirectorSort === 'chrono' ? 'bg-white text-black font-bold' : 'text-zinc-400 hover:text-white'}">📅 KRONOLOJİK</button>
       </div>
     </div>
 
     <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-5 bg-[#0b0813] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
       ${visible.length ? visible.map(f => `
-        <article onclick="openSagaEntryMovie(${f.id}, 'movie')" class="rounded-xl overflow-hidden border transition-all cursor-pointer group flex flex-col ${f.watched ? 'border-emerald-500/45 bg-emerald-950/15' : 'border-white/10 bg-white/[0.025] hover:border-purple-400/55'}">
+        <article onclick="openSagaEntryMovie(${f.id}, 'movie')" class="rounded-xl overflow-hidden border transition-all cursor-pointer group flex flex-col ${f.watched ? 'border-emerald-500/45 bg-emerald-950/15' : 'border-white/10 bg-white/[0.025] hover:border-[#c8a96e]/45'}">
           <div class="aspect-[2/3] relative bg-black overflow-hidden">
             <img src="${IMG_BASE}w342${escapeAttr(f.poster)}" alt="${escapeAttr(f.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             ${f.watched ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-emerald-500 text-black font-mono text-[9px] font-black">✓ İZLENDİ</span>` : ''}
             ${f.vote_average ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 border border-amber-400/40 font-mono text-[9px] font-bold text-amber-300">★ ${f.vote_average.toFixed(1)}</span>` : ''}
           </div>
           <div class="p-2.5">
-            <p class="text-xs font-semibold text-white truncate group-hover:text-fuchsia-200">${escapeHtml(f.title)}</p>
+            <p class="text-xs font-semibold text-white truncate group-hover:text-zinc-200">${escapeHtml(f.title)}</p>
             <p class="font-mono text-[9px] text-zinc-500 mt-0.5">${f.year || '—'}</p>
           </div>
         </article>`).join('') : `<p class="col-span-full text-center font-mono text-xs text-zinc-500 py-10">Bu aramayla eşleşen film yok.</p>`}
@@ -1691,9 +1691,9 @@ window.openSagaDetailModal = function(sagaId) {
         const stepNo = String(idx + 1).padStart(2, '0');
         const posterUrl = it.poster ? `${IMG_BASE}w185${it.poster}` : '';
         return `
-          <div onclick="openSagaEntryMovie(${it.id}, '${escapeAttr(it.type || 'movie')}')" class="flex items-center gap-3.5 p-3 rounded-xl border transition-all cursor-pointer group ${it.watched ? 'bg-emerald-950/15 border-emerald-500/35 hover:border-emerald-400/70' : isNext ? 'bg-purple-950/25 border-fuchsia-400/60 shadow-[0_0_24px_rgba(217,70,239,0.16)]' : 'bg-white/[0.025] border-white/10 hover:border-white/30'}">
+          <div onclick="openSagaEntryMovie(${it.id}, '${escapeAttr(it.type || 'movie')}')" class="flex items-center gap-3.5 p-3 rounded-xl border transition-all cursor-pointer group ${it.watched ? 'bg-emerald-950/15 border-emerald-500/35 hover:border-emerald-400/70' : isNext ? 'bg-zinc-900/25 border-[#c8a96e]/45 shadow-[0_0_24px_rgba(200,169,110,0.09)]' : 'bg-white/[0.025] border-white/10 hover:border-white/30'}">
             <div class="w-9 text-center shrink-0">
-              <span class="font-display text-3xl leading-none ${it.watched ? 'text-emerald-400' : isNext ? 'text-fuchsia-300' : 'text-zinc-500'}">${stepNo}</span>
+              <span class="font-display text-3xl leading-none ${it.watched ? 'text-emerald-400' : isNext ? 'text-[#e2caa0]' : 'text-zinc-500'}">${stepNo}</span>
             </div>
             ${posterUrl ? `<img src="${escapeAttr(posterUrl)}" alt="" class="w-12 h-18 rounded-md object-cover border border-white/15 shrink-0 shadow-md" loading="lazy" />` : `<div class="w-12 h-18 rounded-md bg-zinc-900 border border-white/10 shrink-0"></div>`}
             <div class="min-w-0 flex-1">
@@ -1701,9 +1701,9 @@ window.openSagaDetailModal = function(sagaId) {
                 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-zinc-300 uppercase">${it.type === 'tv' ? 'DİZİ / ANİME' : 'FİLM'}</span>
                 ${it.year ? `<span class="font-mono text-[10px] text-zinc-500">${escapeHtml(it.year)}</span>` : ''}
                 ${it.watched ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-300">✓ İZLENDİ</span>` : ''}
-                ${isNext ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/60 text-fuchsia-200 animate-pulse">▶ SIRADAKİ ADIM</span>` : ''}
+                ${isNext ? `<span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200 animate-pulse">▶ SIRADAKİ ADIM</span>` : ''}
               </div>
-              <h4 class="font-display text-xl sm:text-2xl text-white tracking-wider leading-tight group-hover:text-fuchsia-200 transition-colors truncate">${escapeHtml(it.title)}</h4>
+              <h4 class="font-display text-xl sm:text-2xl text-white tracking-wider leading-tight group-hover:text-zinc-200 transition-colors truncate">${escapeHtml(it.title)}</h4>
               ${it.note ? `<p class="font-mono text-[10px] text-zinc-400 mt-0.5 line-clamp-1">${escapeHtml(it.note)}</p>` : ''}
             </div>
             <span class="font-mono text-[11px] text-zinc-400 group-hover:text-white px-2.5 py-1.5 rounded border border-white/10 group-hover:border-white/35 shrink-0 hidden sm:inline">AÇ →</span>
@@ -1808,7 +1808,7 @@ window.openAdminCreateSagaModal = function() {
           <input type="text" id="sb-subtitle" placeholder="Kısa açıklama (Örn: Tüm sezon ve filmlerin kronolojik izleme rehberi)" class="kf-input text-xs" />
 
           <div class="p-3.5 rounded-xl bg-black/45 border border-white/10 space-y-2.5">
-            <p class="font-mono text-[10px] text-purple-300 tracking-widest uppercase">1. TMDB’DEN FİLM / ANİME / DİZİ EKLE</p>
+            <p class="font-mono text-[10px] text-[#e2caa0] tracking-widest uppercase">1. TMDB’DEN FİLM / ANİME / DİZİ EKLE</p>
             <div class="flex gap-2">
               <input type="text" id="sb-search" placeholder="Film veya dizi adı yaz... (Örn: Fate, JoJo, Dune)" class="kf-input text-xs flex-1" onkeydown="if(event.key==='Enter') sagaBuilderSearch()" />
               <button type="button" onclick="sagaBuilderSearch()" class="kf-btn kf-btn-ghost px-4 text-xs">ARA</button>
@@ -1922,7 +1922,7 @@ function _renderSagaBuilderList() {
   }
   box.innerHTML = _sagaBuilderItems.map((it, idx) => `
     <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-2.5">
-      <span class="font-display text-2xl text-purple-300 w-7 text-center shrink-0">${String(idx + 1).padStart(2, '0')}</span>
+      <span class="font-display text-2xl text-[#e2caa0] w-7 text-center shrink-0">${String(idx + 1).padStart(2, '0')}</span>
       ${it.poster ? `<img src="${IMG_BASE}w92${escapeAttr(it.poster)}" class="w-9 h-13 rounded object-cover shrink-0" />` : ''}
       <div class="min-w-0 flex-1 space-y-1">
         <p class="text-xs text-white font-semibold truncate">${escapeHtml(it.title)} <span class="font-mono text-[9px] text-zinc-500">${it.year ? '(' + escapeHtml(it.year) + ')' : ''}</span></p>

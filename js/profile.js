@@ -33,9 +33,9 @@ function _canRevealSecretTrophy(ach, isMeProfile) {
 
 const PROFILE_RARITY_ORDER = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
 const PROFILE_TIER_META = {
-  mythic: ['MİTİK', 'text-fuchsia-300', 'bg-fuchsia-500/20 border-fuchsia-400/50'],
+  mythic: ['MİTİK', 'text-[#e2caa0]', 'bg-white/[0.08] border-[#c8a96e]/45'],
   legendary: ['EFSANEVİ', 'text-amber-300', 'bg-amber-500/20 border-amber-400/50'],
-  epic: ['EPİK', 'text-purple-300', 'bg-purple-500/20 border-purple-400/50'],
+  epic: ['EPİK', 'text-[#e2caa0]', 'bg-white/[0.08] border-[#c8a96e]/45'],
   rare: ['NADİR', 'text-sky-300', 'bg-sky-500/20 border-sky-400/50'],
   common: ['SIRADAN', 'text-zinc-300', 'bg-white/10 border-white/20']
 };
@@ -211,7 +211,7 @@ function _renderVipSpectrumHtml(isVip) {
     const del = (i * 0.05).toFixed(2);
     return `<span class="vip-spec-bar" style="animation-duration:${dur}s;animation-delay:${del}s;animation-play-state:paused;"></span>`;
   }).join('');
-  return `<div id="pm-vip-spec" class="mt-2.5 pt-2 border-t border-fuchsia-500/20 flex items-end justify-between gap-1 h-6">${bars}</div>`;
+  return `<div id="pm-vip-spec" class="mt-2.5 pt-2 border-t border-white/15 flex items-end justify-between gap-1 h-6">${bars}</div>`;
 }
 
 function setupProfileMusic(musicUrl, musicTitle, isVip = false) {
@@ -539,7 +539,7 @@ function setProfileMusicVolume(val) {
    LOAD PROFILE FROM URL (?u=username)
    ========================================================================== */
 
-function bootProfilePage() {
+async function bootProfilePage() {
   try { sessionStorage.setItem('kadavra_session_entered', '1'); } catch (e) {}
   const params = new URLSearchParams(window.location.search);
   const requested = (params.get('u') || '').trim();
@@ -552,7 +552,13 @@ function bootProfilePage() {
   }
 
   targetSafeNick = toSafeNick(targetNick);
-  document.title = `${targetNick} | Kadavraflix Profil`;
+  if (typeof resolveAccountKeyByNick === 'function') {
+    try {
+      const resolved = await resolveAccountKeyByNick(targetNick);
+      if (resolved && resolved.key) targetSafeNick = resolved.key;
+    } catch (e) {}
+  }
+  document.title = `${getDisplayNick(targetSafeNick) || targetNick} | Kadavraflix Profil`;
 
   // Load viewer's own unlocked achievements live so secret trophies on other profiles NEVER spoil!
   _viewerAchievementsMap = {};
@@ -631,7 +637,9 @@ function renderProfileUI(data, isMe) {
     memBox.innerHTML = '';
   }
 
-  document.getElementById('up-name').textContent = targetNick;
+  const shownNick = (data && data.displayNick) || (typeof getDisplayNick === 'function' ? getDisplayNick(targetSafeNick) : '') || targetNick;
+  document.title = `${shownNick} | Kadavraflix Profil`;
+  document.getElementById('up-name').textContent = shownNick;
   const nameEl = document.getElementById('up-name');
   if (nameEl) {
     nameEl.className = 'font-display text-5xl md:text-7xl text-white tracking-wider uppercase leading-none break-words';
@@ -823,7 +831,7 @@ function renderProfileUI(data, isMe) {
 
   if (isMe) {
     actionsDiv.innerHTML = `
-      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn px-4 py-2.5 text-base bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white hover:brightness-110 shadow-[0_0_20px_rgba(217,70,239,0.45)]">✨ 2026 WRAPPED</button>
+      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn px-4 py-2.5 text-base bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 text-white hover:brightness-110 shadow-[0_0_20px_rgba(200,169,110,0.25)]">✨ 2026 WRAPPED</button>
       <button onclick="openProfileSettings()" class="kf-btn kf-btn-white px-5 py-2.5 text-lg">PROFİLİ DÜZENLE</button>
     `;
   } else if (myUser) {
@@ -834,8 +842,8 @@ function renderProfileUI(data, isMe) {
       </button>
       <button onclick="giveProfileSuku()" class="kf-btn kf-btn-outline-accent px-4 py-2.5 text-base">ŞUKULA</button>
       <button onclick="openTipModal('${escapeAttr(targetNick)}')" class="kf-btn px-3.5 py-2.5 text-sm bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-black border border-amber-400/50">⚡ BAHŞİŞ</button>
-      <button onclick="openGiftCosmeticModal('${escapeAttr(targetNick)}')" class="kf-btn px-3.5 py-2.5 text-sm bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/50">🎁 HEDİYE</button>
-      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn kf-btn-ghost px-3.5 py-2.5 text-sm !border-purple-400/45 text-purple-200">✨ 2026</button>
+      <button onclick="openGiftCosmeticModal('${escapeAttr(targetNick)}')" class="kf-btn px-3.5 py-2.5 text-sm bg-white/[0.08] hover:bg-white/15 text-zinc-200 border border-[#c8a96e]/45">🎁 HEDİYE</button>
+      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn kf-btn-ghost px-3.5 py-2.5 text-sm !border-[#c8a96e]/45 text-zinc-200">✨ 2026</button>
     `;
   } else {
     actionsDiv.innerHTML = `<a href="index.html" class="kf-btn kf-btn-primary px-5 py-2.5 text-lg">GİRİŞ YAP</a>`;
@@ -1264,7 +1272,7 @@ function openProfileTrophiesModal() {
   const ptmInp = document.getElementById('ptm-search-input');
   if (ptmInp) ptmInp.value = '';
   const titleEl = document.getElementById('ptm-title');
-  if (titleEl) titleEl.innerHTML = `🏆 ${escapeHtml(targetNick.toUpperCase())} <span class="text-purple-400">KUPALARI</span>`;
+  if (titleEl) titleEl.innerHTML = `🏆 ${escapeHtml(targetNick.toUpperCase())} <span class="text-[#e2caa0]">KUPALARI</span>`;
   renderProfileTrophiesModal();
   openBackdropModal('profile-trophies-modal');
 }
@@ -1295,7 +1303,7 @@ function renderProfileTrophiesModal() {
     return `
       <button type="button" onclick="setProfileTrophyCat('${c.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] sm:text-[11px] border transition-colors ${
         active
-          ? 'bg-purple-600/35 border-purple-400 text-white font-bold shadow-[0_0_16px_rgba(147,51,234,0.3)]'
+          ? 'bg-white/[0.08] border-[#c8a96e]/45 text-white font-bold shadow-[0_0_16px_rgba(200,169,110,0.17)]'
           : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'
       }">${c.label} <span class="opacity-75">(${catUnlocked}/${catList.length})</span></button>
     `;
@@ -1346,15 +1354,15 @@ function renderProfileTrophiesModal() {
       <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
         isUnlocked
           ? `bg-[#120b1f] trophy-${a.tier}`
-          : (isSecretLocked ? 'bg-black/55 border-purple-500/20 opacity-75' : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]')
+          : (isSecretLocked ? 'bg-black/55 border-white/15 opacity-75' : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]')
       }">
         <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${shownIcon}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}${isSecretSpoilerShield ? ' <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-300 align-middle">GİZLİ</span>' : ''}</h4>
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}${isSecretSpoilerShield ? ' <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-white/[0.08] text-[#e2caa0] align-middle">GİZLİ</span>' : ''}</h4>
             <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLbl}</span>
           </div>
-          <p class="text-[11px] ${(isSecretSpoilerShield || isSecretLocked) ? 'text-purple-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
+          <p class="text-[11px] ${(isSecretSpoilerShield || isSecretLocked) ? 'text-zinc-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
           <p class="font-mono text-[9px] mt-2 ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (isSecretLocked ? '🕵️ GİZLİ KEŞİF' : 'HENÜZ AÇILMADI')}</p>
         </div>
       </div>

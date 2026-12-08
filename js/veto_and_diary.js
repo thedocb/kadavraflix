@@ -27,7 +27,7 @@ function _ensureVetoModalDom() {
   el.className = 'kf-modal-backdrop z-[5560] hidden';
   el.onclick = (e) => { if (e.target === el) closeVetoDrawModal(); };
   el.innerHTML = `
-    <div class="kf-modal-panel w-full max-w-4xl mx-4 p-5 md:p-7 max-h-[90vh] flex flex-col border-fuchsia-500/35 overflow-hidden">
+    <div class="kf-modal-panel w-full max-w-4xl mx-4 p-5 md:p-7 max-h-[90vh] flex flex-col border-white/15 overflow-hidden">
       <button onclick="closeVetoDrawModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9 z-20">✕</button>
       <div id="veto-modal-body" class="flex-1 min-h-0 flex flex-col overflow-hidden"></div>
     </div>`;
@@ -63,7 +63,7 @@ function _renderVetoLobby() {
   if (!body) return;
   body.innerHTML = `
     <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
-      <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">2–8 KİŞİLİK KARAR MEKANİZMASI · ADAY AT · VETO ET · SEANS AÇ</p>
+      <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">2–8 KİŞİLİK KARAR MEKANİZMASI · ADAY AT · VETO ET · SEANS AÇ</p>
       <h2 class="font-editorial italic text-4xl text-white leading-none">Ortak Film Çekilişi</h2>
     </div>
 
@@ -77,7 +77,7 @@ function _renderVetoLobby() {
 
     <div class="grid grid-cols-3 gap-2 mb-4 shrink-0 text-center">
       <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-        <p class="font-mono text-[10px] font-bold text-purple-300">1. ADAYLAR</p>
+        <p class="font-mono text-[10px] font-bold text-[#e2caa0]">1. ADAYLAR</p>
         <p class="text-[11px] text-zinc-400 mt-0.5">Herkes 2 film önerir</p>
       </div>
       <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
@@ -126,11 +126,11 @@ function _renderVetoLobby() {
       const mCount = r.members ? Object.keys(r.members).length : 0;
       const cCount = r.candidates ? Object.keys(r.candidates).length : 0;
       return `
-        <div class="kf-surface p-3.5 flex items-center justify-between gap-3 hover:border-fuchsia-400/50 transition-colors">
+        <div class="kf-surface p-3.5 flex items-center justify-between gap-3 hover:border-[#c8a96e]/45 transition-colors">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-display text-2xl text-white tracking-wider leading-none">${escapeHtml(r.code)}</span>
-              <span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-purple-600/25 border border-purple-400/40 text-purple-200">${phaseLbl[r.phase] || 'AKTİF'}</span>
+              <span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">${phaseLbl[r.phase] || 'AKTİF'}</span>
             </div>
             <p class="font-mono text-[10px] text-zinc-400 mt-1">Kurucu: <strong class="text-zinc-200">${escapeHtml(r.host || '?')}</strong> · 👥 ${mCount} üye · 🎬 ${cCount} aday${r.winner ? ` · 🏆 ${escapeHtml(r.winner.title)}` : ''}</p>
           </div>
@@ -210,15 +210,15 @@ function _renderVetoRoomUI(room) {
   const phase = room.phase || 'nominate';
 
   const stepCls = (p) => phase === p
-    ? 'bg-fuchsia-600/30 border-fuchsia-400 text-white font-bold'
+    ? 'bg-white/[0.08] border-[#c8a96e]/45 text-white font-bold'
     : 'bg-white/[0.03] border-white/10 text-zinc-500';
 
   let phaseActionHtml = '';
   if (phase === 'nominate') {
     phaseActionHtml = `
-      <div class="p-3.5 rounded-xl bg-black/45 border border-purple-500/25 space-y-2.5 mb-4 shrink-0">
+      <div class="p-3.5 rounded-xl bg-black/45 border border-white/15 space-y-2.5 mb-4 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="font-mono text-[10px] text-purple-300 tracking-widest uppercase">ADAY EKLE (HAKKIN: ${Math.max(0, 2 - myNomsCount)} / 2)</p>
+          <p class="font-mono text-[10px] text-[#e2caa0] tracking-widest uppercase">ADAY EKLE (HAKKIN: ${Math.max(0, 2 - myNomsCount)} / 2)</p>
           ${isHost ? `
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="vetoSetPhase('veto')" ${candidates.length < 2 ? 'disabled' : ''} class="px-3 py-1 rounded font-mono text-[10px] font-bold bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white cursor-pointer">⚔️ VETO TURUNA GEÇ →</button>
@@ -251,13 +251,13 @@ function _renderVetoRoomUI(room) {
     const posterUrl = w.poster_path ? `${IMG_BASE}w342${w.poster_path}` : '';
     const wpCode = room.watchPartyCode || '';
     phaseActionHtml = `
-      <div class="p-5 rounded-2xl bg-gradient-to-br from-purple-950/60 via-[#120922] to-rose-950/45 border border-fuchsia-400/60 mb-4 shrink-0 shadow-[0_0_45px_rgba(217,70,239,0.25)]">
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-zinc-800/90 to-zinc-900/95 border border-[#c8a96e]/45 mb-4 shrink-0 shadow-[0_0_45px_rgba(200,169,110,0.14)]">
         <div class="flex flex-col sm:flex-row items-center gap-5">
-          ${posterUrl ? `<img src="${escapeAttr(posterUrl)}" class="w-28 h-42 rounded-xl object-cover border-2 border-fuchsia-400/70 shadow-2xl shrink-0" />` : ''}
+          ${posterUrl ? `<img src="${escapeAttr(posterUrl)}" class="w-28 h-42 rounded-xl object-cover border-2 border-[#c8a96e]/45 shadow-2xl shrink-0" />` : ''}
           <div class="min-w-0 flex-1 text-center sm:text-left">
             <p class="font-mono text-[10px] tracking-[0.34em] text-amber-300 font-bold uppercase mb-1">🏆 ÇEKİLİŞ KAZANANI · GECENİN FİLMİ</p>
             <h3 class="font-display text-4xl sm:text-5xl text-white tracking-wider leading-none">${escapeHtml(w.title)}</h3>
-            <p class="font-mono text-xs text-zinc-300 mt-1.5">${w.year ? escapeHtml(w.year) + ' · ' : ''}${w.media_type === 'tv' ? 'DİZİ' : 'FİLM'} · Öneren: <strong class="text-fuchsia-300">${escapeHtml(w.addedBy || '')}</strong></p>
+            <p class="font-mono text-xs text-zinc-300 mt-1.5">${w.year ? escapeHtml(w.year) + ' · ' : ''}${w.media_type === 'tv' ? 'DİZİ' : 'FİLM'} · Öneren: <strong class="text-[#e2caa0]">${escapeHtml(w.addedBy || '')}</strong></p>
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-4">
               ${wpCode
                 ? `<button type="button" onclick="closeVetoDrawModal(); enterWatchPartyRoom('${escapeAttr(wpCode)}')" class="kf-btn kf-btn-primary px-5 py-2.5 text-base animate-pulse">🍿 SEANS ODASINA KATIL (${escapeHtml(wpCode)}) →</button>`
@@ -366,7 +366,7 @@ window.vetoSearchTmdb = async function() {
               <p class="font-mono text-[9px] text-zinc-400">${it.media_type === 'tv' ? 'DİZİ' : 'FİLM'}${yr ? ' · ' + yr : ''}${it.vote_average ? ' · ★' + it.vote_average.toFixed(1) : ''}</p>
             </div>
           </div>
-          <button type="button" onclick="vetoAddCandidate(${idx})" class="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-mono text-[10px] font-bold shrink-0 cursor-pointer">+ ADAY AT</button>
+          <button type="button" onclick="vetoAddCandidate(${idx})" class="px-2.5 py-1 rounded bg-zinc-200 text-black hover:bg-white/15 text-white font-mono text-[10px] font-bold shrink-0 cursor-pointer">+ ADAY AT</button>
         </div>`;
     }).join('');
   } catch (e) {
@@ -464,9 +464,9 @@ window.spinVetoDrawWinner = function() {
   if (_vetoSpinTimer) clearInterval(_vetoSpinTimer);
   if (cards.length > 1) {
     _vetoSpinTimer = setInterval(() => {
-      cards.forEach(c => c.classList.remove('ring-2', 'ring-fuchsia-400', 'scale-[1.03]'));
+      cards.forEach(c => c.classList.remove('ring-2', 'ring-white/20', 'scale-[1.03]'));
       const cur = cards[step % cards.length];
-      if (cur) cur.classList.add('ring-2', 'ring-fuchsia-400', 'scale-[1.03]');
+      if (cur) cur.classList.add('ring-2', 'ring-white/20', 'scale-[1.03]');
       if (typeof playSfx === 'function') playSfx('tick', 0.45);
       step++;
       if (step >= 12) {
@@ -690,7 +690,7 @@ function _buildDiaryRowsHtml(entries, compact = false) {
     html += `
       <div class="mb-4 last:mb-0">
         <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2">
-          <span class="font-mono text-[10px] font-bold tracking-[0.26em] text-fuchsia-300 uppercase">${_formatDiaryMonthLabel(mk)}</span>
+          <span class="font-mono text-[10px] font-bold tracking-[0.26em] text-[#e2caa0] uppercase">${_formatDiaryMonthLabel(mk)}</span>
           <span class="font-mono text-[9px] text-zinc-500">${list.length} YAPIM</span>
         </div>
         <div class="space-y-2">
@@ -702,17 +702,17 @@ function _buildDiaryRowsHtml(entries, compact = false) {
               : `<span class="font-mono text-[9px] text-zinc-600">—</span>`;
             const epTag = (e.media_type === 'tv' && e.lastSeason) ? `S${e.lastSeason} B${e.lastEpisode || 1}` : (e.media_type === 'tv' ? 'DİZİ' : 'FİLM');
             return `
-              <div onclick="openMovieInHub('${escapeAttr(String(e.id))}', '${escapeAttr(e.media_type)}')" class="flex items-center gap-3 p-2 rounded-lg bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 hover:border-purple-400/40 transition-colors cursor-pointer group">
+              <div onclick="openMovieInHub('${escapeAttr(String(e.id))}', '${escapeAttr(e.media_type)}')" class="flex items-center gap-3 p-2 rounded-lg bg-white/[0.025] hover:bg-white/[0.06] border border-white/5 hover:border-[#c8a96e]/45 transition-colors cursor-pointer group">
                 <div class="w-8 text-center shrink-0">
                   <span class="font-display text-2xl text-zinc-300 leading-none block">${day}</span>
                 </div>
                 ${poster ? `<img src="${escapeAttr(poster)}" class="w-8 h-12 rounded object-cover border border-white/15 shrink-0" loading="lazy" />` : `<div class="w-8 h-12 rounded bg-zinc-900 border border-white/10 shrink-0"></div>`}
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs sm:text-sm font-semibold text-white truncate group-hover:text-fuchsia-200 transition-colors">${escapeHtml(e.title)}</p>
+                  <p class="text-xs sm:text-sm font-semibold text-white truncate group-hover:text-zinc-200 transition-colors">${escapeHtml(e.title)}</p>
                   <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                     <span class="font-mono text-[9px] px-1.5 py-0.2 rounded bg-white/5 text-zinc-400">${epTag}</span>
                     ${e.year ? `<span class="font-mono text-[9px] text-zinc-500">${escapeHtml(e.year)}</span>` : ''}
-                    ${e.reviewText ? `<span class="font-mono text-[9px] text-purple-300" title="İnceleme yazıldı">✍️ Notlu</span>` : ''}
+                    ${e.reviewText ? `<span class="font-mono text-[9px] text-[#e2caa0]" title="İnceleme yazıldı">✍️ Notlu</span>` : ''}
                   </div>
                   ${!compact && e.reviewText ? `<p class="text-[11px] text-zinc-400 italic line-clamp-2 mt-1">“${escapeHtml(e.reviewText)}”</p>` : ''}
                 </div>
@@ -732,10 +732,10 @@ window.openWatchDiaryModal = function() {
     el.className = 'kf-modal-backdrop z-[4850] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('watch-diary-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-7 max-h-[88vh] flex flex-col border-purple-500/35">
+      <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-7 max-h-[88vh] flex flex-col border-white/15">
         <button onclick="closeBackdropModal('watch-diary-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
-          <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KRONOLOJİK SİNEMA TAKVİMİ</p>
+          <p class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase mb-1">KRONOLOJİK SİNEMA TAKVİMİ</p>
           <h2 id="wd-modal-title" class="font-editorial italic text-4xl text-white leading-none">İzleme Günlüğü</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4 shrink-0">
@@ -754,7 +754,7 @@ window.openWatchDiaryModal = function() {
   }
 
   const titleEl = document.getElementById('wd-modal-title');
-  if (titleEl) titleEl.innerHTML = `📝 ${escapeHtml(_watchDiaryOwnerNick.toUpperCase())} <span class="text-purple-400">GÜNLÜĞÜ</span>`;
+  if (titleEl) titleEl.innerHTML = `📝 ${escapeHtml(_watchDiaryOwnerNick.toUpperCase())} <span class="text-[#e2caa0]">GÜNLÜĞÜ</span>`;
 
   const months = Array.from(new Set(_watchDiaryEntries.map(e => _formatDiaryMonthKey(e.ts))));
   const mSel = document.getElementById('wd-month-select');

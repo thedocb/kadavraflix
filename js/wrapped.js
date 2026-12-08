@@ -561,7 +561,7 @@ async function _computeWrapped2026Stats(targetNick) {
   const hasActiveKarma = !!userData.infiniteKarma || karmaNum > 0;
 
   const result = {
-    nick: targetNick,
+    nick: (userData && userData.displayNick) || (typeof getDisplayNick === 'function' ? getDisplayNick(safeNick) : '') || targetNick,
     safeNick,
     pp: userData.pp || '',
     isVip: vip.isVip,

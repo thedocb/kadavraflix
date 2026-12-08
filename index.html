@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w28" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w28" />
+  <link rel="stylesheet" href="css/style.css?v=2026w29" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w29" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -341,7 +341,7 @@
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               <span>OYNAT</span>
             </button>
-            <button id="hero-info" class="kf-btn kf-btn-ghost px-6 py-3.5 text-xl md:text-2xl !border-white/25 hover:!border-purple-400">
+            <button id="hero-info" class="kf-btn kf-btn-ghost px-6 py-3.5 text-xl md:text-2xl !border-white/25 hover:!border-[#c8a96e]/45">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
               <span>DOSYAYI AÇ</span>
             </button>
@@ -892,7 +892,7 @@
     <div class="kf-modal-panel w-full max-w-2xl mx-4 p-7 md:p-9 max-h-[85vh] flex flex-col border-red-900/50">
       <button onclick="closeObserverModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
       <div class="flex items-center gap-3.5 border-b border-white/10 pb-4 mb-5 pr-10">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-600/25 to-purple-700/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0 shadow-[0_0_24px_rgba(225,29,72,0.22)]">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#c93b3b] to-[#991b1b] border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0 shadow-[0_0_24px_rgba(225,29,72,0.22)]">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </div>
         <div>
@@ -1016,7 +1016,7 @@
             </select>
           </div>
 
-          <div id="vip-settings-container" class="hidden rounded-xl border border-white/15 bg-fuchsia-950/20 p-4 space-y-3">
+          <div id="vip-settings-container" class="hidden rounded-xl border border-white/15 bg-zinc-900/20 p-4 space-y-3">
             <p class="text-[10px] text-[#e2caa0] font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP KİMLİK ÖZELLEŞTİRME</p>
             <div class="flex gap-2">
               <input type="text" id="vip-prefix-input" placeholder="İKON (💎)" class="kf-input w-1/3 text-xs" />
@@ -1152,13 +1152,17 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button onclick="adminSetInfiniteKarma()" class="kf-btn py-2 text-sm bg-amber-400 text-black hover:bg-amber-300">∞ SONSUZ KARMA</button>
-                <button onclick="adminToggleVipGrant(true)" class="kf-btn py-2 text-sm bg-zinc-700 text-white hover:bg-fuchsia-500">💎 VIP VER</button>
+                <button onclick="adminToggleVipGrant(true)" class="kf-btn py-2 text-sm bg-zinc-700 text-white hover:bg-white/15">💎 VIP VER</button>
                 <button onclick="adminToggleVipGrant(false)" class="kf-btn kf-btn-ghost py-2 text-sm">VIP AL</button>
               </div>
               <div class="border-t border-white/10 pt-3.5 flex gap-2">
                 <input type="text" id="admin-custom-role" placeholder="ÖZEL UNVAN (Örn: Godfather)" class="kf-input text-xs flex-1" />
                 <button onclick="adminSetCustomRole()" class="kf-btn kf-btn-white px-4 text-base">VER</button>
                 <button onclick="adminClearCustomRole()" class="kf-btn kf-btn-ghost px-3 text-xs text-zinc-400">SÖK</button>
+              </div>
+              <div class="border-t border-white/10 pt-3.5 flex gap-2">
+                <input type="text" id="admin-new-nick" maxlength="18" placeholder="YENİ KOD ADI / NİCK (Ücretsiz Admin Müdahalesi)" class="kf-input text-xs flex-1" />
+                <button onclick="adminChangeUserNick()" class="kf-btn kf-btn-ghost px-3.5 text-xs text-[#e2caa0] !border-[#c8a96e]/45 hover:!bg-[#c8a96e]/15">✏️ NİCK DEĞİŞTİR</button>
               </div>
             </div>
 
@@ -1288,7 +1292,7 @@
   <div id="karma-market-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeKarmaMarket()">
     <div class="kf-modal-panel w-full max-w-6xl mx-4 p-0 max-h-[91vh] flex flex-col overflow-hidden border-white/25">
       <!-- Lüks Üst Başlık & Cüzdan Kapsülü -->
-      <div class="px-6 sm:px-8 pt-6 pb-5 border-b border-white/[0.08] bg-gradient-to-b from-purple-950/30 via-transparent to-transparent shrink-0 relative">
+      <div class="px-6 sm:px-8 pt-6 pb-5 border-b border-white/[0.08] bg-gradient-to-b from-zinc-900/30 via-transparent to-transparent shrink-0 relative">
         <button onclick="closeKarmaMarket()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9 z-20">✕</button>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pr-11">
           <div>
@@ -1296,7 +1300,7 @@
             <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Kara Borsa</h2>
             <p class="font-mono text-[10px] text-zinc-400 tracking-wider mt-1.5">TEMALAR · ÇERÇEVELER · GİRİŞ ŞOVLARI · AURALAR · MÜHÜRLER</p>
           </div>
-          <div class="rounded-2xl px-5 py-2.5 bg-gradient-to-r from-amber-500/12 via-black/70 to-purple-950/40 border border-amber-400/35 flex items-center gap-3.5 self-start sm:self-auto shadow-[0_12px_32px_-16px_rgba(245,158,11,0.4)]">
+          <div class="rounded-2xl px-5 py-2.5 bg-gradient-to-r from-amber-500/12 via-black/70 to-zinc-900/40 border border-amber-400/35 flex items-center gap-3.5 self-start sm:self-auto shadow-[0_12px_32px_-16px_rgba(245,158,11,0.4)]">
             <span class="text-xl">⚡</span>
             <div>
               <span class="font-mono text-[9px] tracking-[0.26em] text-amber-300/80 uppercase block leading-none">CÜZDAN BAKİYESİ</span>
@@ -1315,6 +1319,7 @@
           <button onclick="switchMarketTab('badges')" id="market-tab-badges" class="market-tab kf-market-pill">🏷️ Mühürler</button>
           <button onclick="switchMarketTab('chatBubbles')" id="market-tab-chatBubbles" class="market-tab kf-market-pill">💬 Balonlar</button>
           <button onclick="switchMarketTab('top3')" id="market-tab-top3" class="market-tab kf-market-pill is-baron">👑 Top 3 Baronlar</button>
+          <button onclick="openNickChangeModal()" class="kf-market-pill !border-[#c8a96e]/50 !text-[#e2caa0] hover:!bg-[#c8a96e]/20">🪪 Kod Adı Değiştir (75K ⚡)</button>
         </div>
 
         <!-- Arama & Segmente Filtre Çubuğu -->
@@ -1326,7 +1331,7 @@
           <div class="flex items-center justify-between sm:justify-end gap-2.5">
             <span id="market-item-count" class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase">0 PARÇA</span>
             <div class="flex gap-1 bg-black/55 p-1 rounded-xl border border-white/10 shrink-0">
-              <button type="button" onclick="setMarketFilter('all')" id="mf-btn-all" class="mf-filter-btn px-3 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer">TÜMÜ</button>
+              <button type="button" onclick="setMarketFilter('all')" id="mf-btn-all" class="mf-filter-btn px-3 py-1 rounded-lg font-mono text-[10px] bg-white text-black font-bold cursor-pointer">TÜMÜ</button>
               <button type="button" onclick="setMarketFilter('affordable')" id="mf-btn-affordable" class="mf-filter-btn px-3 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer">ALABİLİRİM</button>
               <button type="button" onclick="setMarketFilter('owned')" id="mf-btn-owned" class="mf-filter-btn px-3 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer">SAHİBİM</button>
             </div>
@@ -1453,7 +1458,7 @@
       </div>
       <div id="leaderboard-list" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1"></div>
       <div class="pt-4 mt-4 border-t border-white/10 flex justify-center shrink-0">
-        <button onclick="closeLeaderboard(); openKarmaMarket('top3')" class="kf-btn w-full py-2.5 text-lg bg-gradient-to-r from-amber-500/15 via-fuchsia-500/15 to-amber-500/15 hover:from-amber-400 hover:to-amber-400 text-amber-200 hover:text-black border border-amber-500/40">🏆 TOP 3 BARONLAR ÖDÜLLERİNİ GÖR →</button>
+        <button onclick="closeLeaderboard(); openKarmaMarket('top3')" class="kf-btn w-full py-2.5 text-lg bg-gradient-to-r from-amber-500/15 via-[#c8a96e]/15 to-amber-500/15 hover:from-amber-400 hover:to-amber-400 text-amber-200 hover:text-black border border-amber-500/40">🏆 TOP 3 BARONLAR ÖDÜLLERİNİ GÖR →</button>
       </div>
     </div>
   </div>
@@ -1468,7 +1473,7 @@
         <p class="font-mono text-[10px] tracking-[0.32em] text-amber-400 uppercase mb-1">YERALTI CÜZDAN KAYITLARI</p>
         <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none">Hesap Dökümü</h2>
       </div>
-      <div class="bg-gradient-to-r from-amber-950/35 via-black/65 to-purple-950/30 border border-amber-500/35 rounded-xl p-4 mb-4 flex items-center justify-between shrink-0">
+      <div class="bg-gradient-to-r from-amber-950/35 via-black/65 to-zinc-900/30 border border-amber-500/35 rounded-xl p-4 mb-4 flex items-center justify-between shrink-0">
         <div>
           <span class="font-mono text-[10px] tracking-widest text-amber-300/80 uppercase block">GÜNCEL BAKİYE</span>
           <span class="font-mono text-[10px] text-zinc-500">Sezon Aktif Karma</span>
@@ -1481,7 +1486,7 @@
           <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none">🔍</span>
         </div>
         <div class="flex gap-1 bg-black/55 p-1 rounded-xl border border-white/10 shrink-0">
-          <button type="button" id="kh-filter-all" onclick="setKarmaHistoryFilter('all')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer">TÜMÜ</button>
+          <button type="button" id="kh-filter-all" onclick="setKarmaHistoryFilter('all')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] bg-white text-black font-bold cursor-pointer">TÜMÜ</button>
           <button type="button" id="kh-filter-in" onclick="setKarmaHistoryFilter('in')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-emerald-300 cursor-pointer">+GİRİŞ</button>
           <button type="button" id="kh-filter-out" onclick="setKarmaHistoryFilter('out')" class="px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-rose-300 cursor-pointer">-ÇIKIŞ</button>
         </div>
@@ -1653,7 +1658,7 @@
       </button>
 
       <!-- KADAVRAFLIX SYNC EKLENTİSİ İNDİRME & 30 SANİYELİK KURULUM REHBERİ -->
-      <div class="rounded-xl p-3.5 sm:p-4 mb-4 bg-gradient-to-br from-purple-950/60 via-[#120a24] to-fuchsia-950/35 border border-white/15 shrink-0">
+      <div class="rounded-xl p-3.5 sm:p-4 mb-4 bg-gradient-to-br from-zinc-800/90 to-zinc-900/95 border border-white/15 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xl">🧩</span>
@@ -1706,7 +1711,7 @@
     <!-- Sol/Üst: Senkron Video & Kontrol Şeridi -->
     <div class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-black">
       <!-- Üst Oda HUD Barı -->
-      <div class="px-3 sm:px-4 py-2.5 bg-[#0a0714]/95 border-b border-white/15 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+      <div class="px-3 sm:px-4 py-2.5 bg-[#0b0b0f]/95 border-b border-white/15 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
         <div class="flex items-center gap-2 min-w-0">
           <button onclick="leaveWatchParty()" class="kf-btn kf-btn-outline-accent px-3 py-1.5 text-sm shrink-0">← ODADAN ÇIK</button>
           <div class="min-w-0">
@@ -1719,6 +1724,11 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
+          <div id="wp-ep-switcher" class="hidden inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white/[0.04] border border-white/15">
+            <button type="button" id="wp-ep-prev-btn" onclick="wpStepEpisode(-1)" class="px-1.5 py-0.5 rounded hover:bg-white/10 font-mono text-[10px] text-zinc-200 cursor-pointer" title="Önceki Bölüm (Oda Sahibi)">⏮️</button>
+            <span id="wp-ep-label" class="font-mono text-[10px] font-bold text-[#e2caa0] px-1">S1 B1</span>
+            <button type="button" id="wp-ep-next-btn" onclick="wpStepEpisode(1)" class="px-1.5 py-0.5 rounded hover:bg-white/10 font-mono text-[10px] text-zinc-200 cursor-pointer" title="Sonraki Bölüm (Oda Sahibi)">⏭️</button>
+          </div>
           <span id="wp-sync-timer" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-zinc-950/60 border border-white/25 text-zinc-200">00:00:00</span>
           <button onclick="wpToggleExtGuide()" id="wp-ext-status-btn" class="kf-btn px-3 py-1.5 text-xs sm:text-sm bg-zinc-700/25 hover:bg-zinc-700 text-zinc-100 border border-[#d4b06a]/45" title="Otomatik iframe senkron eklentisi durumu ve kurulum rehberi">🧩 EKLENTİ KUR</button>
           <button onclick="wpTriggerSyncStart()" id="wp-countdown-btn" class="kf-btn kf-btn-primary px-3 py-1.5 text-xs sm:text-sm" title="Eklentisiz/mobil kullanıcılar için 3-2-1 senkron geri sayım başlatır">▶ 3-2-1</button>
@@ -1729,7 +1739,7 @@
       </div>
 
       <!-- Oda İçi Hızlı Eklenti İndirme & Kurulum Rehberi Çekmecesi -->
-      <div id="wp-ext-guide-bar" class="hidden px-3 sm:px-4 py-3 bg-[#110a20] border-b border-white/15 shrink-0 z-30">
+      <div id="wp-ext-guide-bar" class="hidden px-3 sm:px-4 py-3 bg-[#121217] border-b border-white/15 shrink-0 z-30">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2">
             <span class="text-lg">🧩</span>
@@ -1759,7 +1769,7 @@
       </div>
 
       <!-- Canlı Tepki Barı -->
-      <div class="px-3 py-2 bg-[#080510] border-t border-white/15 flex items-center justify-between gap-2 shrink-0">
+      <div class="px-3 py-2 bg-[#0a0a0d] border-t border-white/15 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-1.5 overflow-x-auto">
           <span class="font-mono text-[9px] text-zinc-500 uppercase mr-1 hidden sm:inline">TEPKİ:</span>
           <button onclick="wpSendReaction('🔥')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">🔥</button>
@@ -1834,16 +1844,16 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w28"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w28"></script>
-  <script src="js/app.js?v=2026w28"></script>
-  <script src="js/wrapped.js?v=2026w28"></script>
-  <script src="js/features.js?v=2026w28"></script>
-  <script src="js/cinema_studio.js?v=2026w28"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w28"></script>
-  <script src="js/memes_and_qol.js?v=2026w28"></script>
-  <script src="js/veto_and_diary.js?v=2026w28"></script>
-  <script src="js/personality_quizzes_data.js?v=2026w28"></script>
-  <script src="js/personality_quizzes.js?v=2026w28"></script>
+  <script src="js/core.js?v=2026w29"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w29"></script>
+  <script src="js/app.js?v=2026w29"></script>
+  <script src="js/wrapped.js?v=2026w29"></script>
+  <script src="js/features.js?v=2026w29"></script>
+  <script src="js/cinema_studio.js?v=2026w29"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w29"></script>
+  <script src="js/memes_and_qol.js?v=2026w29"></script>
+  <script src="js/veto_and_diary.js?v=2026w29"></script>
+  <script src="js/personality_quizzes_data.js?v=2026w29"></script>
+  <script src="js/personality_quizzes.js?v=2026w29"></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ window.openClubHubModal = function() {
       <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-7 border-white/15">
         <button onclick="closeBackdropModal('club-hub-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-4 mb-5 pr-10">
-          <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">KADAVRAFLIX · OYUNLAR, SEÇKİLER & ETKİNLİKLER</p>
+          <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">KADAVRAFLIX · OYUNLAR, SEÇKİLER & ETKİNLİKLER</p>
           <h2 class="font-editorial italic text-4xl text-white leading-none">Etkinlik Merkezi</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -70,9 +70,9 @@ window.openClubHubModal = function() {
             <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-amber-300">KADAVRA ARENA</h3>
             <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">8'li haftalık film turnuvası ve +5.000 ⚡ şampiyon tahmini.</p>
           </button>
-          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openCuratedListsModal()" class="kf-surface p-4 text-left hover:border-purple-400/60 transition-all group cursor-pointer">
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openCuratedListsModal()" class="kf-surface p-4 text-left hover:border-[#c8a96e]/45 transition-all group cursor-pointer">
             <div class="text-2xl mb-2">📼</div>
-            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-purple-300">KULÜP SEÇKİLERİ</h3>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-[#e2caa0]">KULÜP SEÇKİLERİ</h3>
             <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">Letterboxd tarzı özel film listeleri kur ve keşfet.</p>
           </button>
           <button type="button" onclick="closeBackdropModal('club-hub-modal'); openMojaveCasino()" class="kf-surface p-4 text-left hover:border-amber-500/60 transition-all group cursor-pointer">
@@ -91,7 +91,7 @@ window.openClubHubModal = function() {
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openVetoDrawModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-rose-300">🎯 Ortak Çekiliş</button>
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openSagaCollectionsModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-amber-300">📚 Seri Koleksiyonları</button>
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openGraveyardModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-zinc-200">🪦 Mezarlık</button>
-            <button type="button" onclick="closeBackdropModal('club-hub-modal'); openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-fuchsia-300">💎 Kadavra VIP</button>
+            <button type="button" onclick="closeBackdropModal('club-hub-modal'); openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-[#e2caa0]">💎 Kadavra VIP</button>
             <button type="button" onclick="closeBackdropModal('club-hub-modal'); openGiftCosmeticModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-rose-300">🎁 Kozmetik Hediye Et</button>
           </div>
           <button type="button" onclick="closeBackdropModal('club-hub-modal'); openLeaderboard()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-amber-300">🏆 Baronlar Top 10</button>
@@ -372,7 +372,7 @@ async function _renderQuizSummary(score, karmaEarned, alreadyDone) {
   rows.sort((a, b) => (b.score - a.score) || ((a.ts || 0) - (b.ts || 0)));
 
   body.innerHTML = `
-    <div class="rounded-2xl p-6 text-center bg-gradient-to-br from-sky-950/60 via-[#0d0a1a] to-purple-950/50 border border-sky-400/45 space-y-2">
+    <div class="rounded-2xl p-6 text-center bg-gradient-to-br from-sky-950/60 via-[#0d0a1a] to-zinc-900/50 border border-sky-400/45 space-y-2">
       <div class="text-5xl">${score === 5 ? '🏆' : score >= 3 ? '🎬' : '🍿'}</div>
       <h3 class="font-display text-4xl text-white tracking-widest">${score} / 5 DOĞRU!</h3>
       <p class="font-mono text-xs text-sky-300">${
@@ -423,10 +423,10 @@ function _ensureRouletteModal() {
   el.className = 'kf-modal-backdrop z-[5450] hidden';
   el.onclick = (e) => { if (e.target === el) closeFilmRouletteModal(); };
   el.innerHTML = `
-    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-5 sm:p-7 max-h-[92dvh] flex flex-col border-fuchsia-500/45">
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-5 sm:p-7 max-h-[92dvh] flex flex-col border-white/15">
       <button onclick="closeFilmRouletteModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
       <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
-        <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">KARARSIZLIĞA SON · SİNEMATİK ÇARK</p>
+        <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">KARARSIZLIĞA SON · SİNEMATİK ÇARK</p>
         <h2 class="font-editorial italic text-4xl text-white leading-none">Film Ruleti</h2>
       </div>
       <div class="space-y-3 mb-4 shrink-0">
@@ -525,10 +525,10 @@ window.spinFilmRoulette = async function() {
       if (typeof playSfx === 'function') playSfx('tick', 0.45);
       if (stage) {
         stage.innerHTML = `
-          <div class="kf-surface p-5 flex items-center gap-5 roulette-spinning border-fuchsia-400/60">
+          <div class="kf-surface p-5 flex items-center gap-5 roulette-spinning border-[#c8a96e]/45">
             <img src="${IMG_BASE}w342${sample.poster_path}" class="w-24 sm:w-28 aspect-[2/3] rounded-lg object-cover border border-white/20 shrink-0" />
             <div class="min-w-0 flex-1">
-              <p class="font-mono text-[10px] text-fuchsia-300 tracking-widest">SEÇİLİYOR...</p>
+              <p class="font-mono text-[10px] text-[#e2caa0] tracking-widest">SEÇİLİYOR...</p>
               <h3 class="font-display text-3xl text-white tracking-wider truncate mt-1">${escapeHtml(sample.title)}</h3>
               <p class="font-mono text-xs text-amber-300 mt-1">★ ${(sample.vote_average || 0).toFixed(1)} · ${escapeHtml((sample.release_date || '').slice(0, 4))}</p>
             </div>
@@ -548,12 +548,12 @@ window.spinFilmRoulette = async function() {
     if (stage) {
       const yr = (winner.release_date || '').slice(0, 4) || '—';
       stage.innerHTML = `
-        <div class="kf-surface p-4 sm:p-5 border-fuchsia-400/70 bg-gradient-to-br from-purple-950/45 via-[#100a1d] to-rose-950/30 flex flex-col sm:flex-row gap-5">
-          <img src="${IMG_BASE}w342${winner.poster_path}" class="w-36 sm:w-40 mx-auto sm:mx-0 aspect-[2/3] rounded-xl object-cover border-2 border-fuchsia-400/60 shadow-[0_12px_36px_rgba(0,0,0,0.85)] shrink-0" />
+        <div class="kf-surface p-4 sm:p-5 border-[#c8a96e]/45 bg-gradient-to-br from-zinc-800/90 to-zinc-900/95 flex flex-col sm:flex-row gap-5">
+          <img src="${IMG_BASE}w342${winner.poster_path}" class="w-36 sm:w-40 mx-auto sm:mx-0 aspect-[2/3] rounded-xl object-cover border-2 border-[#c8a96e]/45 shadow-[0_12px_36px_rgba(0,0,0,0.85)] shrink-0" />
           <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="px-2 py-0.5 rounded bg-fuchsia-600/35 border border-fuchsia-400/60 font-mono text-[10px] font-bold text-fuchsia-200">🎯 RULET SEÇİMİ</span>
+                <span class="px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 font-mono text-[10px] font-bold text-zinc-200">🎯 RULET SEÇİMİ</span>
                 <span class="font-mono text-xs text-amber-300 font-bold">★ ${(winner.vote_average || 0).toFixed(1)}</span>
                 <span class="font-mono text-xs text-zinc-400">${escapeHtml(yr)}</span>
               </div>
@@ -564,7 +564,7 @@ window.spinFilmRoulette = async function() {
               <button type="button" onclick="closeFilmRouletteModal(); _featOpenMovie(${winner.id}, 'movie')" class="kf-btn kf-btn-primary py-2 text-sm">▶ DETAY / İZLE</button>
               <button type="button" onclick="rouletteStartWatchParty()" class="kf-btn py-2 text-sm bg-rose-600/30 hover:bg-rose-600 text-rose-100 border border-rose-400/50">🍿 BİRLİKTE İZLE</button>
               <button type="button" onclick="rouletteAddToWatchlist()" class="kf-btn kf-btn-ghost py-2 text-xs">+ LİSTEME EKLE</button>
-              <button type="button" onclick="spinFilmRoulette()" class="kf-btn kf-btn-ghost py-2 text-xs text-fuchsia-300">🎲 PAS GEÇ (TEKRAR)</button>
+              <button type="button" onclick="spinFilmRoulette()" class="kf-btn kf-btn-ghost py-2 text-xs text-[#e2caa0]">🎲 PAS GEÇ (TEKRAR)</button>
             </div>
           </div>
         </div>`;
@@ -731,7 +731,7 @@ function _renderArenaUI(arena) {
   if (arena.stage === 'finished' && arena.champion) {
     const wonPred = myPred && String(myPred.movieId) === String(arena.champion.id);
     topBanner = `
-      <div class="rounded-2xl p-5 bg-gradient-to-r from-amber-950/60 via-[#150d20] to-fuchsia-950/50 border border-amber-400/65 flex flex-col sm:flex-row items-center gap-5">
+      <div class="rounded-2xl p-5 bg-gradient-to-r from-amber-950/60 via-[#150d20] to-zinc-900/50 border border-amber-400/65 flex flex-col sm:flex-row items-center gap-5">
         <img src="${IMG_BASE}w342${arena.champion.poster_path}" class="w-28 aspect-[2/3] rounded-xl object-cover border-2 border-amber-400 shadow-[0_0_30px_rgba(250,204,21,0.45)] shrink-0" />
         <div class="flex-1 text-center sm:text-left space-y-1.5">
           <span class="font-mono text-[10px] tracking-[0.35em] text-amber-300 uppercase font-bold">🏆 HAFTANIN KADAVRA ARENA ŞAMPİYONU</span>
@@ -747,7 +747,7 @@ function _renderArenaUI(arena) {
   } else {
     const contenders = Array.isArray(arena.contenders) ? arena.contenders : [];
     topBanner = `
-      <div class="rounded-xl p-4 bg-gradient-to-r from-purple-950/50 via-[#120a22] to-amber-950/35 border border-amber-500/35 flex flex-wrap items-center justify-between gap-3">
+      <div class="rounded-xl p-4 bg-gradient-to-r from-zinc-900/50 via-[#120a22] to-amber-950/35 border border-amber-500/35 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="font-mono text-[10px] tracking-widest text-amber-300 font-bold">AKTİF AŞAMA: ${stageLabels[arena.stage] || ''}</span>
           <p class="text-xs text-zinc-300 mt-0.5">🔮 <strong>Şampiyon Tahmini (+5.000 ⚡):</strong> ${myPred ? `Seçimin: <strong class="text-amber-300">${escapeHtml(myPred.title)}</strong>` : 'Turnuvayı kimin kazanacağını seç!'}</p>
@@ -775,13 +775,13 @@ function _renderArenaUI(arena) {
 
     const sideHtml = (film, side, votes, pct, isVoted) => `
       <button type="button" onclick="arenaVoteMatch('${mKey}', '${side}')" class="flex-1 p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
-        isVoted ? 'border-amber-400 bg-amber-950/35 shadow-[0_0_20px_rgba(250,204,21,0.22)]' : 'border-white/10 bg-black/45 hover:border-purple-400/60'
+        isVoted ? 'border-amber-400 bg-amber-950/35 shadow-[0_0_20px_rgba(250,204,21,0.22)]' : 'border-white/10 bg-black/45 hover:border-[#c8a96e]/45'
       }">
         <img src="${IMG_BASE}w185${film.poster_path}" class="w-12 h-16 rounded object-cover border border-white/15 shrink-0" />
         <div class="min-w-0 flex-1">
           <p class="font-display text-lg text-white tracking-wider leading-tight truncate">${escapeHtml(film.title)}</p>
           <p class="font-mono text-[10px] text-zinc-400 mt-0.5">${escapeHtml(film.year || '')} · ★ ${(film.vote_average || 0).toFixed(1)}</p>
-          <p class="font-mono text-[10px] font-bold mt-1 ${isVoted ? 'text-amber-300' : 'text-fuchsia-300'}">${isVoted ? '✓ OYUN · ' : ''}${votes} PUAN (%${pct})</p>
+          <p class="font-mono text-[10px] font-bold mt-1 ${isVoted ? 'text-amber-300' : 'text-[#e2caa0]'}">${isVoted ? '✓ OYUN · ' : ''}${votes} PUAN (%${pct})</p>
         </div>
       </button>`;
 
@@ -793,7 +793,7 @@ function _renderArenaUI(arena) {
           ${sideHtml(m.b, 'b', vb, pctB, votedB)}
         </div>
         <div class="h-1.5 w-full rounded-full overflow-hidden flex bg-white/10">
-          <div class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-500" style="width:${pctA}%;"></div>
+          <div class="h-full bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 transition-all duration-500" style="width:${pctA}%;"></div>
           <div class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500" style="width:${pctB}%;"></div>
         </div>
       </div>`;
@@ -946,7 +946,7 @@ window.toggleReviewRepliesBox = function(movieId, revKey) {
           return `
             <div class="bg-black/45 border border-white/10 rounded-lg px-3 py-2">
               <div class="flex items-center justify-between gap-2 mb-0.5">
-                <button type="button" onclick="openProfilePage('${escapeAttr(rp.author || '')}')" class="font-display text-sm text-fuchsia-300 hover:underline tracking-wider">${escapeHtml(rp.author || 'Üye')}</button>
+                <button type="button" onclick="openProfilePage('${escapeAttr(rp.author || '')}')" class="font-display text-sm text-[#e2caa0] hover:underline tracking-wider">${escapeHtml(rp.author || 'Üye')}</button>
                 <div class="flex items-center gap-2">
                   <span class="font-mono text-[9px] text-zinc-500">${dt}</span>
                   ${canDel ? `<button type="button" onclick="deleteReviewReply('${movieId}', '${escapeAttr(revKey)}', '${escapeAttr(rp._k)}')" class="text-[10px] text-zinc-500 hover:text-red-400">✕</button>` : ''}
@@ -1017,7 +1017,7 @@ function _ensureTipAndGiftModals() {
         <div class="space-y-3">
           <div class="bg-black/50 border border-white/10 rounded-lg px-3.5 py-2.5 flex items-center justify-between font-mono text-xs">
             <span class="text-zinc-400">ALICI:</span>
-            <strong id="tip-target-display" class="text-fuchsia-300 text-sm">—</strong>
+            <strong id="tip-target-display" class="text-[#e2caa0] text-sm">—</strong>
           </div>
           <div class="grid grid-cols-5 gap-1.5">
             <button type="button" onclick="document.getElementById('tip-amount-inp').value=500" class="kf-btn kf-btn-ghost py-1.5 text-xs">500</button>
@@ -1042,10 +1042,10 @@ function _ensureTipAndGiftModals() {
     el.className = 'kf-modal-backdrop z-[5500] hidden';
     el.onclick = (e) => { if (e.target === el) closeGiftCosmeticModal(); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-fuchsia-500/35">
+      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-white/15">
         <button onclick="closeGiftCosmeticModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
-          <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KARA BORSA · DOSTUNA JEST YAP</p>
+          <p class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase mb-1">KARA BORSA · DOSTUNA JEST YAP</p>
           <h2 class="font-editorial italic text-3xl text-white leading-none">Kozmetik Hediye Et</h2>
         </div>
         <div class="space-y-3">
@@ -1250,18 +1250,18 @@ function _ensureCuratedListsModals() {
     el.className = 'kf-modal-backdrop z-[5450] hidden';
     el.onclick = (e) => { if (e.target === el) closeCuratedListsModal(); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-5xl mx-4 p-5 sm:p-7 max-h-[92dvh] flex flex-col border-purple-500/40">
+      <div class="kf-modal-panel w-full max-w-5xl mx-4 p-5 sm:p-7 max-h-[92dvh] flex flex-col border-white/15">
         <button onclick="closeCuratedListsModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
           <div>
-            <p class="font-mono text-[10px] tracking-[0.34em] text-purple-300 uppercase mb-1">LETTERBOXD TARZI KÜRATÖR VİTRİNİ</p>
+            <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">LETTERBOXD TARZI KÜRATÖR VİTRİNİ</p>
             <h2 class="font-editorial italic text-4xl text-white leading-none">Kulüp Seçkileri</h2>
           </div>
           <button type="button" onclick="openCreateListModal()" class="kf-btn kf-btn-primary px-4 py-2 text-sm">+ YENİ SEÇKİ OLUŞTUR</button>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 shrink-0">
           <div class="flex flex-wrap gap-1.5" id="curated-lists-tabs">
-            <button type="button" data-ltab="popular" onclick="setCuratedListsTab('popular')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-purple-600/35 border-purple-400 text-white font-bold">🔥 POPÜLER</button>
+            <button type="button" data-ltab="popular" onclick="setCuratedListsTab('popular')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.08] border-[#c8a96e]/45 text-white font-bold">🔥 POPÜLER</button>
             <button type="button" data-ltab="newest" onclick="setCuratedListsTab('newest')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">🆕 EN YENİLER</button>
             <button type="button" data-ltab="saved" onclick="setCuratedListsTab('saved')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">🔖 KAYDEDİLENLER</button>
             <button type="button" data-ltab="mine" onclick="setCuratedListsTab('mine')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400">📼 BENİM SEÇKİLERİM</button>
@@ -1283,10 +1283,10 @@ function _ensureCuratedListsModals() {
     el.className = 'kf-modal-backdrop z-[5520] hidden';
     el.onclick = (e) => { if (e.target === el) closeCreateListModal(); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 md:p-7 max-h-[92dvh] flex flex-col border-fuchsia-500/35">
+      <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 md:p-7 max-h-[92dvh] flex flex-col border-white/15">
         <button onclick="closeCreateListModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-3.5 mb-4 pr-10 shrink-0">
-          <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KİŞİSEL KÜRATÖR LİSTESİ</p>
+          <p class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase mb-1">KİŞİSEL KÜRATÖR LİSTESİ</p>
           <h2 class="font-editorial italic text-3xl text-white leading-none">Yeni Film Seçkisi</h2>
         </div>
         <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-3.5">
@@ -1299,7 +1299,7 @@ function _ensureCuratedListsModals() {
             `).join('')}
           </div>
           <div class="border-t border-white/10 pt-3">
-            <p class="font-mono text-[10px] text-fuchsia-300 uppercase mb-2">FİLM / DİZİ ARA VE SEÇKİYE EKLE (EN FAZLA 20)</p>
+            <p class="font-mono text-[10px] text-[#e2caa0] uppercase mb-2">FİLM / DİZİ ARA VE SEÇKİYE EKLE (EN FAZLA 20)</p>
             <div class="flex gap-2">
               <input type="text" id="cl-search-inp" placeholder="Film veya dizi adı yaz..." class="kf-input !py-2 !text-xs flex-1" onkeydown="if(event.key==='Enter') searchMoviesForCuratedList()" />
               <button type="button" onclick="searchMoviesForCuratedList()" class="kf-btn kf-btn-ghost px-4 text-xs">ARA</button>
@@ -1326,7 +1326,7 @@ function _ensureCuratedListsModals() {
     el.className = 'kf-modal-backdrop z-[5510] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('list-detail-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-4xl mx-4 p-6 max-h-[90dvh] flex flex-col border-purple-500/45">
+      <div class="kf-modal-panel w-full max-w-4xl mx-4 p-6 max-h-[90dvh] flex flex-col border-white/15">
         <button onclick="closeBackdropModal('list-detail-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
         <div id="list-detail-body" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-4"></div>
       </div>
@@ -1365,7 +1365,7 @@ window.setCuratedListsTab = function(tab) {
   document.querySelectorAll('#curated-lists-tabs button').forEach(b => {
     const act = b.dataset.ltab === tab;
     b.className = act
-      ? 'px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-purple-600/35 border-purple-400 text-white font-bold'
+      ? 'px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.08] border-[#c8a96e]/45 text-white font-bold'
       : 'px-3 py-1.5 rounded-lg font-mono text-[11px] border bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white';
   });
   _renderCuratedListsGrid();
@@ -1414,12 +1414,12 @@ function _renderCuratedListsGrid() {
     const mood = l.moodColor || '#a855f7';
 
     return `
-      <div onclick="viewCuratedListDetail('${escapeAttr(l.id)}')" class="kf-surface p-4 cursor-pointer hover:border-fuchsia-400/60 transition-all flex flex-col justify-between gap-3" style="border-top:3px solid ${escapeAttr(mood)};">
+      <div onclick="viewCuratedListDetail('${escapeAttr(l.id)}')" class="kf-surface p-4 cursor-pointer hover:border-[#c8a96e]/45 transition-all flex flex-col justify-between gap-3" style="border-top:3px solid ${escapeAttr(mood)};">
         <div>
           <div class="flex items-start justify-between gap-2 mb-2">
             <div class="min-w-0">
               <h3 class="font-display text-2xl text-white tracking-wider truncate leading-none">${escapeHtml(l.title)}</h3>
-              <p class="font-mono text-[10px] text-zinc-400 mt-1">KÜRATÖR: <span class="text-fuchsia-300">${escapeHtml(l.author || 'Anonim')}</span> · ${movies.length} YAPIM</p>
+              <p class="font-mono text-[10px] text-zinc-400 mt-1">KÜRATÖR: <span class="text-[#e2caa0]">${escapeHtml(l.author || 'Anonim')}</span> · ${movies.length} YAPIM</p>
             </div>
           </div>
           ${l.desc ? `<p class="text-xs text-zinc-300 line-clamp-2 mb-3">${escapeHtml(l.desc)}</p>` : ''}
@@ -1433,10 +1433,10 @@ function _renderCuratedListsGrid() {
         </div>
         <div class="flex items-center justify-between pt-2.5 border-t border-white/10 font-mono text-[10px]">
           <div class="flex items-center gap-2">
-            <button type="button" onclick="event.stopPropagation(); toggleCuratedListLike('${escapeAttr(l.id)}')" class="px-2 py-1 rounded border ${liked ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200' : 'bg-white/[0.03] border-white/10 text-zinc-300'}">👍 ${likesCnt}</button>
+            <button type="button" onclick="event.stopPropagation(); toggleCuratedListLike('${escapeAttr(l.id)}')" class="px-2 py-1 rounded border ${liked ? 'bg-white/[0.08] border-[#c8a96e]/45 text-zinc-200' : 'bg-white/[0.03] border-white/10 text-zinc-300'}">👍 ${likesCnt}</button>
             <button type="button" onclick="event.stopPropagation(); toggleCuratedListSave('${escapeAttr(l.id)}')" class="px-2 py-1 rounded border ${saved ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-white/[0.03] border-white/10 text-zinc-300'}">🔖 ${savesCnt}</button>
           </div>
-          <span class="text-purple-300">İNCELE →</span>
+          <span class="text-[#e2caa0]">İNCELE →</span>
         </div>
       </div>`;
   }).join('');
@@ -1514,7 +1514,7 @@ function _renderBuilderSelected() {
     return;
   }
   grid.innerHTML = _builderMovies.map(m => `
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-950/60 border border-purple-400/40 text-xs text-purple-100">
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900/60 border border-[#c8a96e]/45 text-xs text-zinc-200">
       <span>${escapeHtml(m.title)}</span>
       <button type="button" onclick="removeMovieFromCuratedBuilder(${m.id})" class="text-red-400 hover:text-white font-bold">✕</button>
     </span>`).join('');
@@ -1594,11 +1594,11 @@ window.viewCuratedListDetail = function(listId) {
 
     body.innerHTML = `
       <div class="border-b border-white/10 pb-4 pr-10">
-        <span class="font-mono text-[10px] tracking-widest uppercase px-2 py-0.5 rounded bg-purple-600/30 border border-purple-400/50 text-purple-200">📼 KÜRATÖR SEÇKİSİ · ${movies.length} YAPIM</span>
+        <span class="font-mono text-[10px] tracking-widest uppercase px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">📼 KÜRATÖR SEÇKİSİ · ${movies.length} YAPIM</span>
         <h3 class="font-display text-4xl text-white tracking-wider mt-2 leading-none">${escapeHtml(l.title)}</h3>
         ${l.desc ? `<p class="text-sm text-zinc-300 mt-1.5">${escapeHtml(l.desc)}</p>` : ''}
         <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-          <button type="button" onclick="openProfilePage('${escapeAttr(l.author || '')}')" class="font-mono text-xs text-fuchsia-300 hover:underline">👤 ${escapeHtml(l.author || 'Anonim')}</button>
+          <button type="button" onclick="openProfilePage('${escapeAttr(l.author || '')}')" class="font-mono text-xs text-[#e2caa0] hover:underline">👤 ${escapeHtml(l.author || 'Anonim')}</button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="toggleCuratedListLike('${escapeAttr(listId)}'); setTimeout(() => viewCuratedListDetail('${escapeAttr(listId)}'), 260)" class="kf-btn kf-btn-ghost px-3 py-1 text-xs">👍 ŞUKU (${likesCnt})</button>
             <button type="button" onclick="toggleCuratedListSave('${escapeAttr(listId)}'); setTimeout(() => viewCuratedListDetail('${escapeAttr(listId)}'), 260)" class="kf-btn kf-btn-ghost px-3 py-1 text-xs">🔖 KAYDET (${savesCnt})</button>
@@ -1608,7 +1608,7 @@ window.viewCuratedListDetail = function(listId) {
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
         ${movies.map(m => `
-          <div onclick="closeBackdropModal('list-detail-modal'); closeCuratedListsModal(); _featOpenMovie(${m.id}, '${escapeAttr(m.media_type || 'movie')}')" class="group cursor-pointer rounded-lg overflow-hidden border border-white/10 hover:border-fuchsia-400/70 bg-black">
+          <div onclick="closeBackdropModal('list-detail-modal'); closeCuratedListsModal(); _featOpenMovie(${m.id}, '${escapeAttr(m.media_type || 'movie')}')" class="group cursor-pointer rounded-lg overflow-hidden border border-white/10 hover:border-[#c8a96e]/45 bg-black">
             <img src="${IMG_BASE}w342${m.poster_path}" class="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform" />
             <div class="p-2">
               <p class="font-display text-sm text-white tracking-wider truncate leading-tight">${escapeHtml(m.title)}</p>
@@ -1639,10 +1639,10 @@ window.renderProfileCuratedLists = function(targetSafeNick) {
       const mCount = Object.keys(l.movies || {}).length;
       const likes = Object.keys(l.likes || {}).length;
       return `
-        <button type="button" onclick="viewCuratedListDetail('${escapeAttr(l.id)}')" class="w-full text-left bg-black/45 hover:bg-purple-950/35 border border-white/10 hover:border-fuchsia-400/50 rounded-lg p-3 transition-colors cursor-pointer">
+        <button type="button" onclick="viewCuratedListDetail('${escapeAttr(l.id)}')" class="w-full text-left bg-black/45 hover:bg-zinc-900/35 border border-white/10 hover:border-[#c8a96e]/45 rounded-lg p-3 transition-colors cursor-pointer">
           <div class="flex items-center justify-between gap-2">
             <span class="font-display text-lg text-white tracking-wider truncate">${escapeHtml(l.title)}</span>
-            <span class="font-mono text-[10px] text-fuchsia-300 shrink-0">${mCount} FİLM · 👍 ${likes}</span>
+            <span class="font-mono text-[10px] text-[#e2caa0] shrink-0">${mCount} FİLM · 👍 ${likes}</span>
           </div>
           ${l.desc ? `<p class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHtml(l.desc)}</p>` : ''}
         </button>`;

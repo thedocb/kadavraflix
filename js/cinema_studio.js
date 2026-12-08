@@ -595,7 +595,7 @@ window.switchClubSpotlightTab = function(tab) {
   const gPane = document.getElementById('club-galas-pane');
   const isM = tab === 'mystery';
   if (mBtn) mBtn.className = `px-3 py-1 rounded font-mono text-[10px] tracking-widest border transition-colors ${isM ? 'bg-rose-600/25 border-rose-400 text-rose-200 font-bold' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}`;
-  if (gBtn) gBtn.className = `px-3 py-1 rounded font-mono text-[10px] tracking-widest border transition-colors ${!isM ? 'bg-purple-600/25 border-purple-400 text-purple-200 font-bold' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}`;
+  if (gBtn) gBtn.className = `px-3 py-1 rounded font-mono text-[10px] tracking-widest border transition-colors ${!isM ? 'bg-white/[0.08] border-[#c8a96e]/45 text-zinc-200 font-bold' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}`;
   if (mPane) mPane.classList.toggle('hidden', !isM);
   if (gPane) gPane.classList.toggle('hidden', isM);
 };
@@ -683,7 +683,7 @@ function _renderMysteryScreeningUI() {
           <div class="min-w-0 flex-1">
             <p class="font-mono text-[9px] text-emerald-300 tracking-widest uppercase">GİZLİ FİLM ORTAYA ÇIKTI</p>
             <h4 class="font-display text-2xl text-white tracking-wider truncate leading-tight">${escapeHtml(m.title)}</h4>
-            <button type="button" onclick="_featOpenMovie(${m.movieId}, '${escapeAttr(m.media_type || 'movie')}')" class="font-mono text-[10px] text-fuchsia-300 hover:underline mt-1">→ Detayını Aç</button>
+            <button type="button" onclick="_featOpenMovie(${m.movieId}, '${escapeAttr(m.media_type || 'movie')}')" class="font-mono text-[10px] text-[#e2caa0] hover:underline mt-1">→ Detayını Aç</button>
           </div>
         </div>
       ` : `
@@ -701,7 +701,7 @@ function _renderMysteryScreeningUI() {
         <button type="button" onclick="toggleMysteryRsvp()" class="kf-btn ${joined ? 'kf-btn-ghost !border-emerald-400/50 text-emerald-300' : 'kf-btn-primary'} px-4 py-2 text-xs">${joined ? '✓ KATILIYORSUN' : '+ GİZLİ SEANSA KATIL'}</button>
         ${m.roomCode ? `<button type="button" onclick="enterWatchPartyRoom('${escapeAttr(m.roomCode)}')" class="kf-btn px-4 py-2 text-xs bg-rose-600 hover:bg-rose-500 text-white animate-pulse">🍿 GİZLİ SALONA GİR (${escapeHtml(m.roomCode)})</button>` : ''}
         ${isAdm ? `
-          <button type="button" onclick="adminLaunchMysteryRoom()" class="kf-btn kf-btn-ghost px-3 py-2 text-[10px] text-fuchsia-300">🎬 ODASINI AÇ</button>
+          <button type="button" onclick="adminLaunchMysteryRoom()" class="kf-btn kf-btn-ghost px-3 py-2 text-[10px] text-[#e2caa0]">🎬 ODASINI AÇ</button>
           <button type="button" onclick="adminRevealMystery()" class="kf-btn kf-btn-ghost px-3 py-2 text-[10px] text-amber-300">${m.revealed ? '🔒 GİZLE' : '🔓 İFŞA ET'}</button>
           <button type="button" onclick="openMysteryAdminModal()" class="kf-btn kf-btn-ghost px-3 py-2 text-[10px]">⚙️ DEĞİŞTİR</button>
         ` : ''}
@@ -860,7 +860,7 @@ function _renderScheduledGalasUI() {
   const isVip = getVipStatus((typeof _liveUserData !== 'undefined' && _liveUserData) || {}, me).isVip;
 
   const topAction = (isAdm || isVip)
-    ? `<div class="flex justify-end mb-2.5"><button type="button" onclick="openScheduleGalaModal()" class="kf-btn kf-btn-ghost px-3 py-1.5 text-[11px] text-purple-200 !border-purple-400/40">+ YENİ GALA PLANLA</button></div>`
+    ? `<div class="flex justify-end mb-2.5"><button type="button" onclick="openScheduleGalaModal()" class="kf-btn kf-btn-ghost px-3 py-1.5 text-[11px] text-zinc-200 !border-[#c8a96e]/45">+ YENİ GALA PLANLA</button></div>`
     : '';
 
   if (!_galasData.length) {
@@ -882,14 +882,14 @@ function _renderScheduledGalasUI() {
         ${g.poster_path ? `<img src="${IMG_BASE}w185${g.poster_path}" class="w-12 h-16 rounded object-cover border border-white/15 shrink-0" />` : ''}
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="font-mono text-[10px] font-bold text-purple-300">🗓️ ${escapeHtml(dtStr)}</span>
+            <span class="font-mono text-[10px] font-bold text-[#e2caa0]">🗓️ ${escapeHtml(dtStr)}</span>
             <span class="font-mono text-[10px] text-emerald-400">· ${rsvps.length} KATILIMCI</span>
           </div>
           <p class="font-display text-xl text-white tracking-wider truncate leading-tight mt-0.5">${escapeHtml(g.title)}</p>
           ${g.note ? `<p class="text-[11px] text-zinc-400 truncate">${escapeHtml(g.note)}</p>` : ''}
           <div class="flex flex-wrap items-center gap-1.5 mt-2">
-            <button type="button" onclick="toggleGalaRsvp('${escapeAttr(g.id)}')" class="px-2.5 py-1 rounded font-mono text-[10px] border cursor-pointer ${going ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/15 text-zinc-200 hover:border-purple-400'}">${going ? '✓ KATILIYORUM' : '+ KATILIYORUM'}</button>
-            ${g.roomCode ? `<button type="button" onclick="enterWatchPartyRoom('${escapeAttr(g.roomCode)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white font-mono text-[10px] font-bold animate-pulse cursor-pointer">🍿 SALONA GİR</button>` : (canHost ? `<button type="button" onclick="launchScheduledGalaRoom('${escapeAttr(g.id)}')" class="px-2.5 py-1 rounded bg-purple-600 text-white font-mono text-[10px] cursor-pointer">🎬 ODASINI AÇ</button>` : '')}
+            <button type="button" onclick="toggleGalaRsvp('${escapeAttr(g.id)}')" class="px-2.5 py-1 rounded font-mono text-[10px] border cursor-pointer ${going ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/15 text-zinc-200 hover:border-[#c8a96e]/45'}">${going ? '✓ KATILIYORUM' : '+ KATILIYORUM'}</button>
+            ${g.roomCode ? `<button type="button" onclick="enterWatchPartyRoom('${escapeAttr(g.roomCode)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white font-mono text-[10px] font-bold animate-pulse cursor-pointer">🍿 SALONA GİR</button>` : (canHost ? `<button type="button" onclick="launchScheduledGalaRoom('${escapeAttr(g.id)}')" class="px-2.5 py-1 rounded bg-white text-black font-mono text-[10px] cursor-pointer">🎬 ODASINI AÇ</button>` : '')}
             ${canHost ? `<button type="button" onclick="database.ref('planli_galalar/${escapeAttr(g.id)}').remove()" class="px-2 py-1 rounded text-zinc-500 hover:text-red-400 font-mono text-[10px]">✕</button>` : ''}
           </div>
         </div>
@@ -944,10 +944,10 @@ window.openScheduleGalaModal = function() {
     el.className = 'kf-modal-backdrop z-[5550] hidden';
     el.onclick = (e) => { if (e.target === el) closeBackdropModal('schedule-gala-modal'); };
     el.innerHTML = `
-      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-purple-500/35">
+      <div class="kf-modal-panel w-full max-w-lg mx-4 p-6 md:p-7 border-white/15">
         <button onclick="closeBackdropModal('schedule-gala-modal')" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
         <div class="border-b border-white/10 pb-3.5 mb-4 pr-10">
-          <p class="font-mono text-[10px] tracking-[0.32em] text-purple-300 uppercase mb-1">ÖZEL SEANS TAKVİMİ · RSVP DAVETİYESİ</p>
+          <p class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase mb-1">ÖZEL SEANS TAKVİMİ · RSVP DAVETİYESİ</p>
           <h2 class="font-editorial italic text-3xl text-white leading-none">Planlı Gala Oluştur</h2>
         </div>
         <div class="space-y-3">
@@ -977,7 +977,7 @@ window.galaSearchTmdb = async function() {
   box.innerHTML = (data.results || []).slice(0, 6).map(m => {
     const p = escapeAttr(JSON.stringify({ id: m.id, title: m.title, poster_path: m.poster_path || '', media_type: 'movie' }));
     return `
-      <button type="button" onclick='pickGalaMovie(${p})' class="w-full text-left flex items-center gap-2 p-2 rounded bg-black/50 hover:bg-purple-950/40 border border-white/10 text-xs">
+      <button type="button" onclick='pickGalaMovie(${p})' class="w-full text-left flex items-center gap-2 p-2 rounded bg-black/50 hover:bg-zinc-900/40 border border-white/10 text-xs">
         ${m.poster_path ? `<img src="${IMG_BASE}w92${m.poster_path}" class="w-7 h-10 rounded object-cover" />` : ''}
         <span class="text-white truncate flex-1">${escapeHtml(m.title)} (${escapeHtml((m.release_date || '').slice(0, 4))})</span>
       </button>`;
@@ -1065,9 +1065,9 @@ function _renderSeasonHallOfFame() {
 
   box.innerHTML = `
     <div class="space-y-4">
-      <div class="p-4 rounded-xl bg-gradient-to-r from-[#170c26] via-[#0e0a18] to-[#190a14] border border-purple-500/30 flex flex-wrap items-center justify-between gap-3">
+      <div class="p-4 rounded-xl bg-gradient-to-r from-[#170c26] via-[#0e0a18] to-[#190a14] border border-white/15 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="font-mono text-[9px] tracking-[0.3em] text-fuchsia-300 uppercase">AKTİF DÖNEM</span>
+          <span class="font-mono text-[9px] tracking-[0.3em] text-[#e2caa0] uppercase">AKTİF DÖNEM</span>
           <h3 class="font-display text-3xl text-white tracking-wider leading-none mt-0.5">${escapeHtml(sz.name || `SEZON ${sz.number}`)}</h3>
           <p class="font-mono text-[10px] text-zinc-400 mt-1">Karma & Baronluk sezonluktur · Kupalar, Seçkiler & Şeref Kürsüsü kalıcıdır.</p>
         </div>
@@ -1093,7 +1093,7 @@ window.openSeasonAdminModal = function() {
         </div>
         <div class="space-y-3.5">
           <div class="p-3 rounded-lg bg-black/50 border border-white/10 font-mono text-xs text-zinc-300">
-            Aktif Sezon: <strong id="sa-cur-label" class="text-fuchsia-300">SEZON 1</strong>
+            Aktif Sezon: <strong id="sa-cur-label" class="text-[#e2caa0]">SEZON 1</strong>
           </div>
           <div>
             <label class="font-mono text-[10px] text-zinc-400 uppercase block mb-1">YENİ SEZON ADI (ARŞİV SONRASI)</label>
@@ -1252,7 +1252,7 @@ window.renderProfileRatingHistogram = function(targetSafeNick) {
         <div class="flex-1 flex flex-col items-center gap-1.5" title="${star} Yıldız: ${cnt} film">
           <span class="font-mono text-[9px] text-zinc-400">${cnt > 0 ? cnt : ''}</span>
           <div class="w-full h-16 flex items-end">
-            <div class="w-full rounded-t transition-all duration-700 ${cnt > 0 ? 'bg-gradient-to-t from-purple-700 via-fuchsia-500 to-rose-400' : 'bg-white/10'}" style="height:${hPct}%;"></div>
+            <div class="w-full rounded-t transition-all duration-700 ${cnt > 0 ? 'bg-gradient-to-t from-zinc-800/90 to-zinc-900/95' : 'bg-white/10'}" style="height:${hPct}%;"></div>
           </div>
           <span class="font-mono text-[10px] text-zinc-400">${star}★</span>
         </div>`;

@@ -247,31 +247,34 @@ function handleAuth() {
       showAuthError('KAYIT İÇİN REFERANS KODU GEREKLİ.');
       return;
     }
-    database.ref('referanslar/' + ref).once('value').then(refSnap => {
+    database.ref('referanslar/' + ref).once('value').then(async refSnap => {
       if (!refSnap.exists()) {
         showAuthError('REFERANS KODU GEÇERSİZ.');
         return;
       }
-      database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-        if (snap.exists()) {
-          showAuthError('BU KOD ADI ZATEN KULLANIMDA.');
-        } else {
-          database.ref('kullanicilar/' + safeNick).set({ sifre: pass, refKodu: ref, karma: 0 });
-          database.ref('referanslar/' + ref).remove();
-          girisBasarili(nick, pass, false);
-        }
-      });
+      const [snap, aliasSnap] = await Promise.all([
+        database.ref('kullanicilar/' + safeNick).once('value'),
+        database.ref('nick_aliases/' + safeNick).once('value')
+      ]);
+      if (snap.exists() || aliasSnap.exists()) {
+        showAuthError('BU KOD ADI ZATEN KULLANIMDA.');
+      } else {
+        await database.ref('kullanicilar/' + safeNick).set({ sifre: pass, refKodu: ref, karma: 0, displayNick: nick });
+        await database.ref('referanslar/' + ref).remove();
+        girisBasarili(safeNick, pass, false);
+      }
     });
   } else {
-    database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-      if (!snap.exists()) {
+    resolveAccountKeyByNick(nick).then(resolved => {
+      if (!resolved) {
         showAuthError('SİCİL BULUNAMADI.');
-      } else if (snap.val().sifre !== pass) {
+      } else if (resolved.data.sifre !== pass) {
         showAuthError('PAROLA HATALI.');
-      } else if (snap.val().banned && snap.val().banned.active && !FOUNDER_ADMINS.includes(safeNick)) {
-        if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(snap.val().banned, safeNick);
+      } else if (resolved.data.banned && resolved.data.banned.active && !FOUNDER_ADMINS.includes(resolved.key)) {
+        if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(resolved.data.banned, resolved.key);
       } else {
-        girisBasarili(nick, pass, false);
+        if (resolved.data.displayNick) window._kdfDisplayNickMap[resolved.key] = resolved.data.displayNick;
+        girisBasarili(resolved.key, pass, false);
       }
     });
   }
@@ -281,14 +284,14 @@ function autoLoginCheck() {
   const savedUser = localStorage.getItem('kadavra_vip_user');
   const savedPass = localStorage.getItem('kadavra_vip_pass');
   if (savedUser && savedPass) {
-    const safeNick = toSafeNick(savedUser);
-    database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-      if (snap.exists() && snap.val().sifre === savedPass) {
-        if (snap.val().banned && snap.val().banned.active && !FOUNDER_ADMINS.includes(safeNick)) {
-          if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(snap.val().banned, safeNick);
+    resolveAccountKeyByNick(savedUser).then(resolved => {
+      if (resolved && resolved.data.sifre === savedPass) {
+        if (resolved.data.banned && resolved.data.banned.active && !FOUNDER_ADMINS.includes(resolved.key)) {
+          if (typeof enforceShadowShutdown === 'function') enforceShadowShutdown(resolved.data.banned, resolved.key);
           return;
         }
-        girisBasarili(savedUser, savedPass, true);
+        if (resolved.data.displayNick) window._kdfDisplayNickMap[resolved.key] = resolved.data.displayNick;
+        girisBasarili(resolved.key, savedPass, true);
       }
     });
   }
@@ -324,7 +327,7 @@ function girisBasarili(user, pass, isAuto = false) {
     const badge = document.getElementById('profile-badge');
     const nameEl = document.getElementById('dropdown-user-name');
     const karmaEl = document.getElementById('dropdown-user-karma');
-    if (nameEl) nameEl.textContent = (vip.isVip ? '💎 ' : '') + user.toUpperCase();
+    if (nameEl) nameEl.textContent = (vip.isVip ? '💎 ' : '') + getDisplayNick(user).toUpperCase();
     if (karmaEl) karmaEl.textContent = `${formatKarma(d.karma, d.infiniteKarma)} KARMA${vip.isVip ? ' · +%20 VIP' : ''}`;
     if (badge) {
       if (d.pp) {
@@ -559,7 +562,7 @@ function loadMembersShowcase() {
       snap.forEach(c => {
         const d = c.val() || {};
         if (d.banned && d.banned.active) return;
-        const nick = c.key.replace(/_/g, '.');
+        const nick = d.displayNick || c.key.replace(/_/g, '.');
         members.push({
           nick,
           safeKey: c.key,
@@ -608,14 +611,14 @@ function _buildMemberCard(m, compact = false) {
   const badgeHtml = renderUserBadgeHtml((d.marketAktif || {}).badges, isVip ? (d.vipCustomTag || '') : '');
 
   const card = document.createElement('div');
-  card.className = `${compact ? 'w-[248px] flex-shrink-0 scroll-snap-align-start' : 'w-full'} kf-surface overflow-hidden flex flex-col hover:border-purple-400/60 group cursor-pointer transition-all hover:-translate-y-1`;
+  card.className = `${compact ? 'w-[248px] flex-shrink-0 scroll-snap-align-start' : 'w-full'} kf-surface overflow-hidden flex flex-col hover:border-[#c8a96e]/45 group cursor-pointer transition-all hover:-translate-y-1`;
   card.onclick = () => openProfilePage(m.nick);
 
   card.innerHTML = `
     <div class="h-20 relative overflow-hidden" style="${bannerStyle}">
       <div class="absolute inset-0 bg-gradient-to-t from-[#110c1b] via-black/35 to-transparent"></div>
       <div class="absolute top-2 right-2 flex items-center gap-1.5">
-        ${isVip ? '<span title="Kadavra VIP Üyesi" class="px-1.5 py-0.5 rounded bg-fuchsia-950/90 border border-fuchsia-400/60 text-[10px] text-fuchsia-200 font-mono font-bold">💎</span>' : ''}
+        ${isVip ? '<span title="Kadavra VIP Üyesi" class="px-1.5 py-0.5 rounded bg-zinc-900/90 border border-[#c8a96e]/45 text-[10px] text-zinc-200 font-mono font-bold">💎</span>' : ''}
         ${hasMusic ? '<span title="Profil Müziği Var" class="px-1.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px]">🎵</span>' : ''}
         ${themeMeta ? `<span title="${escapeAttr(themeMeta.name)}" class="px-1.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px]">${themeMeta.icon}</span>` : ''}
       </div>
@@ -626,10 +629,10 @@ function _buildMemberCard(m, compact = false) {
           <img src="${escapeAttr(pp)}" onerror="this.src='${getAvatar(m.nick)}'" alt="${escapeAttr(m.nick)}" class="w-14 h-14 rounded-lg object-cover border-2 border-[#110c1b] bg-zinc-900 shadow-lg" />
           ${recentlyOnline ? '<span title="Son 24 saatte aktif" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#110c1b]"></span>' : ''}
         </div>
-        <span class="font-mono text-[11px] font-bold text-purple-300 bg-black/60 border border-purple-500/35 px-2 py-0.5 rounded">⚡ ${formatKarma(d.karma, d.infiniteKarma)}</span>
+        <span class="font-mono text-[11px] font-bold text-[#e2caa0] bg-black/60 border border-white/15 px-2 py-0.5 rounded">⚡ ${formatKarma(d.karma, d.infiniteKarma)}</span>
       </div>
       <div class="flex items-center gap-1.5 min-w-0">
-        <h3 class="font-display text-2xl text-white tracking-wider truncate leading-none group-hover:text-fuchsia-300 transition-colors ${auraCls}">${escapeHtml(m.nick)}</h3>
+        <h3 class="font-display text-2xl text-white tracking-wider truncate leading-none group-hover:text-[#e2caa0] transition-colors ${auraCls}">${escapeHtml(m.nick)}</h3>
         ${badgeHtml}
       </div>
       <p class="font-mono text-[10px] text-red-400/90 uppercase tracking-wider truncate mt-1">${escapeHtml(rank)}</p>
@@ -701,13 +704,13 @@ function openMemberPeek(nick) {
         <h3 class="font-display text-4xl text-white tracking-wider leading-none ${auraCls}">${escapeHtml(found.nick)}</h3>
         ${badgeHtml}
       </div>
-      <p class="font-mono text-xs text-fuchsia-400 font-bold tracking-wider uppercase mt-1">${escapeHtml(rank)} · 📍 ${escapeHtml(d.loc || 'Yeraltı')}</p>
+      <p class="font-mono text-xs text-[#e2caa0] font-bold tracking-wider uppercase mt-1">${escapeHtml(rank)} · 📍 ${escapeHtml(d.loc || 'Yeraltı')}</p>
       <div class="mt-2.5">
         <div class="flex justify-between font-mono text-[9px] text-zinc-400 mb-1">
           <span>${rProg.isMax ? '👑 ZİRVE RÜTBE' : `SONRAKİ: ${escapeHtml(rProg.nextRank)}`}</span>
-          <span class="text-purple-300 font-bold">${rProg.pct}%</span>
+          <span class="text-[#e2caa0] font-bold">${rProg.pct}%</span>
         </div>
-        <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-purple-600 to-rose-500" style="width:${rProg.pct}%;"></div></div>
+        <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-zinc-800/90 to-zinc-900/95" style="width:${rProg.pct}%;"></div></div>
       </div>
       ${d.statusText ? `<p class="text-xs text-zinc-300 italic mt-2">"${escapeHtml(d.statusText)}"</p>` : ''}
       <p class="text-sm text-zinc-400 mt-3 leading-relaxed">${escapeHtml(d.bio || 'Henüz biyografi eklenmemiş.')}</p>
@@ -803,7 +806,7 @@ async function renderHero(item) {
   const year = (item.release_date || item.first_air_date || '').slice(0, 4);
   const rating = item.vote_average ? item.vote_average.toFixed(1) : '–';
   metaEl.innerHTML = `
-    <span class="inline-flex items-center gap-1 bg-purple-500/20 border border-purple-400/50 text-purple-200 px-2.5 py-0.5 rounded-full font-bold">★ ${rating}</span>
+    <span class="inline-flex items-center gap-1 bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200 px-2.5 py-0.5 rounded-full font-bold">★ ${rating}</span>
     ${year ? `<span class="text-zinc-300">${year}</span>` : ''}
     <span class="px-2.5 py-0.5 rounded-full bg-rose-600/25 border border-rose-500/45 text-rose-300">${type === 'tv' ? 'DİZİ' : 'FİLM'}</span>
   `;
@@ -929,12 +932,12 @@ function createMediaCard(item, type, extra = {}) {
   const inWatchlist = !!(_liveUserData && _liveUserData.watchlist && item.id && _liveUserData.watchlist[String(item.id)]);
 
   const clubBadgeHtml = (!extra.bottomOverlay && clubAvg)
-    ? `<span class="absolute bottom-2 left-2 z-20 px-1.5 py-0.5 rounded bg-black/80 border border-fuchsia-400/50 font-mono text-[9px] font-bold text-fuchsia-200 backdrop-blur-sm">KDF ★${escapeHtml(clubAvg.avg)}</span>`
+    ? `<span class="absolute bottom-2 left-2 z-20 px-1.5 py-0.5 rounded bg-black/80 border border-[#c8a96e]/45 font-mono text-[9px] font-bold text-zinc-200 backdrop-blur-sm">KDF ★${escapeHtml(clubAvg.avg)}</span>`
     : '';
 
   const safeJsTitle = escapeAttr(String(title).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
   const quickWlBtn = (!extra.topRightAction && item.id)
-    ? `<button type="button" onclick="event.stopPropagation(); quickToggleWatchlistCard('${escapeAttr(String(item.id))}', '${escapeAttr(type)}', '${safeJsTitle}', '${escapeAttr(item.poster_path || '')}', '${escapeAttr(String(item.vote_average || 0))}', '${escapeAttr(item.release_date || item.first_air_date || '')}', this)" title="${inWatchlist ? 'Hedef Listesinde' : 'Hedef Listesine Ekle'}" class="media-card-quick-wl ${inWatchlist ? 'is-saved !bg-emerald-600 !border-emerald-400 opacity-100' : 'opacity-0 group-hover:opacity-100'} absolute top-2 right-2 z-30 w-7 h-7 rounded-md bg-black/75 border border-white/25 hover:border-purple-400 hover:bg-purple-600 text-white text-sm font-bold flex items-center justify-center transition-all cursor-pointer">${inWatchlist ? '✓' : '+'}</button>`
+    ? `<button type="button" onclick="event.stopPropagation(); quickToggleWatchlistCard('${escapeAttr(String(item.id))}', '${escapeAttr(type)}', '${safeJsTitle}', '${escapeAttr(item.poster_path || '')}', '${escapeAttr(String(item.vote_average || 0))}', '${escapeAttr(item.release_date || item.first_air_date || '')}', this)" title="${inWatchlist ? 'Hedef Listesinde' : 'Hedef Listesine Ekle'}" class="media-card-quick-wl ${inWatchlist ? 'is-saved !bg-emerald-600 !border-emerald-400 opacity-100' : 'opacity-0 group-hover:opacity-100'} absolute top-2 right-2 z-30 w-7 h-7 rounded-md bg-black/75 border border-white/25 hover:border-[#c8a96e]/45 hover:bg-white/15 text-white text-sm font-bold flex items-center justify-center transition-all cursor-pointer">${inWatchlist ? '✓' : '+'}</button>`
     : (extra.topRightAction || '');
 
   const div = document.createElement('div');
@@ -1113,7 +1116,7 @@ function _renderModalTvProgress(showId, meta) {
     <div class="flex flex-wrap items-center gap-2.5">
       <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-mono text-[10px]">
         <span class="text-zinc-300 font-bold">${watchedCount} / ${totalEps} BÖLÜM</span>
-        <span class="text-fuchsia-300 font-extrabold">%${pct}</span>
+        <span class="text-[#e2caa0] font-extrabold">%${pct}</span>
         <span class="w-16 h-1.5 rounded-full bg-white/10 overflow-hidden inline-block">
           <span class="block h-full bg-gradient-to-r from-zinc-300 to-[#d4b06a]" style="width:${pct}%;"></span>
         </span>
@@ -1176,7 +1179,7 @@ function loadHistory() {
         <div class="absolute inset-x-0 bottom-0 z-20 p-2 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span data-tv-prog-lbl="${item.id}" class="font-mono text-[9px] text-zinc-200 truncate">${initLabel}</span>
-            <button type="button" onclick="event.stopPropagation(); quickResumeHistoryItem(${item.id}, '${escapeAttr(mType)}', ${Number(item.lastSeason) || 1}, ${Number(item.lastEpisode) || 1})" title="Direkt Kaldığın Yerden Oynat" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-fuchsia-500 text-white font-mono text-[9px] font-bold shadow cursor-pointer shrink-0">▶ DEVAM</button>
+            <button type="button" onclick="event.stopPropagation(); quickResumeHistoryItem(${item.id}, '${escapeAttr(mType)}', ${Number(item.lastSeason) || 1}, ${Number(item.lastEpisode) || 1})" title="Direkt Kaldığın Yerden Oynat" class="px-1.5 py-0.5 rounded bg-zinc-200 text-black hover:bg-white/15 text-white font-mono text-[9px] font-bold shadow cursor-pointer shrink-0">▶ DEVAM</button>
           </div>
           <div class="h-1 w-full bg-white/15 rounded-full overflow-hidden"><div data-tv-prog-bar="${item.id}" class="h-full bg-gradient-to-r from-zinc-300 to-[#d4b06a] transition-all duration-500" style="width:${initPct}%;"></div></div>
         </div>`;
@@ -1444,7 +1447,7 @@ async function openModal(item, type) {
         : (details.created_by || []).slice(0, 2);
       directors.forEach(d => {
         if (!d || !d.id || !d.name) return;
-        pills.push(`<button type="button" onclick="if(typeof openTmdbDirectorDetail==='function') openTmdbDirectorDetail(${d.id}, '${escapeAttr(d.name)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-950/50 hover:bg-purple-600/35 border border-purple-400/40 hover:border-purple-300 font-mono text-[11px] text-purple-200 transition-colors cursor-pointer"><span>🎥 YÖNETMEN:</span><strong class="text-white">${escapeHtml(d.name)}</strong><span>→</span></button>`);
+        pills.push(`<button type="button" onclick="if(typeof openTmdbDirectorDetail==='function') openTmdbDirectorDetail(${d.id}, '${escapeAttr(d.name)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/50 hover:bg-white/[0.08] border border-[#c8a96e]/45 hover:border-[#c8a96e]/45 font-mono text-[11px] text-zinc-200 transition-colors cursor-pointer"><span>🎥 YÖNETMEN:</span><strong class="text-white">${escapeHtml(d.name)}</strong><span>→</span></button>`);
       });
       if (details.belongs_to_collection && details.belongs_to_collection.id) {
         const col = details.belongs_to_collection;
@@ -2799,7 +2802,7 @@ function loadMovieReviews(movieId) {
           <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-white/5">
             <div class="flex flex-wrap items-center gap-2">
               <p class="text-[10px] text-zinc-500 font-mono">${date}</p>
-              <button type="button" onclick="toggleReviewRepliesBox('${movieId}', '${escapeAttr(rev._key)}')" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.04] hover:bg-purple-600/25 border border-white/10 hover:border-purple-400/50 text-zinc-300 transition-colors">💬 YORUMLAR (${rev.replies ? Object.keys(rev.replies).length : 0})</button>
+              <button type="button" onclick="toggleReviewRepliesBox('${movieId}', '${escapeAttr(rev._key)}')" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#c8a96e]/45 text-zinc-300 transition-colors">💬 YORUMLAR (${rev.replies ? Object.keys(rev.replies).length : 0})</button>
               <button type="button" onclick="toggleReviewQuickReact('${movieId}', '${escapeAttr(rev._key)}', 'agree')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${mySafe && rev.reactions && rev.reactions.agree && rev.reactions.agree[mySafe] ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}">🔥 ${rev.reactions && rev.reactions.agree ? Object.keys(rev.reactions.agree).length : 0}</button>
               <button type="button" onclick="toggleReviewQuickReact('${movieId}', '${escapeAttr(rev._key)}', 'hotTake')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${mySafe && rev.reactions && rev.reactions.hotTake && rev.reactions.hotTake[mySafe] ? 'bg-rose-500/20 border-rose-400/60 text-rose-200' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}">🤡 ${rev.reactions && rev.reactions.hotTake ? Object.keys(rev.reactions.hotTake).length : 0}</button>
             </div>
@@ -2808,8 +2811,8 @@ function loadMovieReviews(movieId) {
               ${mySafe && rev.authorSafe !== mySafe ? `<button type="button" onclick="openTipModal('${escapeAttr(rev.author)}')" class="font-mono text-[10px] px-2 py-1 rounded border bg-amber-500/10 border-amber-400/40 text-amber-300 hover:bg-amber-500 hover:text-black transition-colors" title="Yazara Karma bahşişi at">⚡ BAHŞİŞ</button>` : ''}
               <button type="button" onclick="toggleReviewVote('${movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors ${
                 votedByMe
-                  ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200 font-bold'
-                  : 'bg-white/[0.03] border-white/15 text-zinc-300 hover:border-purple-400/60 hover:text-white'
+                  ? 'bg-white/[0.08] border-[#c8a96e]/45 text-zinc-200 font-bold'
+                  : 'bg-white/[0.03] border-white/15 text-zinc-300 hover:border-[#c8a96e]/45 hover:text-white'
               }">👍 ŞUKU ${voters.length > 0 ? `[${voters.length}]` : '(+75)'}</button>
             </div>
           </div>
@@ -2878,7 +2881,7 @@ function loadGlobalReviews() {
       const votedByMe = !!(mySafe && rev.voters && rev.voters[mySafe]);
 
       const card = document.createElement('div');
-      card.className = 'kf-surface p-4 flex gap-4 hover:border-purple-400/55 cursor-pointer group';
+      card.className = 'kf-surface p-4 flex gap-4 hover:border-[#c8a96e]/45 cursor-pointer group';
       card.onclick = () => searchSelect(rev.movieId, mType);
       card.innerHTML = `
         <div class="w-20 h-28 rounded overflow-hidden bg-zinc-900 border border-white/10 shrink-0">
@@ -2886,7 +2889,7 @@ function loadGlobalReviews() {
         </div>
         <div class="flex-1 min-w-0 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <button onclick="event.stopPropagation(); openProfilePage('${escapeAttr(rev.author)}')" class="font-display text-lg text-white hover:text-fuchsia-300 tracking-wider uppercase truncate">${escapeHtml(rev.author)}</button>
+            <button onclick="event.stopPropagation(); openProfilePage('${escapeAttr(rev.author)}')" class="font-display text-lg text-white hover:text-[#e2caa0] tracking-wider uppercase truncate">${escapeHtml(rev.author)}</button>
             <div class="text-xs shrink-0">${stars}</div>
           </div>
           <p class="text-[11px] text-rose-400 font-mono font-semibold truncate mb-1.5">${escapeHtml(rev.movieTitle || 'Gizli Dosya')}</p>
@@ -2894,8 +2897,8 @@ function loadGlobalReviews() {
           <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-white/5">
             <button type="button" onclick="event.stopPropagation(); toggleReviewVote('${rev.movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${
               votedByMe
-                ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200 font-bold'
-                : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-purple-400/50'
+                ? 'bg-white/[0.08] border-[#c8a96e]/45 text-zinc-200 font-bold'
+                : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-[#c8a96e]/45'
             }">👍 ${voters.length > 0 ? voters.length : 'ŞUKU'}</button>
             <span class="text-[10px] text-zinc-500 font-mono">${date}</span>
           </div>
@@ -2977,11 +2980,11 @@ window.switchChatRoom = function(room) {
   const vipBtn = document.getElementById('chat-room-vip');
   if (genBtn && vipBtn) {
     genBtn.className = _activeChatRoom === 'general'
-      ? 'py-1.5 rounded font-mono text-[11px] font-bold bg-purple-600/30 border border-purple-400/60 text-white'
+      ? 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.08] border border-[#c8a96e]/45 text-white'
       : 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-zinc-400 hover:text-white';
     vipBtn.className = _activeChatRoom === 'vip'
-      ? 'py-1.5 rounded font-mono text-[11px] font-bold bg-fuchsia-600/35 border border-fuchsia-400/75 text-white shadow-[0_0_16px_rgba(217,70,239,0.35)]'
-      : 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-fuchsia-300/80 hover:text-white';
+      ? 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.08] border border-[#c8a96e]/45 text-white shadow-[0_0_16px_rgba(200,169,110,0.19)]'
+      : 'py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-[#e2caa0]/80 hover:text-white';
   }
   chatFirstLoad = true;
   listenChat();
@@ -3008,7 +3011,7 @@ function sendChatMessage() {
   const vipState = getVipStatus(d, user);
   const isVip = !!vipState.isVip;
   const vipPrefix = isVip ? String(d.vipPrefix || '💎') : '';
-  const vipColor = isVip ? String(d.vipColor || 'text-fuchsia-300') : '';
+  const vipColor = isVip ? String(d.vipColor || 'text-[#e2caa0]') : '';
   const vipCustomTag = isVip ? String(d.vipCustomTag || '') : '';
   const aktifTema = (d.marketAktif && d.marketAktif.themes) ? d.marketAktif.themes : null;
   const nameAura = (d.marketAktif && d.marketAktif.nameEffects) ? d.marketAktif.nameEffects : null;
@@ -3129,14 +3132,14 @@ function listenChat() {
         } else if (msg.themeColor) {
           authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider hover:underline ${auraCls}" style="color:${escapeAttr(msg.themeColor)};">${prefix}${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
         } else if (msg.isVip) {
-          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-fuchsia-300 hover:underline ${auraCls}">${prefix}${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
+          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-[#e2caa0] hover:underline ${auraCls}">${prefix}${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
         } else {
-          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-zinc-200 hover:text-purple-300 hover:underline ${auraCls}">${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
+          authorHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap"><button onclick="openProfilePage('${escapeAttr(msgUser)}')" class="font-display text-base tracking-wider text-zinc-200 hover:text-[#e2caa0] hover:underline ${auraCls}">${escapeHtml(msgUser)}</button>${badgeHtml}</span>`;
         }
 
         const baseBg = bubbleCls
           ? bubbleCls
-          : (isMe ? 'bg-purple-950/35 border-purple-500/40' : 'bg-white/[0.03] border-white/10');
+          : (isMe ? 'bg-zinc-900/35 border-white/15' : 'bg-white/[0.03] border-white/10');
         const stickerId = (typeof resolveChatStickerToken === 'function') ? resolveChatStickerToken(msg.text || '') : null;
         const msgBodyHtml = stickerId && typeof renderChatStickerHtml === 'function'
           ? renderChatStickerHtml(stickerId)
@@ -3152,7 +3155,7 @@ function listenChat() {
             </div>
             ${msgBodyHtml}
             <div class="mt-2 flex items-center justify-end gap-2">
-              <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 hover:border-purple-400/70 transition-colors ${likeCount > 0 ? 'text-fuchsia-300' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
+              <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 hover:border-[#c8a96e]/45 transition-colors ${likeCount > 0 ? 'text-[#e2caa0]' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
             </div>
           </div>
         `);
@@ -3554,7 +3557,7 @@ function setMarketFilter(mode) {
   marketFilterMode = mode || 'all';
   document.querySelectorAll('.mf-filter-btn').forEach(btn => {
     const active = btn.id === 'mf-btn-' + marketFilterMode;
-    btn.className = `mf-filter-btn px-2.5 py-1 rounded font-mono text-[10px] transition-colors ${active ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}`;
+    btn.className = `mf-filter-btn px-2.5 py-1 rounded font-mono text-[10px] transition-colors ${active ? 'bg-white text-black font-bold' : 'text-zinc-400 hover:text-white'}`;
   });
   renderMarketItems(currentMarketTab);
 }
@@ -3583,7 +3586,7 @@ function openKarmaMarket(initialTab = 'themes') {
     marketFilterMode = 'all';
     document.querySelectorAll('.mf-filter-btn').forEach(btn => {
       const active = btn.id === 'mf-btn-all';
-      btn.className = `mf-filter-btn px-2.5 py-1 rounded font-mono text-[10px] transition-colors ${active ? 'bg-purple-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}`;
+      btn.className = `mf-filter-btn px-2.5 py-1 rounded font-mono text-[10px] transition-colors ${active ? 'bg-white text-black font-bold' : 'text-zinc-400 hover:text-white'}`;
     });
     document.getElementById('market-karma-display').textContent = formatKarma(marketUserData.karma, marketUserData.infiniteKarma);
     switchMarketTab(initialTab || 'themes');
@@ -3604,12 +3607,12 @@ function switchMarketTab(tab) {
 }
 
 function _marketTierMeta(item, isMilestoneExcl, isFactionExcl) {
-  if (isMilestoneExcl) return { label: 'KUPA MİRASI', cls: 'text-fuchsia-300' };
+  if (isMilestoneExcl) return { label: 'KUPA MİRASI', cls: 'text-[#e2caa0]' };
   if (isFactionExcl) return { label: '1M ZİRVE MİRASI', cls: 'text-amber-300' };
   const p = Number(item.price) || 0;
   if (p >= 150000) return { label: 'EFSANEVİ ARŞİV', cls: 'text-amber-300' };
-  if (p >= 50000) return { label: 'ELİT KOLEKSİYON', cls: 'text-fuchsia-300' };
-  if (p >= 15000) return { label: 'NADİR PARÇA', cls: 'text-purple-300' };
+  if (p >= 50000) return { label: 'ELİT KOLEKSİYON', cls: 'text-[#e2caa0]' };
+  if (p >= 15000) return { label: 'NADİR PARÇA', cls: 'text-[#e2caa0]' };
   return { label: 'KLASİK SERİ', cls: 'text-zinc-400' };
 }
 
@@ -3656,7 +3659,7 @@ function renderMarketItems(tab) {
         title: 'The Honorable One',
         sub: 'Yalnızca 2. sıradaki ve en az 50.000 Karmalı barona açılır · 1. sıra kullanamaz',
         accent: '#c084fc',
-        borderCls: 'border-purple-400/35 bg-gradient-to-r from-purple-950/35 via-[#110c1b] to-transparent'
+        borderCls: 'border-[#c8a96e]/45 bg-gradient-to-r from-zinc-900/35 via-[#110c1b] to-transparent'
       },
       {
         rank: 3,
@@ -3839,7 +3842,7 @@ function renderMarketItems(tab) {
         </div>`;
     } else if (tab === 'clickFx') {
       previewHtml = `
-        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="kf-boutique-stage h-32 bg-[#07060e] hover:border-purple-400/50 flex flex-col items-center justify-center gap-2 cursor-pointer select-none transition-colors">
+        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="kf-boutique-stage h-32 bg-[#07060e] hover:border-[#c8a96e]/45 flex flex-col items-center justify-center gap-2 cursor-pointer select-none transition-colors">
           <span class="text-3xl drop-shadow">${item.icon}</span>
           <span class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-white border border-white/15">▶ DOKUN & TEST ET</span>
         </div>`;
@@ -3876,9 +3879,9 @@ function renderMarketItems(tab) {
       if (milestoneOpen) {
         actionBtn = isActive
           ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
-          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-base rounded-xl bg-fuchsia-600 text-white hover:bg-fuchsia-500">🏆 KUŞAN (KUPA ÖDÜLÜ)</button>`;
+          : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-base rounded-xl bg-white text-black hover:bg-white/15">🏆 KUŞAN (KUPA ÖDÜLÜ)</button>`;
       } else {
-        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[10px] font-mono tracking-wider rounded-xl !border-fuchsia-500/30 !text-fuchsia-300/80">🔒 ${escapeHtml(item.exclusiveMilestoneLabel)} · SATIN ALINAMAZ</button>`;
+        actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-[10px] font-mono tracking-wider rounded-xl !border-white/15 !text-[#e2caa0]/80">🔒 ${escapeHtml(item.exclusiveMilestoneLabel)} · SATIN ALINAMAZ</button>`;
       }
     } else if (isFactionExcl) {
       if (capstoneOpen) {
@@ -3893,14 +3896,14 @@ function renderMarketItems(tab) {
         <div class="flex gap-2">
           ${isActive
             ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent flex-1 py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
-            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-base rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white hover:brightness-110">KUŞAN</button>`}
-          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-fuchsia-400/60">🎁</button>
+            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-base rounded-xl bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 text-white hover:brightness-110">KUŞAN</button>`}
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45">🎁</button>
         </div>`;
     } else {
       actionBtn = `
         <div class="flex gap-2">
           <button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn kf-boutique-price-btn flex-1 py-2.5 text-lg rounded-xl">⚡ ${item.price.toLocaleString('tr-TR')}</button>
-          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-fuchsia-400/60">🎁</button>
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45">🎁</button>
         </div>`;
     }
 
@@ -3908,11 +3911,11 @@ function renderMarketItems(tab) {
     if (isActive) {
       statusPill = '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500 text-black tracking-wider">AKTİF</span>';
     } else if (isMilestoneExcl) {
-      statusPill = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider ${milestoneOpen ? 'bg-fuchsia-400 text-black' : 'bg-fuchsia-950/60 border border-fuchsia-500/40 text-fuchsia-300'}">${milestoneOpen ? '🏆 AÇIK' : escapeHtml(item.exclusiveMilestoneLabel)}</span>`;
+      statusPill = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider ${milestoneOpen ? 'bg-[#d4b06a] text-black' : 'bg-zinc-900/60 border border-white/15 text-[#e2caa0]'}">${milestoneOpen ? '🏆 AÇIK' : escapeHtml(item.exclusiveMilestoneLabel)}</span>`;
     } else if (isFactionExcl) {
       statusPill = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider ${capstoneOpen ? 'bg-amber-400 text-black' : 'bg-amber-950/60 border border-amber-500/40 text-amber-300'}">${capstoneOpen ? '👑 AÇIK' : escapeHtml(item.exclusiveRankLabel)}</span>`;
     } else if (owned) {
-      statusPill = '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-500/25 border border-purple-400/50 text-purple-200 tracking-wider">SAHİPSİN</span>';
+      statusPill = '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200 tracking-wider">SAHİPSİN</span>';
     }
 
     const cardExtraCls = isActive
@@ -3939,9 +3942,9 @@ function renderMarketItems(tab) {
 
   if (milestoneItems.length) {
     html += `
-      <div class="mt-9 pt-7 border-t border-fuchsia-500/25">
+      <div class="mt-9 pt-7 border-t border-white/15">
         <div class="mb-5">
-          <p class="font-mono text-[10px] tracking-[0.3em] text-fuchsia-300 uppercase mb-0.5">KUPA VİTRİNİ EŞİK ÖDÜLLERİ · SATIN ALINAMAZ</p>
+          <p class="font-mono text-[10px] tracking-[0.3em] text-[#e2caa0] uppercase mb-0.5">KUPA VİTRİNİ EŞİK ÖDÜLLERİ · SATIN ALINAMAZ</p>
           <h3 class="font-editorial italic text-3xl text-white leading-none">Başarım Mirası Koleksiyonu</h3>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${milestoneItems.map(buildCard).join('')}</div>
@@ -4151,7 +4154,7 @@ function kasaAc() {
   const rewards = [
     { amount: 50000, chance: 0.5, name: 'KADAVRA HAZİNESİ', icon: '👑', hex: '#facc15', color: 'text-amber-400', bg: 'bg-gradient-to-b from-amber-900/50 to-black border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.45)]' },
     { amount: 10000, chance: 1.5, name: 'Baronun Zulası', icon: '💎', hex: '#ef4444', color: 'text-red-400', bg: 'bg-gradient-to-b from-red-900/50 to-black border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)]' },
-    { amount: 5000, chance: 8, name: 'Büyük Vurgun', icon: '💰', hex: '#c084fc', color: 'text-purple-400', bg: 'bg-gradient-to-b from-purple-900/45 to-black border-purple-500' },
+    { amount: 5000, chance: 8, name: 'Büyük Vurgun', icon: '💰', hex: '#c084fc', color: 'text-[#e2caa0]', bg: 'bg-gradient-to-b from-zinc-900/45 to-black border-white/15' },
     { amount: 1000, chance: 15, name: 'Sıcak Para', icon: '💵', hex: '#38bdf8', color: 'text-sky-400', bg: 'bg-gradient-to-b from-sky-900/40 to-black border-sky-500' },
     { amount: 500, chance: 30, name: 'Harçlık', icon: '🪙', hex: '#4ade80', color: 'text-emerald-400', bg: 'bg-gradient-to-b from-emerald-900/40 to-black border-emerald-500' },
     { amount: 250, chance: 45, name: 'Bozukluk', icon: '🪙', hex: '#a1a1aa', color: 'text-zinc-300', bg: 'bg-gradient-to-b from-zinc-800/60 to-black border-zinc-600' }
@@ -5233,7 +5236,7 @@ function openLeaderboard() {
     snap.forEach(c => {
       const u = c.val();
       if (!u || (u.banned && u.banned.active)) return;
-      const nick = c.key.replace(/_/g, '.');
+      const nick = u.displayNick || c.key.replace(/_/g, '.');
       users.push({
         safeKey: c.key,
         nick,
@@ -5277,7 +5280,7 @@ function renderLeaderboardList() {
       const auraCls = getNameAuraClass(u.nameAura);
       const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
       return `
-        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-purple-600/18' : 'hover:bg-white/[0.04]'}">
+        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]'}">
           <div class="flex items-center gap-3.5 min-w-0">
             <span class="font-mono text-xs font-bold w-9 text-center ${u.rank <= 3 ? 'text-amber-300' : 'text-zinc-400'}">#${u.rank}</span>
             <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-zinc-900" />
@@ -5285,12 +5288,12 @@ function renderLeaderboardList() {
               <div class="flex items-center gap-1.5 flex-wrap">
                 <p class="font-display text-xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
                 ${badgeHtml}
-                ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200">SEN</span>` : ''}
+                ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">SEN</span>` : ''}
               </div>
               <p class="font-mono text-[9px] text-zinc-500 uppercase mt-0.5">${titles[u.rank] || 'KULÜP ÜYESİ'} · ${users.length} KİŞİ ARASINDA</p>
             </div>
           </div>
-          <span class="font-display text-xl text-purple-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
+          <span class="font-display text-xl text-zinc-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
         </div>`;
     }).join('')}</div>`;
     return;
@@ -5301,8 +5304,8 @@ function renderLeaderboardList() {
   const myRankIdx = users.findIndex(u => u.safeKey === meSafe);
 
   const podiumOrder = [
-    { idx: 1, rank: 2, orderCls: 'order-2 sm:order-1 sm:mt-5', medal: '🥈', accent: 'text-purple-300', ring: 'border-purple-400/70 shadow-[0_0_24px_rgba(192,132,252,0.3)]', cardBg: 'bg-gradient-to-b from-purple-950/35 via-[#110d1e] to-[#0a0812] border border-purple-400/35 hover:border-purple-300/70' },
-    { idx: 0, rank: 1, orderCls: 'order-1 sm:order-2', medal: '👑', accent: 'text-amber-300', ring: 'border-amber-400/85 shadow-[0_0_32px_rgba(251,191,36,0.42)]', cardBg: 'bg-gradient-to-b from-amber-500/18 via-fuchsia-950/30 to-[#0a0812] border border-amber-400/50 hover:border-amber-300 shadow-[0_14px_40px_-14px_rgba(251,191,36,0.35)]' },
+    { idx: 1, rank: 2, orderCls: 'order-2 sm:order-1 sm:mt-5', medal: '🥈', accent: 'text-[#e2caa0]', ring: 'border-[#c8a96e]/45 shadow-[0_0_24px_rgba(192,132,252,0.3)]', cardBg: 'bg-gradient-to-b from-zinc-900/35 via-[#110d1e] to-[#0a0812] border border-[#c8a96e]/45 hover:border-[#c8a96e]/45' },
+    { idx: 0, rank: 1, orderCls: 'order-1 sm:order-2', medal: '👑', accent: 'text-amber-300', ring: 'border-amber-400/85 shadow-[0_0_32px_rgba(251,191,36,0.42)]', cardBg: 'bg-gradient-to-b from-amber-500/18 via-zinc-900/30 to-[#0a0812] border border-amber-400/50 hover:border-amber-300 shadow-[0_14px_40px_-14px_rgba(251,191,36,0.35)]' },
     { idx: 2, rank: 3, orderCls: 'order-3 sm:order-3 sm:mt-7', medal: '🥉', accent: 'text-rose-300', ring: 'border-rose-400/65 shadow-[0_0_22px_rgba(244,63,94,0.28)]', cardBg: 'bg-gradient-to-b from-rose-950/35 via-[#130b14] to-[#0a0812] border border-rose-500/35 hover:border-rose-400/70' }
   ];
 
@@ -5324,7 +5327,7 @@ function renderLeaderboardList() {
         <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-podium-card ${cfg.cardBg} ${cfg.orderCls}">
           <div class="flex items-center justify-between mb-2">
             <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/55 border border-white/10 ${cfg.accent}">${cfg.medal} #${cfg.rank}</span>
-            ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/60 text-fuchsia-200">SEN</span>` : ''}
+            ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">SEN</span>` : ''}
           </div>
           <div class="relative inline-block mb-2.5">
             <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="${avatarSize} rounded-2xl object-cover border-2 ${cfg.ring} mx-auto bg-zinc-900" />
@@ -5352,7 +5355,7 @@ function renderLeaderboardList() {
       const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
       const subLabel = titles[rank] || 'ELİT LEJYONER';
       html += `
-        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-purple-600/18 hover:bg-purple-600/25' : 'hover:bg-white/[0.04]'}">
+        <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isMe ? 'bg-white/[0.08] hover:bg-white/[0.08]' : 'hover:bg-white/[0.04]'}">
           <div class="flex items-center gap-3.5 min-w-0">
             <span class="font-mono text-xs font-bold w-7 text-center text-zinc-500">#${rank}</span>
             <img src="${escapeAttr(u.pp)}" onerror="this.src='${getAvatar(u.nick)}'" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-zinc-900" />
@@ -5360,12 +5363,12 @@ function renderLeaderboardList() {
               <div class="flex items-center gap-1.5 flex-wrap">
                 <p class="font-display text-xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
                 ${badgeHtml}
-                ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200">SEN</span>` : ''}
+                ${isMe ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">SEN</span>` : ''}
               </div>
               <p class="font-mono text-[9px] text-zinc-500 tracking-wider uppercase mt-0.5">${subLabel}</p>
             </div>
           </div>
-          <span class="font-display text-xl text-purple-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
+          <span class="font-display text-xl text-zinc-200 shrink-0">${u.displayKarma} <span class="font-mono text-[10px] text-zinc-500">⚡</span></span>
         </div>`;
     });
     html += `</div>`;
@@ -5374,8 +5377,8 @@ function renderLeaderboardList() {
   if (myRankIdx >= 10) {
     const me = users[myRankIdx];
     html += `
-      <div class="mt-3 px-4 py-2.5 rounded-xl bg-purple-950/35 border border-purple-400/35 flex items-center justify-between font-mono text-xs">
-        <span class="text-purple-200">SENİN SIRAN: <strong class="text-white">#${myRankIdx + 1}</strong> / ${users.length}</span>
+      <div class="mt-3 px-4 py-2.5 rounded-xl bg-zinc-900/35 border border-[#c8a96e]/45 flex items-center justify-between font-mono text-xs">
+        <span class="text-zinc-200">SENİN SIRAN: <strong class="text-white">#${myRankIdx + 1}</strong> / ${users.length}</span>
         <span class="text-amber-300 font-bold">${me.displayKarma} ⚡</span>
       </div>`;
   }
@@ -5394,7 +5397,7 @@ function setKarmaHistoryFilter(mode) {
     const b = document.getElementById('kh-filter-' + k);
     if (b) {
       b.className = k === _karmaHistoryFilter
-        ? 'px-2.5 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer'
+        ? 'px-2.5 py-1 rounded-lg font-mono text-[10px] bg-white text-black font-bold cursor-pointer'
         : 'px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer';
     }
   });
@@ -5443,7 +5446,7 @@ function openKarmaInfo() {
   _karmaHistoryFilter = 'all';
   ['all', 'in', 'out'].forEach(k => {
     const b = document.getElementById('kh-filter-' + k);
-    if (b) b.className = k === 'all' ? 'px-2.5 py-1 rounded-lg font-mono text-[10px] bg-purple-600 text-white font-bold cursor-pointer' : 'px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer';
+    if (b) b.className = k === 'all' ? 'px-2.5 py-1 rounded-lg font-mono text-[10px] bg-white text-black font-bold cursor-pointer' : 'px-2.5 py-1 rounded-lg font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer';
   });
   feed.innerHTML = '<p class="text-zinc-500 font-mono text-xs text-center py-6">Kayıtlar çekiliyor...</p>';
   openBackdropModal('karma-info-modal');
@@ -5632,7 +5635,7 @@ function openAdminPanel() {
       const date = u.sonGiris ? new Date(u.sonGiris).toLocaleString('tr-TR') : 'Bilinmiyor';
       const vipSt = getVipStatus(u, nick);
       const vipBadge = vipSt.isVip
-        ? `<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200">💎 VIP ${vipSt.allThreeDone ? '(3/3)' : '(ADMİN)'}</span>`
+        ? `<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">💎 VIP ${vipSt.allThreeDone ? '(3/3)' : '(ADMİN)'}</span>`
         : (u.vipRevoked ? '<span class="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-950/60 border border-red-500/40 text-red-300">VIP İPTAL</span>' : '');
       const banBadge = (u.banned && u.banned.active)
         ? `<span class="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-700/40 border border-red-500 text-red-200 font-bold">⚰️ BANLI (${escapeHtml(u.banned.mode || '503')})</span>`
@@ -5643,7 +5646,7 @@ function openAdminPanel() {
         ? achIds.map(aid => {
             const cat = (typeof ACHIEVEMENTS_CATALOG !== 'undefined') ? ACHIEVEMENTS_CATALOG.find(a => a.id === aid) : null;
             const lbl = cat ? `${cat.icon} ${cat.name}` : aid;
-            return `<button type="button" onclick="event.stopPropagation(); adminQuickRevokeAchievement('${escapeAttr(exactKey)}', '${escapeAttr(aid)}', '${escapeAttr(nick)}')" title="Tıkla: Bu başarımı kullanıcıdan anında al" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/60 border border-purple-500/35 hover:border-red-400 hover:bg-red-950/50 text-[10px] text-purple-200 hover:text-red-200 transition-colors">${escapeHtml(lbl)} <span class="text-red-400 font-bold">✕</span></button>`;
+            return `<button type="button" onclick="event.stopPropagation(); adminQuickRevokeAchievement('${escapeAttr(exactKey)}', '${escapeAttr(aid)}', '${escapeAttr(nick)}')" title="Tıkla: Bu başarımı kullanıcıdan anında al" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-900/60 border border-white/15 hover:border-red-400 hover:bg-red-950/50 text-[10px] text-zinc-200 hover:text-red-200 transition-colors">${escapeHtml(lbl)} <span class="text-red-400 font-bold">✕</span></button>`;
           }).join('')
         : '<span class="text-zinc-500">Açık başarım yok.</span>';
       html += `
@@ -5659,7 +5662,7 @@ function openAdminPanel() {
             <p><span class="text-red-400">IP:</span> ${escapeHtml(u.ip || 'Bilinmiyor')}</p>
             <p class="truncate"><span class="text-red-400">CİHAZ:</span> ${escapeHtml(u.cihaz || 'Bilinmiyor')}</p>
             <div class="pt-2 border-t border-white/10">
-              <p class="text-[10px] text-purple-300 mb-1.5">AÇIK BAŞARIMLAR (Kaldırmak için üstüne tıkla):</p>
+              <p class="text-[10px] text-[#e2caa0] mb-1.5">AÇIK BAŞARIMLAR (Kaldırmak için üstüne tıkla):</p>
               <div class="flex flex-wrap gap-1">${unlockedPills}</div>
             </div>
             <button onclick="openProfilePage('${escapeAttr(nick)}')" class="mt-2 font-mono text-[10px] text-sky-400 hover:underline">→ Profilini Aç</button>
@@ -5773,6 +5776,23 @@ function adminClearCustomRole() {
   showToast('Özel unvan kaldırıldı.');
   openAdminPanel();
 }
+
+window.adminChangeUserNick = async function() {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  const targetNick = document.getElementById('admin-target-nick')?.value.trim();
+  const newNick = document.getElementById('admin-new-nick')?.value.trim();
+  if (!targetNick) { showToast('Önce soldan hedef kod adını seç.'); return; }
+  if (!newNick) { showToast('Yeni kod adını gir.'); return; }
+  const res = await executeNicknameChange(targetNick, newNick, { isAdminFree: true });
+  if (!res.ok) { showToast(res.error, true); return; }
+  const inp = document.getElementById('admin-new-nick');
+  if (inp) inp.value = '';
+  showToast(`✓ ${res.oldDisplay} → ${res.displayNick} olarak güncellendi!`, true);
+  if (typeof sendNotification === 'function') {
+    sendNotification(res.accountKey, 'like', `<strong>İstihbarat Merkezi</strong> kod adını <strong>${escapeHtml(res.displayNick)}</strong> olarak güncelledi. Hem eski hem yeni adınla giriş yapabilirsin.`);
+  }
+  openAdminPanel();
+};
 
 window.adminGrantAchievement = async function() {
   if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
@@ -5992,7 +6012,7 @@ window.openTestStudioModal = function() {
   const systemTests = [
     { icon: '🧰', title: 'Yeraltı Zulası Sandığı', code: '/test zula', desc: 'Hidrolik kilit açılışı, hologram çark ve ödül patlaması', fn: 'runDemoKasaTest()', cls: 'border-emerald-500/40 hover:border-emerald-400 bg-emerald-950/15' },
     { icon: '📅', title: 'Günlük Görev & 7. Gün', code: '/test gorev', desc: '7. gün altın konfeti şelalesi, damga ve görev dolumu', fn: 'runDemoDailyTest()', cls: 'border-sky-500/40 hover:border-sky-400 bg-sky-950/15' },
-    { icon: '🪙', title: '3D Yazı Tura Düellosu', code: '/test yazitura', desc: 'Kabartmalı altın NCR / Lucky 38 3D para atışı ve konfeti', fn: 'runDemoCoinFlipTest()', cls: 'border-purple-500/40 hover:border-purple-400 bg-purple-950/15' },
+    { icon: '🪙', title: '3D Yazı Tura Düellosu', code: '/test yazitura', desc: 'Kabartmalı altın NCR / Lucky 38 3D para atışı ve konfeti', fn: 'runDemoCoinFlipTest()', cls: 'border-white/15 hover:border-[#c8a96e]/45 bg-zinc-900/15' },
     { icon: '🎞️', title: '35mm Film Açılış Perdesi', code: '/test film', desc: 'Sinema projektörü geri sayım radarı ve ikiz perde açılışı', fn: 'runDemoFilmIntroTest()', cls: 'border-rose-500/40 hover:border-rose-400 bg-rose-950/15' }
   ];
 
@@ -6139,7 +6159,7 @@ window.runDemoKasaTest = function() {
   const rewards = [
     { amount: 50000, name: 'KADAVRA HAZİNESİ', icon: '👑', hex: '#facc15', color: 'text-amber-400', bg: 'bg-gradient-to-b from-amber-900/50 to-black border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.45)]' },
     { amount: 10000, name: 'Baronun Zulası', icon: '💎', hex: '#ef4444', color: 'text-red-400', bg: 'bg-gradient-to-b from-red-900/50 to-black border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)]' },
-    { amount: 5000, name: 'Büyük Vurgun', icon: '💰', hex: '#c084fc', color: 'text-purple-400', bg: 'bg-gradient-to-b from-purple-900/45 to-black border-purple-500' },
+    { amount: 5000, name: 'Büyük Vurgun', icon: '💰', hex: '#c084fc', color: 'text-[#e2caa0]', bg: 'bg-gradient-to-b from-zinc-900/45 to-black border-white/15' },
     { amount: 1000, name: 'Sıcak Para', icon: '💵', hex: '#38bdf8', color: 'text-sky-400', bg: 'bg-gradient-to-b from-sky-900/40 to-black border-sky-500' },
     { amount: 500, name: 'Harçlık', icon: '🪙', hex: '#4ade80', color: 'text-emerald-400', bg: 'bg-gradient-to-b from-emerald-900/40 to-black border-emerald-500' },
     { amount: 250, name: 'Bozukluk', icon: '🪙', hex: '#a1a1aa', color: 'text-zinc-300', bg: 'bg-gradient-to-b from-zinc-800/60 to-black border-zinc-600' }
@@ -6494,27 +6514,27 @@ function listenMovieNight() {
       return `
         <div class="relative rounded-xl overflow-hidden border transition-all p-3.5 flex gap-3.5 ${
           isLeader
-            ? 'border-fuchsia-400/70 bg-gradient-to-br from-purple-950/60 via-[#120920] to-rose-950/40 shadow-[0_0_26px_rgba(192,38,211,0.22)]'
-            : 'border-white/10 bg-black/45 hover:border-purple-400/45'
+            ? 'border-[#c8a96e]/45 bg-gradient-to-br from-zinc-800/90 to-zinc-900/95 shadow-[0_0_26px_rgba(192,38,211,0.22)]'
+            : 'border-white/10 bg-black/45 hover:border-[#c8a96e]/45'
         }">
           <div onclick="searchSelect(${c.id}, 'movie')" class="w-20 sm:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 border border-white/15 shrink-0 cursor-pointer group relative">
             ${poster ? `<img src="${poster}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />` : ''}
-            ${isLeader ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-fuchsia-600 text-white font-mono text-[8px] font-bold shadow">2X KARMA</span>' : ''}
+            ${isLeader ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-white text-black font-mono text-[8px] font-bold shadow">2X KARMA</span>' : ''}
           </div>
           <div class="flex-1 min-w-0 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-1.5 mb-1">
-                <span class="font-mono text-[10px] ${isLeader ? 'text-fuchsia-300 font-bold' : 'text-zinc-400'}">${isLeader ? '🔥 GECENİN LİDERİ' : (c.year || 'KÜLT SEÇKİ')}</span>
+                <span class="font-mono text-[10px] ${isLeader ? 'text-[#e2caa0] font-bold' : 'text-zinc-400'}">${isLeader ? '🔥 GECENİN LİDERİ' : (c.year || 'KÜLT SEÇKİ')}</span>
                 <span class="font-mono text-[10px] text-amber-400 font-bold">★ ${c.vote_average ? Number(c.vote_average).toFixed(1) : '8.0'}</span>
               </div>
-              <h3 onclick="searchSelect(${c.id}, 'movie')" class="font-display text-2xl text-white tracking-wider leading-tight truncate cursor-pointer hover:text-fuchsia-300 transition-colors">${escapeHtml(c.title)}</h3>
+              <h3 onclick="searchSelect(${c.id}, 'movie')" class="font-display text-2xl text-white tracking-wider leading-tight truncate cursor-pointer hover:text-[#e2caa0] transition-colors">${escapeHtml(c.title)}</h3>
               <div class="mt-2.5">
                 <div class="flex items-center justify-between font-mono text-[10px] mb-1">
                   <span class="text-zinc-400">${sc} OY PUANI</span>
-                  <span class="text-purple-300 font-bold">${pct}%</span>
+                  <span class="text-[#e2caa0] font-bold">${pct}%</span>
                 </div>
                 <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-purple-500 via-fuchsia-500 to-rose-500' : 'bg-purple-500/70'}" style="width:${pct}%;"></div>
+                  <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-zinc-800/90 to-zinc-900/95' : 'bg-white/[0.08]'}" style="width:${pct}%;"></div>
                 </div>
               </div>
             </div>
@@ -6612,14 +6632,14 @@ window.openVipModal = function() {
     const progressCard = (icon, title, sub, cur, goal, done) => {
       const pct = Math.min(100, Math.round((cur / goal) * 100));
       return `
-        <div class="kf-surface p-4 ${done ? '!border-emerald-400/60 bg-emerald-950/15' : '!border-purple-500/25'}">
+        <div class="kf-surface p-4 ${done ? '!border-emerald-400/60 bg-emerald-950/15' : '!border-white/15'}">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <span class="font-display text-xl text-white tracking-wider">${icon} ${title}</span>
-            <span class="font-mono text-xs font-bold ${done ? 'text-emerald-300' : 'text-fuchsia-300'}">${done ? '✓ TAMAM' : `${cur} / ${goal}`}</span>
+            <span class="font-mono text-xs font-bold ${done ? 'text-emerald-300' : 'text-[#e2caa0]'}">${done ? '✓ TAMAM' : `${cur} / ${goal}`}</span>
           </div>
           <p class="font-mono text-[10px] text-zinc-400 mb-2.5">${sub}</p>
           <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-700 ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-rose-500'}" style="width:${pct}%;"></div>
+            <div class="h-full rounded-full transition-all duration-700 ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-zinc-800/90 to-zinc-900/95'}" style="width:${pct}%;"></div>
           </div>
         </div>
       `;
@@ -6631,20 +6651,20 @@ window.openVipModal = function() {
     const overallPct = Math.round((vip.completedCount / 3) * 100);
 
     body.innerHTML = `
-      <div class="rounded-xl p-5 border ${vip.isVip ? 'border-fuchsia-400/65 bg-gradient-to-r from-purple-950/75 via-fuchsia-950/45 to-rose-950/55 shadow-[0_0_32px_rgba(217,70,239,0.28)]' : 'border-purple-500/30 bg-black/50'}">
+      <div class="rounded-xl p-5 border ${vip.isVip ? 'border-[#c8a96e]/45 bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 shadow-[0_0_32px_rgba(200,169,110,0.15)]' : 'border-white/15 bg-black/50'}">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex-1 min-w-[220px]">
-            <span class="font-mono text-[10px] tracking-[0.3em] uppercase ${vip.isVip ? 'text-emerald-300' : 'text-fuchsia-300'}">${vip.isVip ? '✓ STATÜN AKTİF' : `🔒 ${vip.completedCount} / 3 GÖREV TAMAMLANDI`}</span>
+            <span class="font-mono text-[10px] tracking-[0.3em] uppercase ${vip.isVip ? 'text-emerald-300' : 'text-[#e2caa0]'}">${vip.isVip ? '✓ STATÜN AKTİF' : `🔒 ${vip.completedCount} / 3 GÖREV TAMAMLANDI`}</span>
             <h3 class="font-display text-3xl text-white tracking-widest mt-0.5">${vip.isVip ? 'KADAVRA VIP ÜYESİSİN' : 'ÜÇ GÖREVİ BİRDEN TAMAMLA'}</h3>
             <p class="text-xs text-zinc-300 mt-1">${vip.isVip ? unlockReason : 'Kadavra VIP kesinlikle para ile satılmaz. Aşağıdaki 3 şartın ÜÇÜNÜ BİRDEN tamamladığında anında ve ücretsiz açılır!'}</p>
             ${!vip.isVip ? `
               <div class="mt-3">
-                <div class="flex justify-between font-mono text-[10px] text-purple-200 mb-1">
+                <div class="flex justify-between font-mono text-[10px] text-zinc-200 mb-1">
                   <span>GENEL VIP İLERLEMESİ</span>
                   <span>${vip.completedCount} / 3 (${overallPct}%)</span>
                 </div>
                 <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-emerald-400 transition-all duration-700" style="width:${overallPct}%;"></div>
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#c8a96e] via-[#c8a96e] to-emerald-400 transition-all duration-700" style="width:${overallPct}%;"></div>
                 </div>
               </div>
             ` : ''}
@@ -6668,14 +6688,14 @@ window.openVipModal = function() {
       </div>
 
       <div>
-        <p class="font-mono text-[10px] tracking-[0.28em] text-fuchsia-300 uppercase mb-3">💎 KADAVRA VIP AYRICALIKLARI</p>
+        <p class="font-mono text-[10px] tracking-[0.28em] text-[#e2caa0] uppercase mb-3">💎 KADAVRA VIP AYRICALIKLARI</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">💬 Gizli VIP Salonu</strong><span class="text-zinc-400">Kulüp sohbetinde yalnızca VIP üyelere açık gizli sohbet odası.</span></div>
-          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">⚡ +%20 Karma Çarpanı</strong><span class="text-zinc-400">İzleme, inceleme, şuku, günlük bonus ve zulada kalıcı +%20 ekstra Karma.</span></div>
-          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🗳️ 2X Seans Oyu</strong><span class="text-zinc-400">Gecenin Seansı oylamalarında oyun 2 puan değerinde sayılır.</span></div>
-          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🖼️ Çift Kozmetik Katman</strong><span class="text-zinc-400">Mega Tema arka planı üstüne ayrı Avatar Çerçevesini birlikte tak.</span></div>
-          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🏷️ Özel 1 Kelimelik VIP Mühür</strong><span class="text-zinc-400">Ayarlardan kendine özel elmas mühür kelimesi yaz (sohbet & profilde parlar).</span></div>
-          <div class="kf-surface p-3.5"><strong class="text-fuchsia-300 block mb-0.5">🎵 VIP Karşılama & Spektrum</strong><span class="text-zinc-400">Profiline girenlere VIP şeridi açılır ve müzik çalarda canlı spektrum dans eder.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-[#e2caa0] block mb-0.5">💬 Gizli VIP Salonu</strong><span class="text-zinc-400">Kulüp sohbetinde yalnızca VIP üyelere açık gizli sohbet odası.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-[#e2caa0] block mb-0.5">⚡ +%20 Karma Çarpanı</strong><span class="text-zinc-400">İzleme, inceleme, şuku, günlük bonus ve zulada kalıcı +%20 ekstra Karma.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-[#e2caa0] block mb-0.5">🗳️ 2X Seans Oyu</strong><span class="text-zinc-400">Gecenin Seansı oylamalarında oyun 2 puan değerinde sayılır.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-[#e2caa0] block mb-0.5">🖼️ Çift Kozmetik Katman</strong><span class="text-zinc-400">Mega Tema arka planı üstüne ayrı Avatar Çerçevesini birlikte tak.</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-[#e2caa0] block mb-0.5">🏷️ Özel 1 Kelimelik VIP Mühür</strong><span class="text-zinc-400">Ayarlardan kendine özel elmas mühür kelimesi yaz (sohbet & profilde parlar).</span></div>
+          <div class="kf-surface p-3.5"><strong class="text-[#e2caa0] block mb-0.5">🎵 VIP Karşılama & Spektrum</strong><span class="text-zinc-400">Profiline girenlere VIP şeridi açılır ve müzik çalarda canlı spektrum dans eder.</span></div>
         </div>
       </div>
     `;
@@ -6797,9 +6817,9 @@ function renderAchievementsModalUI() {
   // Render Milestone Reward Track (10, 20, 25, 30, 45, 62/62 %100 Platin)
   if (msBar && Array.isArray(ACHIEVEMENT_MILESTONES)) {
     msBar.innerHTML = `
-      <div class="rounded-xl p-3 sm:p-3.5 bg-gradient-to-r from-purple-950/55 via-[#130a24] to-fuchsia-950/40 border border-fuchsia-500/35">
+      <div class="rounded-xl p-3 sm:p-3.5 bg-gradient-to-r from-zinc-800/90 to-zinc-900/95 border border-white/15">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <p class="font-mono text-[10px] tracking-[0.22em] text-fuchsia-300 font-bold uppercase">🎁 KUPA EŞİĞİ ÖDÜLLERİ (KUPA AÇTIKÇA TOPLA)</p>
+          <p class="font-mono text-[10px] tracking-[0.22em] text-[#e2caa0] font-bold uppercase">🎁 KUPA EŞİĞİ ÖDÜLLERİ (KUPA AÇTIKÇA TOPLA)</p>
           <p class="font-mono text-[9px] text-zinc-400">Kupa Başı Anlık Karma: Sıradan +250 · Nadir +750 · Epik +2.000 · Efsanevi +5.000 · Mitik +12.000 ⚡</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -6813,7 +6833,7 @@ function renderAchievementsModalUI() {
             if (claimed) {
               btnHtml = '<span class="block text-center font-mono text-[9px] font-bold py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✓ ÖDÜL ALINDI</span>';
             } else if (reached) {
-              btnHtml = `<button type="button" onclick="claimAchievementMilestone('${ms.id}')" class="w-full py-1.5 rounded font-mono text-[10px] font-bold bg-fuchsia-500 hover:bg-fuchsia-400 text-white shadow-[0_0_18px_rgba(217,70,239,0.55)] animate-pulse cursor-pointer">🎁 ÖDÜLÜ AL</button>`;
+              btnHtml = `<button type="button" onclick="claimAchievementMilestone('${ms.id}')" class="w-full py-1.5 rounded font-mono text-[10px] font-bold bg-zinc-200 text-black hover:bg-[#d4b06a] text-white shadow-[0_0_18px_rgba(200,169,110,0.30)] animate-pulse cursor-pointer">🎁 ÖDÜLÜ AL</button>`;
             } else {
               btnHtml = `
                 <div class="space-y-1">
@@ -6822,7 +6842,7 @@ function renderAchievementsModalUI() {
                     <span>%${pct}</span>
                   </div>
                   <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full ${isPlat ? 'bg-gradient-to-r from-fuchsia-400 via-amber-300 to-sky-400' : 'bg-purple-500'}" style="width:${pct}%;"></div>
+                    <div class="h-full rounded-full ${isPlat ? 'bg-gradient-to-r from-[#c8a96e] via-amber-300 to-sky-400' : 'bg-zinc-200 text-black'}" style="width:${pct}%;"></div>
                   </div>
                 </div>`;
             }
@@ -6831,7 +6851,7 @@ function renderAchievementsModalUI() {
                 claimed
                   ? 'bg-emerald-950/20 border-emerald-500/40'
                   : reached
-                    ? 'bg-fuchsia-950/35 border-fuchsia-400/75 shadow-[0_0_20px_rgba(217,70,239,0.22)]'
+                    ? 'bg-zinc-900/35 border-[#c8a96e]/45 shadow-[0_0_20px_rgba(200,169,110,0.12)]'
                     : isPlat
                       ? 'bg-black/55 border-amber-400/35'
                       : 'bg-black/45 border-white/10'
@@ -6839,7 +6859,7 @@ function renderAchievementsModalUI() {
                 <div>
                   <div class="flex items-center justify-between gap-1">
                     <span class="text-base leading-none">${ms.icon}</span>
-                    <span class="font-mono text-[10px] font-bold ${isPlat ? 'text-amber-300' : 'text-fuchsia-300'}">${ms.count} KUPA</span>
+                    <span class="font-mono text-[10px] font-bold ${isPlat ? 'text-amber-300' : 'text-[#e2caa0]'}">${ms.count} KUPA</span>
                   </div>
                   <p class="font-display text-sm text-white tracking-wider leading-tight mt-1 truncate" title="${escapeAttr(ms.title)}">${escapeHtml(ms.title)}</p>
                   <p class="font-mono text-[9px] text-amber-300 font-bold mt-0.5">+${ms.karma.toLocaleString('tr-TR')} ⚡</p>
@@ -6859,7 +6879,7 @@ function renderAchievementsModalUI() {
     return `
       <button type="button" onclick="setAchCategory('${c.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] sm:text-[11px] border transition-colors ${
         active
-          ? 'bg-purple-600/35 border-purple-400 text-white font-bold shadow-[0_0_16px_rgba(147,51,234,0.3)]'
+          ? 'bg-white/[0.08] border-[#c8a96e]/45 text-white font-bold shadow-[0_0_16px_rgba(200,169,110,0.17)]'
           : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'
       }">${c.label} <span class="opacity-75">(${catUnlocked}/${catList.length})</span></button>
     `;
@@ -6868,9 +6888,9 @@ function renderAchievementsModalUI() {
   const tierLabels = {
     common: ['SIRADAN', 'text-zinc-300'],
     rare: ['NADİR', 'text-sky-300'],
-    epic: ['EPİK', 'text-purple-300'],
+    epic: ['EPİK', 'text-[#e2caa0]'],
     legendary: ['EFSANEVİ', 'text-amber-300'],
-    mythic: ['MİTİK', 'text-fuchsia-300']
+    mythic: ['MİTİK', 'text-[#e2caa0]']
   };
 
   const achQ = (document.getElementById('ach-search-input')?.value || '').trim().toLowerCase();
@@ -6906,15 +6926,15 @@ function renderAchievementsModalUI() {
       <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
         isUnlocked
           ? `bg-[#120b1f] trophy-${a.tier}`
-          : (isSecretHidden ? 'bg-black/55 border-purple-500/20 opacity-75' : 'bg-black/40 border-white/10 opacity-55 grayscale-[0.45]')
+          : (isSecretHidden ? 'bg-black/55 border-white/15 opacity-75' : 'bg-black/40 border-white/10 opacity-55 grayscale-[0.45]')
       }">
         <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${shownIcon}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}${a.secret && isUnlocked ? ' <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-300 align-middle">GİZLİ</span>' : ''}</h4>
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}${a.secret && isUnlocked ? ' <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-white/[0.08] text-[#e2caa0] align-middle">GİZLİ</span>' : ''}</h4>
             <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLabel}</span>
           </div>
-          <p class="text-[11px] ${isSecretHidden ? 'text-purple-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
+          <p class="text-[11px] ${isSecretHidden ? 'text-zinc-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
           <div class="flex items-center justify-between gap-2 mt-2">
             <p class="font-mono text-[9px] ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (a.adminOnly ? '🏛️ ADMİN / SEZON MİRASI' : (isSecretHidden ? '🕵️ GİZLİ KEŞİF' : 'HENÜZ KAZANILMADI'))}</p>
             <span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">+${karmaVal.toLocaleString('tr-TR')} ⚡</span>
@@ -6998,10 +7018,10 @@ function _wpUpdateExtensionUI() {
       roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-emerald-600/30 hover:bg-emerald-600 text-emerald-100 border border-emerald-400/60 shadow-[0_0_16px_rgba(16,185,129,0.35)]';
     } else if (_wpExtInstalled) {
       roomBtn.textContent = '✅ EKLENTİ HAZIR · VİDEOYU AÇ';
-      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-purple-600/35 hover:bg-purple-600 text-purple-100 border border-purple-400/60';
+      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-white/[0.08] hover:bg-white/15 text-zinc-200 border border-[#c8a96e]/45';
     } else {
       roomBtn.textContent = '🧩 EKLENTİ KUR';
-      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/55';
+      roomBtn.className = 'kf-btn px-3 py-1.5 text-xs sm:text-sm bg-white/[0.08] hover:bg-white/15 text-zinc-200 border border-[#c8a96e]/45';
     }
   }
 }
@@ -7187,7 +7207,7 @@ window.openWatchPartyLobby = function() {
         <div class="kf-surface p-6 text-center space-y-2 border-dashed border-white/15">
           <p class="text-2xl">🍿</p>
           <p class="font-display text-2xl text-white tracking-wider">ŞU AN AÇIK SEANS ODASI YOK</p>
-          <p class="font-mono text-[11px] text-zinc-400">Herhangi bir film veya dizi detayına girip <strong class="text-fuchsia-300">🍿 BİRLİKTE İZLE</strong> butonuna tıklayarak anında oda kurabilir, kodunu arkadaşlarına atabilirsin!</p>
+          <p class="font-mono text-[11px] text-zinc-400">Herhangi bir film veya dizi detayına girip <strong class="text-[#e2caa0]">🍿 BİRLİKTE İZLE</strong> butonuna tıklayarak anında oda kurabilir, kodunu arkadaşlarına atabilirsin!</p>
         </div>`;
       return;
     }
@@ -7197,13 +7217,13 @@ window.openWatchPartyLobby = function() {
       const epTag = r.media_type === 'tv' && r.season ? ` · S${r.season} B${r.episode || 1}` : '';
       const isExtSynced = !!(r.extSync && r.extSync.updatedAt);
       return `
-        <div class="kf-surface p-3.5 flex items-center gap-3.5 hover:border-fuchsia-400/60 transition-colors">
+        <div class="kf-surface p-3.5 flex items-center gap-3.5 hover:border-[#c8a96e]/45 transition-colors">
           <div class="w-12 h-16 rounded overflow-hidden bg-zinc-900 border border-white/15 shrink-0">
             ${poster ? `<img src="${poster}" class="w-full h-full object-cover" />` : '<div class="w-full h-full flex items-center justify-center text-lg">🎬</div>'}
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-purple-600/30 border border-purple-400/50 text-fuchsia-200">${escapeHtml(r.code)}</span>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200">${escapeHtml(r.code)}</span>
               <span class="font-mono text-[10px] text-emerald-400">● ${r.memberCount} KİŞİ</span>
               ${isExtSynced ? '<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">⚡ EKLENTİ SENKRON</span>' : ''}
             </div>
@@ -7351,6 +7371,19 @@ window.enterWatchPartyRoom = function(rawCode) {
     if (titleEl) titleEl.textContent = (room.title || 'SEANS ODASI') + epTag;
     if (codeEl) codeEl.textContent = code;
 
+    // Cache current room metadata & setup Host Episode Switcher for TV shows
+    window._wpRoomMeta = {
+      code,
+      host: room.host || '',
+      movieId: room.movieId || '',
+      imdb_id: room.imdb_id || '',
+      media_type: room.media_type || 'movie',
+      title: room.title || 'SEANS ODASI',
+      season: Number(room.season) || 1,
+      episode: Number(room.episode) || 1
+    };
+    _wpSyncEpisodeSwitcherUI();
+
     // Load EXACT untouched streamimdb.ru embed URL
     const frame = document.getElementById('wp-player-frame');
     if (frame) {
@@ -7358,6 +7391,29 @@ window.enterWatchPartyRoom = function(rawCode) {
         ? `https://streamimdb.ru/embed/tv?imdb=${room.imdb_id}&season=${room.season || 1}&episode=${room.episode || 1}`
         : `https://streamimdb.ru/embed/movie?imdb=${room.imdb_id}`;
       frame.src = embedUrl;
+    }
+
+    // Live TV Episode Change Listener (when host steps episode, everyone in the room moves together!)
+    if (window._wpEpisodeRef) { try { window._wpEpisodeRef.off('value'); } catch (e) {} window._wpEpisodeRef = null; }
+    if (room.media_type === 'tv') {
+      window._wpEpisodeRef = database.ref(`watch_rooms/${code}/episodeState`);
+      window._wpEpisodeRef.on('value', (epSnap) => {
+        const ep = epSnap.val();
+        if (!ep || !window._wpRoomMeta || window._wpRoomMeta.code !== code) return;
+        const nextS = Number(ep.season) || 1;
+        const nextE = Number(ep.episode) || 1;
+        if (nextS === window._wpRoomMeta.season && nextE === window._wpRoomMeta.episode) return;
+        window._wpRoomMeta.season = nextS;
+        window._wpRoomMeta.episode = nextE;
+        _wpSyncEpisodeSwitcherUI();
+        const tEl = document.getElementById('wp-room-title');
+        if (tEl) tEl.textContent = `${window._wpRoomMeta.title} · S${nextS} B${nextE}`;
+        const f = document.getElementById('wp-player-frame');
+        if (f && window._wpRoomMeta.imdb_id) {
+          f.src = `https://streamimdb.ru/embed/tv?imdb=${window._wpRoomMeta.imdb_id}&season=${nextS}&episode=${nextE}`;
+        }
+        showToast(`📺 Bölüm güncellendi: S${nextS} B${nextE}`, true);
+      });
     }
 
     // Track achievement stat & midnight watch
@@ -7390,7 +7446,7 @@ window.enterWatchPartyRoom = function(rawCode) {
       if (cntEl) cntEl.textContent = `${members.length} KİŞİ`;
       if (pillsEl) {
         pillsEl.innerHTML = members.map(nick =>
-          `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-purple-600/25 border border-purple-400/40 text-purple-200 whitespace-nowrap">● ${escapeHtml(nick)}</span>`
+          `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/[0.08] border border-[#c8a96e]/45 text-zinc-200 whitespace-nowrap">● ${escapeHtml(nick)}</span>`
         ).join('');
       }
       // If I am the ONLY member in this room, arm whole-room deletion on abrupt tab close!
@@ -7449,7 +7505,7 @@ window.enterWatchPartyRoom = function(rawCode) {
       msgs.forEach(msg => {
         try {
           if (msg.system) {
-            parts.push(`<div class="shrink-0 text-center font-mono text-[10px] text-purple-300/90 bg-purple-950/30 border border-purple-500/20 rounded-md px-2.5 py-1.5">${escapeHtml(msg.text || '')}</div>`);
+            parts.push(`<div class="shrink-0 text-center font-mono text-[10px] text-[#e2caa0]/90 bg-zinc-900/30 border border-white/15 rounded-md px-2.5 py-1.5">${escapeHtml(msg.text || '')}</div>`);
             return;
           }
           const msgUser = String(msg.user || 'Üye');
@@ -7458,12 +7514,12 @@ window.enterWatchPartyRoom = function(rawCode) {
           const auraCls = getNameAuraClass(msg.nameAura);
           const badgeHtml = renderUserBadgeHtml(msg.userBadge, msg.vipCustomTag || '');
           const bubbleCls = getChatBubbleClass(msg.chatBubble);
-          const bgStyle = bubbleCls || (isMe ? 'bg-purple-950/40 border-purple-500/45' : 'bg-white/[0.04] border-white/10');
+          const bgStyle = bubbleCls || (isMe ? 'bg-zinc-900/40 border-white/15' : 'bg-white/[0.04] border-white/10');
           parts.push(`
             <div class="shrink-0 p-2.5 rounded-lg border max-w-[92%] ${bgStyle} ${isMe ? 'self-end' : 'self-start'}">
               <div class="flex items-center justify-between gap-2 mb-0.5">
                 <span class="inline-flex items-center gap-1 flex-wrap">
-                  <strong class="font-display text-sm tracking-wider text-fuchsia-200 ${auraCls}">${escapeHtml(msgUser)}</strong>
+                  <strong class="font-display text-sm tracking-wider text-zinc-200 ${auraCls}">${escapeHtml(msgUser)}</strong>
                   ${badgeHtml}
                 </span>
                 <span class="font-mono text-[9px] text-zinc-400 shrink-0">${dt}</span>
@@ -7561,7 +7617,7 @@ function _applyWatchPartySyncUI(st) {
       }
       if (pillEl) {
         pillEl.textContent = `⏳ GERİ SAYIM (${sec})`;
-        pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-200';
+        pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-white/[0.08] text-zinc-200';
       }
     };
     step();
@@ -7582,7 +7638,7 @@ function _applyWatchPartySyncUI(st) {
     if (timerEl) timerEl.textContent = '00:00:00';
     if (pillEl) {
       pillEl.textContent = 'HAZIR';
-      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-200';
+      pillEl.className = 'font-mono text-[9px] px-2 py-0.5 rounded bg-white/[0.08] text-zinc-200';
     }
     if (pauseBtn) pauseBtn.textContent = '⏸ MOLA';
   }
@@ -7712,7 +7768,7 @@ function _spawnWatchPartyFloatingEmoji(emoji, user) {
   el.className = 'wp-floating-emoji flex flex-col items-center';
   el.style.left = `${14 + Math.random() * 54}%`;
   el.style.bottom = '72px';
-  el.innerHTML = `<span>${escapeHtml(emoji)}</span><span class="font-mono text-[9px] text-purple-200 bg-black/70 px-1.5 rounded">${escapeHtml(user || '')}</span>`;
+  el.innerHTML = `<span>${escapeHtml(emoji)}</span><span class="font-mono text-[9px] text-zinc-200 bg-black/70 px-1.5 rounded">${escapeHtml(user || '')}</span>`;
   overlay.appendChild(el);
   setTimeout(() => el.remove(), 2200);
 }
@@ -7736,6 +7792,9 @@ window.leaveWatchParty = function(silent = false) {
   if (_wpMembersRef) { _wpMembersRef.off('value'); _wpMembersRef = null; }
   if (_wpSyncRef) { _wpSyncRef.off('value'); _wpSyncRef = null; }
   if (_wpExtSyncRef) { _wpExtSyncRef.off('value'); _wpExtSyncRef = null; }
+  if (window._wpEpisodeRef) { window._wpEpisodeRef.off('value'); window._wpEpisodeRef = null; }
+  window._wpRoomMeta = null;
+  document.getElementById('wp-ep-switcher')?.classList.add('hidden');
   if (_wpChatRef) { _wpChatRef.off('value'); _wpChatRef = null; }
   if (_wpReactRef) { _wpReactRef.off('child_added'); _wpReactRef = null; }
   if (_wpClockInterval) { clearInterval(_wpClockInterval); _wpClockInterval = null; }
@@ -7796,3 +7855,89 @@ document.addEventListener('DOMContentLoaded', () => {
   _wpPostToExtension({ type: 'PING_EXT' });
   setTimeout(() => _wpPostToExtension({ type: 'PING_EXT' }), 700);
 });
+
+
+/* ==========================================================================
+   WATCH PARTY HOST EPISODE SWITCHER (REAL-TIME TV EPISODE STEPPING)
+   ========================================================================== */
+
+function _wpSyncEpisodeSwitcherUI() {
+  const box = document.getElementById('wp-ep-switcher');
+  const lbl = document.getElementById('wp-ep-label');
+  const prevBtn = document.getElementById('wp-ep-prev-btn');
+  const nextBtn = document.getElementById('wp-ep-next-btn');
+  const meta = window._wpRoomMeta;
+  if (!box) return;
+  if (!meta || meta.media_type !== 'tv') {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  if (lbl) lbl.textContent = `S${meta.season} B${meta.episode}`;
+  const me = getCurrentUser();
+  const isHostOrAdmin = !!(me && (toSafeNick(me) === toSafeNick(meta.host) || isAdminUser(me)));
+  if (prevBtn) prevBtn.classList.toggle('hidden', !isHostOrAdmin);
+  if (nextBtn) nextBtn.classList.toggle('hidden', !isHostOrAdmin);
+}
+
+window.wpStepEpisode = async function(delta) {
+  const meta = window._wpRoomMeta;
+  const me = getCurrentUser();
+  if (!meta || !_wpActiveCode || meta.media_type !== 'tv') return;
+  const isHostOrAdmin = !!(me && (toSafeNick(me) === toSafeNick(meta.host) || isAdminUser(me)));
+  if (!isHostOrAdmin) {
+    showToast('Sadece oda sahibi bölümü değiştirebilir.');
+    return;
+  }
+
+  let nextS = meta.season;
+  let nextE = meta.episode + (delta > 0 ? 1 : -1);
+
+  try {
+    if (meta.movieId && typeof tmdb === 'function') {
+      const seasonData = await tmdb(`/tv/${meta.movieId}/season/${meta.season}`);
+      const epCount = (seasonData && Array.isArray(seasonData.episodes)) ? seasonData.episodes.length : 0;
+      if (delta > 0 && epCount > 0 && nextE > epCount) {
+        // Move to next season if it exists
+        const showData = await tmdb(`/tv/${meta.movieId}`);
+        const maxSeasons = Number(showData?.number_of_seasons) || meta.season;
+        if (meta.season < maxSeasons) {
+          nextS = meta.season + 1;
+          nextE = 1;
+        } else {
+          showToast('Dizinin son bölümündesiniz.');
+          return;
+        }
+      } else if (delta < 0 && nextE < 1) {
+        if (meta.season > 1) {
+          nextS = meta.season - 1;
+          const prevSeasonData = await tmdb(`/tv/${meta.movieId}/season/${nextS}`);
+          nextE = (prevSeasonData && Array.isArray(prevSeasonData.episodes) && prevSeasonData.episodes.length)
+            ? prevSeasonData.episodes.length
+            : 1;
+        } else {
+          showToast('İlk bölümdesiniz.');
+          return;
+        }
+      }
+    } else if (nextE < 1) {
+      showToast('İlk bölümdesiniz.');
+      return;
+    }
+  } catch (e) {
+    if (nextE < 1) { showToast('İlk bölümdesiniz.'); return; }
+  }
+
+  const code = _wpActiveCode;
+  await database.ref(`watch_rooms/${code}`).update({
+    season: nextS,
+    episode: nextE,
+    episodeState: { season: nextS, episode: nextE, updatedAt: Date.now(), updatedBy: getDisplayNick(me) },
+    syncState: { status: 'ready', elapsedSec: 0, startedAt: 0, targetTime: 0, updatedBy: getDisplayNick(me) }
+  });
+  await database.ref(`watch_rooms/${code}/chat`).push({
+    system: true,
+    text: `📺 ${getDisplayNick(me)} bölümü değiştirdi: S${nextS} B${nextE}`,
+    timestamp: Date.now()
+  });
+};
