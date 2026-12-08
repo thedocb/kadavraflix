@@ -27,15 +27,78 @@ function _featSeededRand(seedStr) {
   };
 }
 
-async function _featOpenMovie(id, type = 'movie') {
+function _featOpenMovie(id, type = 'movie') {
   if (typeof openModal === 'function' && typeof tmdb === 'function') {
-    try {
-      const item = await tmdb(`/${type}/${id}`);
-      if (item && item.id) { openModal(item, type); return; }
-    } catch (e) {}
+    tmdb(`/${type}/${id}`).then(item => {
+      if (item && item.id) openModal(item, type);
+    }).catch(() => {});
+    return;
   }
   window.location.href = `index.html?open=${encodeURIComponent(type)}:${encodeURIComponent(id)}`;
 }
+
+/* ==========================================================================
+   0. 🎭 BİRLEŞİK KULÜP ETKİNLİK MERKEZİ (SADE, TEMİZ TEK MERKEZ)
+   ========================================================================== */
+
+window.openClubHubModal = function() {
+  if (!document.getElementById('club-hub-modal')) {
+    const el = document.createElement('div');
+    el.id = 'club-hub-modal';
+    el.className = 'kf-modal-backdrop z-[5400] hidden';
+    el.onclick = (e) => { if (e.target === el) closeBackdropModal('club-hub-modal'); };
+    el.innerHTML = `
+      <div class="kf-modal-panel w-full max-w-3xl mx-4 p-6 md:p-7 border-white/15">
+        <button onclick="closeBackdropModal('club-hub-modal')" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
+        <div class="border-b border-white/10 pb-3.5 mb-5 pr-10">
+          <p class="font-mono text-[10px] tracking-[0.35em] text-zinc-400 uppercase mb-1">KADAVRAFLIX · OYUNLAR, SEÇKİLER & ETKİNLİKLER</p>
+          <h2 class="font-display text-3xl sm:text-4xl text-white tracking-widest leading-none">ETKİNLİK <span class="text-purple-400">MERKEZİ</span></h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openCineQuizModal()" class="kf-surface p-4 text-left hover:border-sky-400/60 transition-all group cursor-pointer">
+            <div class="text-2xl mb-2">🧩</div>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-sky-300">KAREDEN FİLM BİL</h3>
+            <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">Günlük 5 karelik sinema bilgi yarışması (+3.500 ⚡).</p>
+          </button>
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openFilmRouletteModal()" class="kf-surface p-4 text-left hover:border-rose-400/60 transition-all group cursor-pointer">
+            <div class="text-2xl mb-2">🎲</div>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-rose-300">NE İZLESEK RULETİ</h3>
+            <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">Tür & dönem seç, çarkı çevir, direkt seans aç.</p>
+          </button>
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openArenaModal()" class="kf-surface p-4 text-left hover:border-amber-400/60 transition-all group cursor-pointer">
+            <div class="text-2xl mb-2">⚔️</div>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-amber-300">KADAVRA ARENA</h3>
+            <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">8'li haftalık film turnuvası ve +5.000 ⚡ şampiyon tahmini.</p>
+          </button>
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openCuratedListsModal()" class="kf-surface p-4 text-left hover:border-purple-400/60 transition-all group cursor-pointer">
+            <div class="text-2xl mb-2">📼</div>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-purple-300">KULÜP SEÇKİLERİ</h3>
+            <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">Letterboxd tarzı özel film listeleri kur ve keşfet.</p>
+          </button>
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openMojaveCasino()" class="kf-surface p-4 text-left hover:border-amber-500/60 transition-all group cursor-pointer">
+            <div class="text-2xl mb-2">🎰</div>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-amber-300">MOJAVE LUCKY 38</h3>
+            <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">Çark, zar, Rus ruleti ve PvP yazı tura düellosu.</p>
+          </button>
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openKasaModal()" class="kf-surface p-4 text-left hover:border-emerald-400/60 transition-all group cursor-pointer">
+            <div class="text-2xl mb-2">🧰</div>
+            <h3 class="font-display text-xl text-white tracking-wider leading-none group-hover:text-emerald-300">YERALTI ZULASI</h3>
+            <p class="text-[11px] text-zinc-400 mt-1.5 leading-snug">12 saatlik gizli sandık açılışı ve sürpriz ödüller.</p>
+          </button>
+        </div>
+        <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="closeBackdropModal('club-hub-modal'); openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-fuchsia-300">💎 Kadavra VIP</button>
+            <button type="button" onclick="closeBackdropModal('club-hub-modal'); openGiftCosmeticModal()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-rose-300">🎁 Kozmetik Hediye Et</button>
+          </div>
+          <button type="button" onclick="closeBackdropModal('club-hub-modal'); openLeaderboard()" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs text-amber-300">🏆 Baronlar Top 10</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(el);
+  }
+  openBackdropModal('club-hub-modal');
+};
 
 /* ==========================================================================
    1. 🧩 GÜNLÜK "KAREDEN FİLM BİL" (SİNEMA BİLGİ YARIŞMASI — CİNE-QUİZ)

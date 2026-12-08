@@ -2208,40 +2208,40 @@ const karmaMarketItems = {
     },
     // 🥈 #2 — THE HONORABLE ONE
     {
-      id: 'top2-honorable-theme', slot: 'themes', exclusiveTopRank: 2, exclusiveRankLabel: '🥈 TOP 2 · THE HONORABLE ONE',
+      id: 'top2-honorable-theme', slot: 'themes', exclusiveTopRank: 2, exclusiveRankLabel: '🥈 #2 THE HONORABLE ONE',
       name: 'Gökler: The Honorable One', tag: 'BARON #2 TEMA', icon: '🪽', price: null,
       desc: 'İlk 2\'ye özel: Platin gök bulutları, kutsal geometri halkaları, kırmızı-mavi enerji küreleri ve melek kanatlı halo!',
       chatColor: '#e2e8f0', chatPrefix: '🪽', previewGradient: 'linear-gradient(135deg,#082f49 0%,#3b0764 52%,#4c0519 100%)', accentHex: '#c084fc'
     },
     {
-      id: 'top2-honorable-frame', slot: 'frames', exclusiveTopRank: 2, exclusiveRankLabel: '🥈 TOP 2 · THE HONORABLE ONE',
+      id: 'top2-honorable-frame', slot: 'frames', exclusiveTopRank: 2, exclusiveRankLabel: '🥈 #2 THE HONORABLE ONE',
       name: 'Onurlu Platin Halo', icon: '🪽', price: null,
       desc: 'İlk 2\'ye özel: Kanatlı platin halo tacı ve etrafında dönen kırmızı-mavi tekillik küreleri.',
       accentHex: '#c084fc', borderStyle: '2px solid #e2e8f0', shadowStyle: '0 0 28px rgba(192,132,252,0.6)',
       renderOverlay: () => _renderTop3FrameSvg(2)
     },
     {
-      id: 'top2-honorable-ent', slot: 'entrances', exclusiveTopRank: 2, exclusiveRankLabel: '🥈 TOP 2 · THE HONORABLE ONE',
+      id: 'top2-honorable-ent', slot: 'entrances', exclusiveTopRank: 2, exclusiveRankLabel: '🥈 #2 THE HONORABLE ONE',
       name: 'Giriş: The Honorable One', icon: '✨', price: null,
       desc: 'İlk 2\'ye özel: Mavi ve kırmızı kürelerin çarpışıp mor-platin tekilliğe dönüşmesi — "Göklerde ve Yeryüzünde!"',
       displayColor: '#c084fc'
     },
     // 🥉 #3 — PRINCE OF DARKNESS
     {
-      id: 'top3-prince-theme', slot: 'themes', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 TOP 3 · PRINCE OF DARKNESS',
+      id: 'top3-prince-theme', slot: 'themes', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 #3 PRINCE OF DARKNESS',
       name: 'Katedral: Prince of Darkness', tag: 'BARON #3 TEMA', icon: '🦇', price: null,
       desc: 'İlk 3\'e özel: Gotik katedral vitray ay ışığı, süzülen gölge kuzgunları, mor uçurum sisi ve yarasa tacı!',
       chatColor: '#c084fc', chatPrefix: '🦇', previewGradient: 'radial-gradient(circle at 50% 25%,#4c1d95 0%,#140524 58%,#06020a 100%)', accentHex: '#a855f7'
     },
     {
-      id: 'top3-prince-frame', slot: 'frames', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 TOP 3 · PRINCE OF DARKNESS',
+      id: 'top3-prince-frame', slot: 'frames', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 #3 PRINCE OF DARKNESS',
       name: 'Karanlıklar Prensi Diademi', icon: '🦇', price: null,
       desc: 'İlk 3\'e özel: Gotik obsidyen yarasa kanatlı taç ve kan kırmızısı ametist taşı.',
       accentHex: '#a855f7', borderStyle: '2px solid #a855f7', shadowStyle: '0 0 28px rgba(168,85,247,0.6)',
       renderOverlay: () => _renderTop3FrameSvg(3)
     },
     {
-      id: 'top3-prince-ent', slot: 'entrances', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 TOP 3 · PRINCE OF DARKNESS',
+      id: 'top3-prince-ent', slot: 'entrances', exclusiveTopRank: 3, exclusiveRankLabel: '🥉 #3 PRINCE OF DARKNESS',
       name: 'Giriş: Prince of Darkness', icon: '🌑', price: null,
       desc: 'İlk 3\'e özel: Katedral çanı, kanlı ay vitray penceresi ve ekrandan fırlayan karanlık kuzgun sürüsü!',
       displayColor: '#a855f7'
@@ -2520,9 +2520,15 @@ function findMarketItemById(slotOrTab, itemId) {
   return (karmaMarketItems.top3 || []).find(i => i.id === itemId) || null;
 }
 
-function isTop3Unlocked(item, userRank) {
+const TOP3_MIN_KARMA = { 1: 100000, 2: 50000, 3: 25000 };
+
+function isTop3Unlocked(item, userRank, userData = null) {
   if (!item || !item.exclusiveTopRank) return false;
-  return typeof userRank === 'number' && userRank > 0 && userRank <= item.exclusiveTopRank;
+  // Her baron YALNIZCA kendi tam sırasının kozmetiğini kullanır (#1 sadece #1, #2 sadece #2, #3 sadece #3)
+  if (typeof userRank !== 'number' || userRank !== item.exclusiveTopRank) return false;
+  const minKarma = TOP3_MIN_KARMA[item.exclusiveTopRank] || 25000;
+  if (!userData) return true;
+  return !!userData.infiniteKarma || (Number(userData.karma) || 0) >= minKarma;
 }
 
 function isMilestoneCosmeticUnlocked(item, userData) {

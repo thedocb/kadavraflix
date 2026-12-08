@@ -369,9 +369,26 @@ function girisBasarili(user, pass, isAuto = false) {
     applyBodyTheme(s.exists() ? s.val() : null);
   });
 
-  // Broadcast entrance show on manual login
-  if (!isAuto) {
-    database.ref('yeralti_girisler').push({ user, timestamp: Date.now() });
+  // Broadcast entrance show on manual login OR on auto-login (with 5-min anti-spam cooldown!)
+  const lastBcast = Number(localStorage.getItem('kadavra_last_entrance_bcast') || 0);
+  const shouldBroadcastEntrance = !isAuto || (Date.now() - lastBcast > 5 * 60 * 1000);
+  if (shouldBroadcastEntrance) {
+    localStorage.setItem('kadavra_last_entrance_bcast', String(Date.now()));
+    database.ref(`kullanicilar/${safeNick}/marketAktif/entrances`).once('value').then(entrSnap => {
+      let activeEntrance = entrSnap.val() || null;
+      if (!activeEntrance) {
+        if (safeNick === 'fraude') activeEntrance = 'batman';
+        else if (['kadavra', 'doc_b', 'arda'].includes(safeNick)) activeEntrance = 'matrix';
+      }
+      if (activeEntrance) {
+        database.ref('yeralti_girisler').push({
+          user,
+          safeNick,
+          entranceId: activeEntrance,
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+    });
   }
 
   listenEntrances();
@@ -408,28 +425,47 @@ function openUserProfile(nick) {
 }
 
 /* ==========================================================================
-   V.I.P ENTRANCE BROADCAST LISTENER (FIXED & ACTIVE)
+   V.I.P ENTRANCE BROADCAST LISTENER (SERVER-TIME SYNCED · ZERO MISSED EVENTS)
    ========================================================================== */
 
-let isInitialEntranceLoad = true;
 let _entranceListenerAttached = false;
+let _firebaseServerOffset = 0;
+
+try {
+  database.ref('.info/serverTimeOffset').on('value', s => {
+    _firebaseServerOffset = Number(s.val()) || 0;
+  });
+} catch (e) {}
 
 function listenEntrances() {
   if (_entranceListenerAttached) return;
   _entranceListenerAttached = true;
 
-  database.ref('yeralti_girisler').limitToLast(1).on('child_added', snap => {
-    if (isInitialEntranceLoad) {
-      isInitialEntranceLoad = false;
-      return;
-    }
+  const startedAtServer = Date.now() + _firebaseServerOffset;
+  const seenKeys = new Set();
+
+  database.ref('yeralti_girisler').limitToLast(5).on('child_added', snap => {
+    if (!snap || seenKeys.has(snap.key)) return;
+    seenKeys.add(snap.key);
     const data = snap.val();
     if (!data || !data.user) return;
-    const pOverlay = document.getElementById('player-overlay');
-    const isPlayerOpen = pOverlay && !pOverlay.classList.contains('hidden');
-    if (Date.now() - data.timestamp > 12000 || isPlayerOpen) return;
 
-    const safeName = toSafeNick(data.user);
+    const nowServer = Date.now() + _firebaseServerOffset;
+    const evTs = Number(data.timestamp) || 0;
+    // Sadece dinleyici açıldıktan sonraki (veya son 25 sn içindeki) canlı girişleri oynat!
+    if (evTs < startedAtServer - 4000) return;
+    if (Math.abs(nowServer - evTs) > 30000) return;
+
+    const pOverlay = document.getElementById('player-overlay');
+    const wpOverlay = document.getElementById('watch-party-overlay');
+    const isWatching = (pOverlay && !pOverlay.classList.contains('hidden')) || (wpOverlay && !wpOverlay.classList.contains('hidden'));
+    if (isWatching) return;
+
+    const safeName = data.safeNick || toSafeNick(data.user);
+    if (data.entranceId) {
+      playEntranceShow(data.entranceId, data.user);
+      return;
+    }
     database.ref(`kullanicilar/${safeName}/marketAktif/entrances`).once('value').then(entrSnap => {
       let activeEntrance = entrSnap.val();
       if (!activeEntrance) {
@@ -3066,39 +3102,44 @@ function renderMarketItems(tab) {
       || (item.tag || '').toLowerCase().includes(searchQuery);
   };
 
-  /* --- DEDICATED TOP 3 BARONLAR PRESTIGE CATEGORY --- */
+  /* --- DEDICATED TOP 3 BARONLAR PRESTIGE CATEGORY (EXACT RANK + MIN KARMA FLOOR) --- */
   if (tab === 'top3') {
     const items = (karmaMarketItems.top3 || []).filter(item => {
       if (!matchesSearch(item)) return false;
-      if (marketFilterMode === 'owned') return isTop3Unlocked(item, marketUserRank);
+      if (marketFilterMode === 'owned') return isTop3Unlocked(item, marketUserRank, marketUserData);
       return true;
     });
     const activeMap = marketUserData.marketAktif || {};
     const rankStr = marketUserRank < 999 ? `#${marketUserRank}` : '—';
-    const isBaron = marketUserRank <= 3;
+    const myKarma = Number(marketUserData.karma) || 0;
+    const myMinForRank = TOP3_MIN_KARMA[marketUserRank] || 100000;
+    const isBaron = marketUserRank >= 1 && marketUserRank <= 3 && (!!marketUserData.infiniteKarma || myKarma >= myMinForRank);
 
     const tiers = [
       {
         rank: 1,
-        badge: '🥇 #1 SIRALAMA',
+        minKarma: TOP3_MIN_KARMA[1],
+        badge: '🥇 SADECE 1. SIRA · MİN. 100.000 ⚡',
         title: 'THE ONE-EYED KING',
-        sub: 'SADECE LİDERLİK TABLOSUNDA 1. SIRADAKİ BARONA AÇILIR · SATIN ALINAMAZ',
+        sub: 'YALNIZCA 1. SIRADAKİ VE EN AZ 100.000 KARMALI BARONA AÇILIR · SATIN ALINAMAZ',
         accent: '#f43f5e',
         borderCls: 'border-rose-500/45 bg-rose-950/15'
       },
       {
         rank: 2,
-        badge: '🥈 İLK 2 SIRALAMA',
+        minKarma: TOP3_MIN_KARMA[2],
+        badge: '🥈 SADECE 2. SIRA · MİN. 50.000 ⚡',
         title: 'THE HONORABLE ONE',
-        sub: 'LİDERLİK TABLOSUNDA İLK 2\'YE GİREN BARONLARA AÇILIR · SATIN ALINAMAZ',
+        sub: 'YALNIZCA 2. SIRADAKİ VE EN AZ 50.000 KARMALI BARONA AÇILIR · 1. SIRA KULLANAMAZ',
         accent: '#c084fc',
         borderCls: 'border-purple-400/40 bg-purple-950/15'
       },
       {
         rank: 3,
-        badge: '🥉 İLK 3 SIRALAMA',
+        minKarma: TOP3_MIN_KARMA[3],
+        badge: '🥉 SADECE 3. SIRA · MİN. 25.000 ⚡',
         title: 'PRINCE OF DARKNESS',
-        sub: 'LİDERLİK TABLOSUNDA İLK 3\'E GİREN BARONLARA AÇILIR · SATIN ALINAMAZ',
+        sub: 'YALNIZCA 3. SIRADAKİ VE EN AZ 25.000 KARMALI BARONA AÇILIR · 1. VE 2. SIRA KULLANAMAZ',
         accent: '#a855f7',
         borderCls: 'border-violet-500/40 bg-violet-950/15'
       }
@@ -3108,7 +3149,7 @@ function renderMarketItems(tab) {
 
     const buildTop3Card = (item) => {
       const slot = item.slot;
-      const unlocked = isTop3Unlocked(item, marketUserRank);
+      const unlocked = isTop3Unlocked(item, marketUserRank, marketUserData);
       const isActive = activeMap[slot] === item.id;
 
       let previewHtml = '';
@@ -3171,14 +3212,18 @@ function renderMarketItems(tab) {
         <div class="bg-black/70 border border-amber-500/40 rounded-lg px-4 py-2.5 text-center shrink-0">
           <p class="font-mono text-[9px] text-zinc-400 tracking-widest">SENİN SIRAN</p>
           <p class="font-display text-4xl ${isBaron ? 'text-amber-400' : 'text-zinc-200'} leading-none mt-0.5">${rankStr}</p>
-          <p class="font-mono text-[9px] ${isBaron ? 'text-emerald-400' : 'text-zinc-500'} mt-1">${isBaron ? 'BARON YETKİSİ AKTİF' : 'İLK 3 GEREKLİ'}</p>
+          <p class="font-mono text-[9px] ${isBaron ? 'text-emerald-400' : 'text-zinc-500'} mt-1">${isBaron ? 'BARON YETKİSİ AKTİF' : (marketUserRank <= 3 ? `BARAJ: ${myMinForRank.toLocaleString('tr-TR')} ⚡` : 'İLK 3 + BARAJ GEREKLİ')}</p>
         </div>
       </div>`;
 
     tiers.forEach(tier => {
       const tierItems = items.filter(i => i.exclusiveTopRank === tier.rank);
       if (!tierItems.length) return;
-      const tierUnlocked = marketUserRank > 0 && marketUserRank <= tier.rank;
+      const tierHasKarma = !!marketUserData.infiniteKarma || myKarma >= tier.minKarma;
+      const tierUnlocked = marketUserRank === tier.rank && tierHasKarma;
+      const lockText = marketUserRank === tier.rank && !tierHasKarma
+        ? `🔒 BARAJ: ${tier.minKarma.toLocaleString('tr-TR')} ⚡`
+        : `🔒 SADECE #${tier.rank} SIRA`;
       topHtml += `
         <div class="mb-8 pb-7 border-b border-white/10 last:border-b-0 last:mb-0 last:pb-0">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3.5 py-2.5 rounded-lg border ${tier.borderCls}">
@@ -3189,7 +3234,7 @@ function renderMarketItems(tab) {
               </div>
               <p class="font-mono text-[10px] text-zinc-400 mt-1">${tier.sub}</p>
             </div>
-            <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded ${tierUnlocked ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300' : 'bg-black/60 border border-white/10 text-zinc-400'}">${tierUnlocked ? '✓ ERİŞİM AÇIK' : '🔒 KİLİTLİ'}</span>
+            <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded ${tierUnlocked ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300' : 'bg-black/60 border border-white/10 text-zinc-400'}">${tierUnlocked ? '✓ ERİŞİM AÇIK' : lockText}</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${tierItems.map(buildTop3Card).join('')}</div>
         </div>`;
@@ -3451,8 +3496,9 @@ function activateMarketItem(tab, itemId, overrideSlot = null) {
     showToast(`KİLİTLİ: ${item.exclusiveRankLabel} (1M Karma gerekli!)`, true);
     return;
   }
-  if (item && item.exclusiveTopRank && !isTop3Unlocked(item, marketUserRank)) {
-    showToast(`KİLİTLİ: ${item.exclusiveRankLabel} (İlk ${item.exclusiveTopRank} sıraya gir!)`, true);
+  if (item && item.exclusiveTopRank && !isTop3Unlocked(item, marketUserRank, marketUserData)) {
+    const reqK = (TOP3_MIN_KARMA[item.exclusiveTopRank] || 25000).toLocaleString('tr-TR');
+    showToast(`KİLİTLİ: Sadece #${item.exclusiveTopRank} sıra ve en az ${reqK} ⚡ Karma gerekli!`, true);
     return;
   }
   if (item && item.milestoneReq && !isMilestoneCosmeticUnlocked(item, marketUserData)) {
@@ -4652,9 +4698,14 @@ function openLeaderboard() {
     list.innerHTML = '';
     users.slice(0, 10).forEach((u, i) => {
       const rank = i + 1;
+      const minBaronK = TOP3_MIN_KARMA[rank] || 0;
+      const meetsBaronFloor = rank <= 3 && (u.karma >= minBaronK);
       const color = rank === 1 ? 'text-fuchsia-300' : rank === 2 ? 'text-purple-300' : rank === 3 ? 'text-rose-400' : 'text-zinc-500';
       const auraCls = getNameAuraClass(u.nameAura);
       const badgeHtml = renderUserBadgeHtml(u.userBadge, u.vipCustomTag);
+      const subLabel = rank <= 3
+        ? (meetsBaronFloor ? titles[rank] : `TAHT ADAYI · BARON BARAJI: ${minBaronK.toLocaleString('tr-TR')} ⚡`)
+        : (titles[rank] || 'ELİT LEJYONER');
       list.innerHTML += `
         <div onclick="openProfilePage('${escapeAttr(u.nick)}')" class="kf-surface p-3.5 flex items-center justify-between hover:border-purple-400/55 cursor-pointer">
           <div class="flex items-center gap-3.5 min-w-0">
@@ -4665,7 +4716,7 @@ function openLeaderboard() {
                 <p class="font-display text-2xl text-white tracking-wider truncate leading-none ${auraCls}">${escapeHtml(u.nick)}</p>
                 ${badgeHtml}
               </div>
-              <p class="font-mono text-[10px] ${color} mt-0.5">${titles[rank] || 'ELİT LEJYONER'}</p>
+              <p class="font-mono text-[10px] ${meetsBaronFloor ? color : 'text-zinc-500'} mt-0.5">${subLabel}</p>
             </div>
           </div>
           <span class="font-display text-2xl text-purple-300 shrink-0">${u.displayKarma}</span>

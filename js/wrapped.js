@@ -1,6 +1,7 @@
 /* ==========================================================================
-   📊 KADAVRAFLIX 2026 WRAPPED — INTERACTIVE STORY + 1080x1920 INSTAGRAM PNG
-   Works seamlessly on BOTH index.html and profile.html!
+   🎞️ KADAVRAFLIX 2026 WRAPPED — EDITORIAL 35MM ARCHIVE EDITION
+   Criterion / A24 / Letterboxd Print Aesthetic · Zero Public Links
+   Live 1080x1920 Instagram Story PNG + Real TMDB Photography + Kodak Grain
    ========================================================================== */
 
 const WRAPPED_TMDB_GENRES_TR = {
@@ -8,57 +9,84 @@ const WRAPPED_TMDB_GENRES_TR = {
   99: 'Belgesel', 18: 'Dram', 10751: 'Aile', 14: 'Fantastik', 36: 'Tarih',
   27: 'Korku', 10402: 'Müzik', 9648: 'Gizem', 10749: 'Romantik',
   878: 'Bilim Kurgu', 10770: 'TV Filmi', 53: 'Gerilim', 10752: 'Savaş',
-  37: 'Western', 10759: 'Aksiyon & Macera', 10765: 'Bilim Kurgu & Fantazi',
+  37: 'Western', 10759: 'Aksiyon & Macera', 10765: 'Bilim Kurgu',
   10768: 'Savaş & Politik'
 };
 
-const WRAPPED_THEMES = {
-  amethyst: {
-    label: '🔮 Gece Ametisti',
-    bgStops: ['#090414', '#1d0a38', '#08040f'],
-    orb1: 'rgba(192, 38, 211, 0.38)',
-    orb2: 'rgba(244, 63, 94, 0.30)',
-    accent: '#e879f9',
-    accent2: '#f43f5e',
-    border: 'rgba(232, 121, 249, 0.55)',
-    cardBg: 'rgba(20, 10, 38, 0.78)',
-    barFrom: '#9333ea',
-    barTo: '#f43f5e',
-    cssBg: 'linear-gradient(155deg, #16082c 0%, #090512 52%, #1d081c 100%)'
+const WRAPPED_EDITIONS = {
+  kodak: {
+    name: 'KODAK 35MM',
+    isLight: false,
+    bg: '#0A0A0C',
+    surface: '#131317',
+    surfaceAlpha: 'rgba(18, 18, 22, 0.84)',
+    ink: '#F2EDE4',
+    muted: '#9A958C',
+    rule: 'rgba(242, 237, 228, 0.16)',
+    accent: '#D62839',
+    accentSoft: 'rgba(214, 40, 57, 0.22)',
+    barBg: 'rgba(242, 237, 228, 0.11)',
+    barFill: '#F2EDE4',
+    barFillTop: '#D62839',
+    grainAlpha: 0.055,
+    shellBg: '#0A0A0C',
+    shellText: 'text-[#F2EDE4]',
+    shellMuted: 'text-[#9A958C]',
+    shellBorder: 'border-[#F2EDE4]/15',
+    cardClass: 'bg-[#141418]/90 border-[#F2EDE4]/12'
   },
-  noir: {
-    label: '🩸 35mm Noir',
-    bgStops: ['#0c0305', '#2a070d', '#060406'],
-    orb1: 'rgba(229, 9, 20, 0.42)',
-    orb2: 'rgba(245, 158, 11, 0.22)',
-    accent: '#fb7185',
-    accent2: '#ef4444',
-    border: 'rgba(244, 63, 94, 0.6)',
-    cardBg: 'rgba(26, 8, 12, 0.80)',
-    barFrom: '#dc2626',
-    barTo: '#f97316',
-    cssBg: 'linear-gradient(155deg, #27070c 0%, #0a0406 55%, #1c0b07 100%)'
+  festival: {
+    name: 'FESTIVAL PASS',
+    isLight: true,
+    bg: '#EFE9DD',
+    surface: '#E5DEC9',
+    surfaceAlpha: 'rgba(229, 222, 204, 0.86)',
+    ink: '#151311',
+    muted: '#5E584F',
+    rule: 'rgba(21, 19, 17, 0.18)',
+    accent: '#A61C28',
+    accentSoft: 'rgba(166, 28, 40, 0.14)',
+    barBg: 'rgba(21, 19, 17, 0.12)',
+    barFill: '#151311',
+    barFillTop: '#A61C28',
+    grainAlpha: 0.045,
+    shellBg: '#EFE9DD',
+    shellText: 'text-[#151311]',
+    shellMuted: 'text-[#5E584F]',
+    shellBorder: 'border-[#151311]/15',
+    cardClass: 'bg-[#E5DEC9]/80 border-[#151311]/15'
   },
-  platinum: {
-    label: '🏆 Platin Altın',
-    bgStops: ['#09080f', '#1c172e', '#0a0806'],
-    orb1: 'rgba(250, 204, 21, 0.34)',
-    orb2: 'rgba(56, 189, 248, 0.26)',
-    accent: '#fde047',
-    accent2: '#38bdf8',
-    border: 'rgba(250, 204, 21, 0.58)',
-    cardBg: 'rgba(20, 18, 28, 0.82)',
-    barFrom: '#f59e0b',
-    barTo: '#38bdf8',
-    cssBg: 'linear-gradient(155deg, #1b1507 0%, #0b0a14 54%, #091724 100%)'
+  nocturne: {
+    name: 'SILVER HALIDE',
+    isLight: false,
+    bg: '#08090F',
+    surface: '#11131D',
+    surfaceAlpha: 'rgba(17, 19, 29, 0.86)',
+    ink: '#EAECEF',
+    muted: '#8D93A5',
+    rule: 'rgba(234, 236, 239, 0.15)',
+    accent: '#B8A9E8',
+    accentSoft: 'rgba(184, 169, 232, 0.18)',
+    barBg: 'rgba(234, 236, 239, 0.10)',
+    barFill: '#EAECEF',
+    barFillTop: '#B8A9E8',
+    grainAlpha: 0.05,
+    shellBg: '#08090F',
+    shellText: 'text-[#EAECEF]',
+    shellMuted: 'text-[#8D93A5]',
+    shellBorder: 'border-[#EAECEF]/15',
+    cardClass: 'bg-[#11131D]/90 border-[#EAECEF]/12'
   }
 };
 
 let _wrappedStats = null;
 let _wrappedSlideIdx = 0;
-let _wrappedThemeKey = 'amethyst';
+let _wrappedEditionKey = 'kodak';
 let _wrappedStoryBlob = null;
 let _wrappedTouchStartX = 0;
+let _wrappedPickerOpen = false;
+let _wrappedPickerSlot = -1;
+let _wrappedGrainPatternCanvas = null;
 
 function _ensureWrappedModalDom() {
   if (document.getElementById('wrapped-2026-modal')) return;
@@ -67,33 +95,34 @@ function _ensureWrappedModalDom() {
   wrap.className = 'kf-modal-backdrop z-[5600] hidden';
   wrap.onclick = (e) => { if (e.target === wrap) closeWrapped2026Modal(); };
   wrap.innerHTML = `
-    <div class="wrapped-story-shell bg-[#0a0514]" id="wrapped-story-shell">
-      <!-- Top Segmented Story Progress Bar -->
-      <div class="px-3.5 pt-3 pb-2 flex items-center gap-1.5 z-30 shrink-0" id="wrapped-progress-bars">
-        <div class="h-1 flex-1 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white transition-all duration-300" data-wbar="0" style="width:0%"></div></div>
-        <div class="h-1 flex-1 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white transition-all duration-300" data-wbar="1" style="width:0%"></div></div>
-        <div class="h-1 flex-1 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white transition-all duration-300" data-wbar="2" style="width:0%"></div></div>
-        <div class="h-1 flex-1 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white transition-all duration-300" data-wbar="3" style="width:0%"></div></div>
-        <div class="h-1 flex-1 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white transition-all duration-300" data-wbar="4" style="width:0%"></div></div>
+    <div class="wrapped-story-shell" id="wrapped-story-shell">
+      <!-- Editorial Segmented Film Progress Rail -->
+      <div class="px-4 pt-3.5 pb-2 flex items-center gap-1.5 z-30 shrink-0" id="wrapped-progress-bars">
+        <div class="h-[2px] flex-1 bg-current opacity-20 overflow-hidden"><div class="h-full bg-current transition-all duration-300" data-wbar="0" style="width:0%"></div></div>
+        <div class="h-[2px] flex-1 bg-current opacity-20 overflow-hidden"><div class="h-full bg-current transition-all duration-300" data-wbar="1" style="width:0%"></div></div>
+        <div class="h-[2px] flex-1 bg-current opacity-20 overflow-hidden"><div class="h-full bg-current transition-all duration-300" data-wbar="2" style="width:0%"></div></div>
+        <div class="h-[2px] flex-1 bg-current opacity-20 overflow-hidden"><div class="h-full bg-current transition-all duration-300" data-wbar="3" style="width:0%"></div></div>
+        <div class="h-[2px] flex-1 bg-current opacity-20 overflow-hidden"><div class="h-full bg-current transition-all duration-300" data-wbar="4" style="width:0%"></div></div>
       </div>
 
-      <!-- Top Header Strip -->
-      <div class="px-4 pb-2 flex items-center justify-between gap-2 z-30 shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-fuchsia-600/35 border border-fuchsia-400/50 font-mono text-[10px] font-bold text-fuchsia-200 tracking-widest">2026 WRAPPED</span>
-          <span id="wrapped-header-nick" class="font-display text-lg text-white tracking-wider truncate">KADAVRAFLIX</span>
+      <!-- Editorial Masthead Bar -->
+      <div class="px-4 pb-2.5 flex items-center justify-between gap-2 z-30 shrink-0 border-b border-current/10">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-mono text-[9px] tracking-[0.26em] uppercase opacity-70">KADAVRAFLIX · ARCHIVE 26</span>
+          <span class="opacity-30">/</span>
+          <span id="wrapped-header-nick" class="font-mono text-[10px] font-bold tracking-widest uppercase truncate">—</span>
         </div>
-        <button type="button" onclick="closeWrapped2026Modal()" class="w-8 h-8 rounded-full bg-black/55 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center text-sm cursor-pointer">✕</button>
+        <button type="button" onclick="closeWrapped2026Modal()" class="w-7 h-7 rounded-full border border-current/20 hover:border-current/60 flex items-center justify-center text-xs cursor-pointer transition-colors">✕</button>
       </div>
 
       <!-- Main Slide Body -->
-      <div id="wrapped-slide-stage" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-5 pb-4 flex flex-col justify-center relative z-20"></div>
+      <div id="wrapped-slide-stage" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-5 py-4 flex flex-col relative z-20"></div>
 
-      <!-- Bottom Navigation Controls -->
-      <div class="px-4 py-3 bg-black/55 border-t border-white/10 flex items-center justify-between gap-2 z-30 shrink-0">
-        <button type="button" id="wrapped-prev-btn" onclick="wrappedStepSlide(-1)" class="kf-btn kf-btn-ghost px-3.5 py-1.5 text-xs">← GERİ</button>
-        <span id="wrapped-slide-counter" class="font-mono text-[10px] text-zinc-400 tracking-widest">1 / 5</span>
-        <button type="button" id="wrapped-next-btn" onclick="wrappedStepSlide(1)" class="kf-btn kf-btn-primary px-4 py-1.5 text-xs">İLERİ →</button>
+      <!-- Bottom Editorial Navigation -->
+      <div class="px-4 py-3 border-t border-current/12 flex items-center justify-between gap-2 z-30 shrink-0" id="wrapped-footer-nav">
+        <button type="button" id="wrapped-prev-btn" onclick="wrappedStepSlide(-1)" class="px-3.5 py-1.5 rounded border border-current/20 hover:border-current/55 font-mono text-[10px] tracking-widest uppercase cursor-pointer transition-colors">← GERİ</button>
+        <span id="wrapped-slide-counter" class="font-mono text-[10px] tracking-[0.28em] opacity-65">01 / 05</span>
+        <button type="button" id="wrapped-next-btn" onclick="wrappedStepSlide(1)" class="px-4 py-1.5 rounded font-mono text-[10px] font-bold tracking-widest uppercase cursor-pointer transition-colors">İLERİ →</button>
       </div>
     </div>
   `;
@@ -105,38 +134,64 @@ function _ensureWrappedModalDom() {
       _wrappedTouchStartX = e.touches && e.touches[0] ? e.touches[0].clientX : 0;
     }, { passive: true });
     shell.addEventListener('touchend', (e) => {
+      if (_wrappedPickerOpen) return;
       const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : 0;
       const dx = endX - _wrappedTouchStartX;
-      if (Math.abs(dx) > 55) {
-        wrappedStepSlide(dx < 0 ? 1 : -1);
-      }
+      if (Math.abs(dx) > 55) wrappedStepSlide(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
 }
 
-function _wrappedPickArchetype(s) {
-  if (s.trophyCount >= 35 || s.topPercent <= 5) {
-    return { icon: '👑', name: 'YERALTI ARŞİV EFSANESİ', motto: 'Kulübün en derin kasasındaki 35mm makaraların tartışmasız hakimi.' };
+function _wrappedPickPersona(s) {
+  if (s.trophyCount >= 35 || (s.archiveTopPercent <= 10 && s.watchedCount >= 20)) {
+    return { code: 'ARCHIVIST', name: 'Baş Arşivci', motto: 'Kulübün en derin kasasındaki 35mm makaraların sessiz küratörü.' };
   }
-  if (s.reviewCount >= 10 || s.totalSukus >= 10) {
-    return { icon: '✍️', name: 'KÜLT ELEŞTİRİ CELLADI', motto: 'Tek bir cümlesiyle Oscar adayını yerin dibine sokar, gizli cevheri yüceltir.' };
+  if (s.reviewCount >= 8 || s.totalSukus >= 8) {
+    return { code: 'CRITIC', name: 'Gece Eleştirmeni', motto: 'Tek bir notla filmi ya kült ilan eder ya da rafa kaldırır.' };
   }
-  if (s.midnightWatch >= 4) {
-    return { icon: '🌙', name: 'GECEYARISI SİNEMA HAYALETİ', motto: 'Şehir uyurken ekran ışığında yaşayan hakiki gece seansı müdavimi.' };
+  if (s.midnightWatch >= 3) {
+    return { code: 'NOCTURNE', name: 'Geceyarısı Müdavimi', motto: 'Şehir sustuğunda projeksiyon ışığında uyanan hakiki sinefil.' };
   }
   if (s.watchPartyJoined >= 3) {
-    return { icon: '🍿', name: 'SEANS ODASI KAPTANI', motto: 'Tek başına izlemek ona göre değil; patlamış mısır ve oda sohbeti onun alanı.' };
+    return { code: 'HOST', name: 'Seans Kaptanı', motto: 'Sinema onun için karanlık bir salonda birlikte paylaşılan bir ritüel.' };
   }
-  if (s.topGenres[0] && /Bilim Kurgu|Fantastik/i.test(s.topGenres[0].name)) {
-    return { icon: '🚀', name: 'DİSTOPYA & KOZMİK KAHİN', motto: 'Gerçek dünya sıkıcı geldiğinde ışınlanacak evren her zaman hazır.' };
+  const g0 = s.topGenres[0] ? s.topGenres[0].name : '';
+  if (/Bilim Kurgu|Fantastik/i.test(g0)) {
+    return { code: 'VISIONARY', name: 'Distopya Yolcusu', motto: 'Gerçek dünya dar geldiğinde ışınlanacak evreni hep hazır.' };
   }
-  if (s.topGenres[0] && /Korku|Gerilim|Suç/i.test(s.topGenres[0].name)) {
-    return { icon: '🩸', name: 'KARANLIK GERİLİM AVCISI', motto: 'Nabız yükselmeden film başlamış sayılmaz; karanlık koridorların müdavimi.' };
+  if (/Korku|Gerilim|Suç|Gizem/i.test(g0)) {
+    return { code: 'NOIR', name: 'Noir Dedektifi', motto: 'Gölge, gerilim ve karanlık hikâyeler olmadan perde açılmaz.' };
   }
-  if (s.mojaveTotal >= 5) {
-    return { icon: '🎰', name: 'MOJAVE ŞANS TANRISI', motto: 'Sinema kadar çarkın dönüşünü de seviyor; kasa bile ondan çekiniyor.' };
+  if (/Dram/i.test(g0)) {
+    return { code: 'AUTEUR', name: 'Festival Auteurü', motto: 'Ağır tempolu sahnelerde ve güçlü diyaloglarda nefes alır.' };
   }
-  return { icon: '🎞️', name: '35MM SİNEFİL GEZGİNİ', motto: 'Tür tanımadan iyi hikâyenin peşinden giden gerçek yeraltı sinemaseveri.' };
+  return { code: 'CINEPHILE', name: '35mm Gezgini', motto: 'Tür sınırlarını takmadan iyi sinemanın izini süren yeraltı üyesi.' };
+}
+
+function _isValidPosterPath(p) {
+  return typeof p === 'string' && p.trim().startsWith('/') && p.trim().length > 6;
+}
+
+async function _hydrateMediaItemMeta(item) {
+  if (!item || !item.id || typeof tmdb !== 'function') return item;
+  const needsPoster = !_isValidPosterPath(item.poster_path);
+  const needsBackdrop = !_isValidPosterPath(item.backdrop_path);
+  const needsGenres = !Array.isArray(item.genre_ids) || !item.genre_ids.length;
+  const needsDate = !item.release_date && !item.first_air_date;
+  if (!needsPoster && !needsBackdrop && !needsGenres && !needsDate) return item;
+  try {
+    const mType = item.media_type === 'tv' ? 'tv' : 'movie';
+    const det = await tmdb(`/${mType}/${item.id}`);
+    if (det) {
+      if (needsPoster && _isValidPosterPath(det.poster_path)) item.poster_path = det.poster_path;
+      if (needsBackdrop && _isValidPosterPath(det.backdrop_path)) item.backdrop_path = det.backdrop_path;
+      if (needsGenres && Array.isArray(det.genres)) item.genre_ids = det.genres.map(g => g.id);
+      if (needsDate) item.release_date = det.release_date || det.first_air_date || '';
+      if (!item.vote_average && det.vote_average) item.vote_average = det.vote_average;
+      if (!item.title && !item.name) item.title = det.title || det.name || '';
+    }
+  } catch (e) {}
+  return item;
 }
 
 async function _computeWrapped2026Stats(targetNick) {
@@ -148,13 +203,20 @@ async function _computeWrapped2026Stats(targetNick) {
   ]);
 
   let userData = null;
-  const allMembers = [];
+  const allKarmaScores = [];
+  const allArchiveScores = [];
+
   if (usersSnap.exists()) {
     usersSnap.forEach(c => {
       const val = c.val() || {};
       const k = c.key;
-      const effectiveKarma = val.infiniteKarma ? 999999999 : (Number(val.karma) || 0);
-      allMembers.push({ key: k, karma: effectiveKarma });
+      const karmaScore = val.infiniteKarma ? 999999999 : (Number(val.karma) || 0);
+      const histLen = Object.keys(val.history || {}).length;
+      const achLen = Object.keys(val.achievements || {}).length;
+      const revLen = Number((val.stats || {}).reviewCount) || 0;
+      const archiveScore = (achLen * 15) + (revLen * 10) + (histLen * 2);
+      allKarmaScores.push({ key: k, score: karmaScore });
+      allArchiveScores.push({ key: k, score: archiveScore });
       if (k === safeNick || k.toLowerCase() === targetNick.toLowerCase() || toSafeNick(k) === safeNick) {
         userData = val;
       }
@@ -162,103 +224,177 @@ async function _computeWrapped2026Stats(targetNick) {
   }
   userData = userData || {};
 
-  // Club rank & percentile
-  allMembers.sort((a, b) => b.karma - a.karma);
-  const totalMembers = Math.max(1, allMembers.length);
-  const myIdx = allMembers.findIndex(m => m.key === safeNick || toSafeNick(m.key) === safeNick);
-  const clubRank = myIdx >= 0 ? (myIdx + 1) : totalMembers;
-  const topPercent = Math.max(1, Math.min(99, Math.round((clubRank / totalMembers) * 100)));
+  allKarmaScores.sort((a, b) => b.score - a.score);
+  allArchiveScores.sort((a, b) => b.score - a.score);
+  const totalMembers = Math.max(1, allKarmaScores.length);
+  const karmaRankIdx = allKarmaScores.findIndex(m => m.key === safeNick || toSafeNick(m.key) === safeNick);
+  const archiveRankIdx = allArchiveScores.findIndex(m => m.key === safeNick || toSafeNick(m.key) === safeNick);
+  const clubRank = karmaRankIdx >= 0 ? (karmaRankIdx + 1) : totalMembers;
+  const archiveRank = archiveRankIdx >= 0 ? (archiveRankIdx + 1) : totalMembers;
+  const karmaTopPercent = Math.max(1, Math.min(99, Math.round((clubRank / totalMembers) * 100)));
+  const archiveTopPercent = Math.max(1, Math.min(99, Math.round((archiveRank / totalMembers) * 100)));
 
-  // Watch history & watchlist items
-  const histItems = Object.values(userData.history || {}).filter(Boolean);
-  histItems.sort((a, b) => (Number(b.watchedAt || b.timestamp) || 0) - (Number(a.watchedAt || a.timestamp) || 0));
-  const wlItems = Object.values(userData.watchlist || {}).filter(Boolean);
-  const moviesCount = histItems.filter(i => (i.media_type || 'movie') !== 'tv').length;
-  const tvCount = histItems.filter(i => i.media_type === 'tv').length;
-  const watchedCount = histItems.length;
-  const estHours = Math.round(moviesCount * 2.05 + tvCount * 4.8);
-
-  // Genre & Decade extraction (with smart TMDB hydration for up to 8 recent items missing genre_ids)
-  const genreCounts = {};
-  const decadeCounts = {};
-  const sampleItems = histItems.length ? histItems.slice(0, 24) : wlItems.slice(0, 12);
-  const needHydrate = sampleItems.filter(i => (!i.genre_ids || !i.genre_ids.length) && i.id).slice(0, 6);
-
-  if (needHydrate.length && typeof tmdb === 'function') {
-    await Promise.all(needHydrate.map(async item => {
-      try {
-        const mType = item.media_type === 'tv' ? 'tv' : 'movie';
-        const det = await tmdb(`/${mType}/${item.id}`);
-        if (det) {
-          if (Array.isArray(det.genres)) item._hydratedGenres = det.genres.map(g => g.id);
-          if (!item.release_date && !item.first_air_date) item._hydratedDate = det.release_date || det.first_air_date || '';
-        }
-      } catch (e) {}
-    }));
-  }
-
-  sampleItems.forEach(item => {
-    const gIds = (Array.isArray(item.genre_ids) && item.genre_ids.length) ? item.genre_ids : (item._hydratedGenres || []);
-    gIds.forEach(gid => {
-      const name = WRAPPED_TMDB_GENRES_TR[gid];
-      if (name) genreCounts[name] = (genreCounts[name] || 0) + 1;
-    });
-    const dateStr = item.release_date || item.first_air_date || item._hydratedDate || '';
-    const yr = parseInt(String(dateStr).slice(0, 4), 10);
-    if (yr >= 1950 && yr <= 2030) {
-      const dec = Math.floor(yr / 10) * 10;
-      const lbl = dec >= 2020 ? "2020'ler" : dec === 2010 ? "2010'lar" : dec === 2000 ? "2000'ler" : dec === 1990 ? "90'lar Altın Çağı" : "Klasikler (80'ler & Öncesi)";
-      decadeCounts[lbl] = (decadeCounts[lbl] || 0) + 1;
-    }
-  });
-
-  const sortedGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]);
-  const totalGenreHits = sortedGenres.reduce((acc, [, v]) => acc + v, 0) || 1;
-  let topGenres = sortedGenres.slice(0, 3).map(([name, cnt]) => ({
-    name,
-    pct: Math.max(12, Math.round((cnt / totalGenreHits) * 100))
-  }));
-  if (!topGenres.length) {
-    topGenres = [
-      { name: 'Kült Sinema', pct: 48 },
-      { name: 'Gerilim & Gizem', pct: 31 },
-      { name: 'Bilim Kurgu', pct: 21 }
-    ];
-  }
-  const favDecade = Object.entries(decadeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "2010'lar & Modern Kült";
-
-  // Reviews authored by targetNick
-  let myReviews = [];
+  // Reviews by this user
+  const myReviews = [];
   if (reviewsSnap.exists()) {
     reviewsSnap.forEach(mNode => {
       mNode.forEach(rNode => {
         const rv = rNode.val();
         if (rv && (rv.authorSafe === safeNick || toSafeNick(rv.author) === safeNick)) {
           const votes = rv.voters ? Object.keys(rv.voters).length : 0;
-          myReviews.push({ ...rv, votes });
+          myReviews.push({ ...rv, movieId: mNode.key, votes });
         }
       });
     });
   }
-  myReviews.sort((a, b) => (b.votes - a.votes) || ((b.timestamp || 0) - (a.timestamp || 0)));
+  myReviews.sort((a, b) => (b.votes - a.votes) || ((Number(b.score) || 0) - (Number(a.score) || 0)) || ((b.timestamp || 0) - (a.timestamp || 0)));
   const topReview = myReviews[0] || null;
   const totalSukus = myReviews.reduce((acc, r) => acc + r.votes, 0);
+  const avgReviewScore = myReviews.length
+    ? (myReviews.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / myReviews.length)
+    : 0;
 
-  // Curated lists count
+  // Curated lists by this user
+  const myListMovies = [];
   let myListsCount = 0;
   if (listsSnap.exists()) {
     listsSnap.forEach(c => {
       const l = c.val();
-      if (l && l.authorSafe === safeNick) myListsCount++;
+      if (l && l.authorSafe === safeNick) {
+        myListsCount++;
+        Object.values(l.movies || {}).forEach(m => { if (m && m.id) myListMovies.push(m); });
+      }
     });
   }
 
+  // Watch history & realistic cinema hours (using actual watchedEpisodes for TV!)
+  const histItems = Object.values(userData.history || {}).filter(Boolean).map(i => ({ ...i }));
+  histItems.sort((a, b) => (Number(b.watchedAt || b.timestamp) || 0) - (Number(a.watchedAt || a.timestamp) || 0));
+  const wlItems = Object.values(userData.watchlist || {}).filter(Boolean).map(i => ({ ...i }));
+
+  const moviesCount = histItems.filter(i => (i.media_type || 'movie') !== 'tv').length;
+  const tvCount = histItems.filter(i => i.media_type === 'tv').length;
+  let watchedEpCount = 0;
+  Object.values(userData.watchedEpisodes || {}).forEach(showEps => {
+    if (showEps && typeof showEps === 'object') watchedEpCount += Object.keys(showEps).length;
+  });
+  const watchedCount = histItems.length;
+  const tvHours = watchedEpCount > 0 ? (watchedEpCount * 0.78) : (tvCount * 2.2);
+  const estHours = Math.max(watchedCount > 0 ? 2 : 0, Math.round((moviesCount * 1.95) + tvHours));
+
+  // Build smart, ranked candidate pool for "İz Bırakanlar" (Reviews -> Curated Lists -> High-rated Watchlist/History!)
+  const candidateMap = new Map();
+  const pushCandidate = (item, priority, scoreBonus = 0) => {
+    if (!item || !item.id) return;
+    const key = String(item.id);
+    const existing = candidateMap.get(key);
+    const rating = Number(item.vote_average) || 0;
+    const weight = priority + scoreBonus + rating;
+    if (!existing || weight > existing._weight) {
+      candidateMap.set(key, {
+        id: item.id,
+        title: item.title || item.name || item.movieTitle || '',
+        poster_path: item.poster_path || item.moviePoster || '',
+        backdrop_path: item.backdrop_path || '',
+        media_type: item.media_type || item.mediaType || 'movie',
+        vote_average: rating,
+        genre_ids: Array.isArray(item.genre_ids) ? item.genre_ids : [],
+        release_date: item.release_date || item.first_air_date || '',
+        sourceTag: priority >= 300 ? 'İNCELEDİN' : priority >= 200 ? 'SEÇKİNDE' : priority >= 120 ? 'LİSTENDE' : 'İZLEDİN',
+        _weight: weight
+      });
+    }
+  };
+
+  // Priority 1: User's own reviewed films (especially 4-5 stars!)
+  myReviews.forEach(rv => {
+    pushCandidate({
+      id: rv.movieId,
+      title: rv.movieTitle,
+      poster_path: rv.moviePoster,
+      media_type: rv.mediaType || 'movie',
+      vote_average: (Number(rv.score) || 3) * 2
+    }, 300, (Number(rv.score) || 0) * 18 + (rv.votes || 0) * 5);
+  });
+
+  // Priority 2: User's Curated Lists
+  myListMovies.forEach(m => pushCandidate(m, 210, 10));
+
+  // Priority 3: Watchlist & History (preferring high TMDB rating instead of random 5-sec test clicks)
+  wlItems.forEach(m => pushCandidate(m, 120, (Number(m.vote_average) || 0) * 2));
+  histItems.forEach(m => pushCandidate(m, 60, (Number(m.vote_average) || 0) * 3));
+
+  const rankedCandidates = Array.from(candidateMap.values()).sort((a, b) => b._weight - a._weight);
+
+  // Hydrate top 10 candidates via TMDB so posters, backdrops & genres are 100% present & valid!
+  await Promise.all(rankedCandidates.slice(0, 10).map(_hydrateMediaItemMeta));
+
+  // Filter valid poster pool
+  const validPool = rankedCandidates.filter(c => _isValidPosterPath(c.poster_path));
+
+  // Check if user saved custom Wrapped 2026 picks in localStorage!
+  const savedPicksKey = `kdf_wrapped26_picks_${safeNick}`;
+  let chosenTop3 = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedPicksKey) || '[]');
+    if (Array.isArray(saved) && saved.length) {
+      chosenTop3 = saved.filter(p => p && _isValidPosterPath(p.poster_path)).slice(0, 3);
+    }
+  } catch (e) {}
+
+  if (chosenTop3.length < 3) {
+    for (const c of validPool) {
+      if (chosenTop3.length >= 3) break;
+      if (!chosenTop3.some(x => String(x.id) === String(c.id))) chosenTop3.push(c);
+    }
+  }
+
+  // Hydrate backdrop for #1 hero pick if missing
+  if (chosenTop3[0]) await _hydrateMediaItemMeta(chosenTop3[0]);
+
+  // Compute Cinematic DNA (Top 3 Normalized to 100% — NO weird 14% / 12% / 12%!)
+  const genreCounts = {};
+  const decadeCounts = {};
+  const dnaSample = rankedCandidates.slice(0, 28);
+  dnaSample.forEach(item => {
+    (item.genre_ids || []).forEach(gid => {
+      const name = WRAPPED_TMDB_GENRES_TR[gid];
+      if (name) genreCounts[name] = (genreCounts[name] || 0) + 1;
+    });
+    const yr = parseInt(String(item.release_date || '').slice(0, 4), 10);
+    if (yr >= 1950 && yr <= 2030) {
+      const dec = Math.floor(yr / 10) * 10;
+      const lbl = dec >= 2020 ? "2020'ler" : dec === 2010 ? "2010'lar" : dec === 2000 ? "2000'ler" : dec === 1990 ? "90'lar" : "Klasikler";
+      decadeCounts[lbl] = (decadeCounts[lbl] || 0) + 1;
+    }
+  });
+
+  const rawTop3 = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  let topGenres = [];
+  if (rawTop3.length) {
+    const sumTop3 = rawTop3.reduce((acc, [, c]) => acc + c, 0) || 1;
+    let remaining = 100;
+    topGenres = rawTop3.map(([name, count], idx) => {
+      const pct = idx === rawTop3.length - 1 ? Math.max(1, remaining) : Math.max(1, Math.round((count / sumTop3) * 100));
+      remaining -= pct;
+      return { name, count, pct };
+    });
+  } else {
+    topGenres = [
+      { name: 'Dram', count: 0, pct: 46 },
+      { name: 'Gerilim', count: 0, pct: 32 },
+      { name: 'Bilim Kurgu', count: 0, pct: 22 }
+    ];
+  }
+
+  const favDecade = Object.entries(decadeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "2010'lar";
   const stats = userData.stats || {};
   const vip = getVipStatus(userData, targetNick);
   const rankTitle = typeof calculateFinalRank === 'function' ? calculateFinalRank(userData, targetNick) : 'LEJYONER';
   const trophyCount = Object.keys(userData.achievements || {}).length;
   const totalTrophies = (typeof ACHIEVEMENTS_CATALOG !== 'undefined') ? ACHIEVEMENTS_CATALOG.length : 62;
-  const topPosters = (histItems.length ? histItems : wlItems).filter(i => i.poster_path).slice(0, 4);
+  const karmaNum = Number(userData.karma) || 0;
+  const hasActiveKarma = !!userData.infiniteKarma || karmaNum > 0;
 
   const result = {
     nick: targetNick,
@@ -266,20 +402,28 @@ async function _computeWrapped2026Stats(targetNick) {
     pp: userData.pp || '',
     isVip: vip.isVip,
     rankTitle,
-    karma: Number(userData.karma) || 0,
+    karma: karmaNum,
     infiniteKarma: !!userData.infiniteKarma,
+    hasActiveKarma,
     karmaDisplay: formatKarma(userData.karma, userData.infiniteKarma),
     clubRank,
+    archiveRank,
     totalMembers,
-    topPercent,
+    displayRank: hasActiveKarma ? clubRank : archiveRank,
+    displayTopPercent: hasActiveKarma ? karmaTopPercent : archiveTopPercent,
+    archiveTopPercent,
+    rankBasisLabel: hasActiveKarma ? 'KULÜP SIRALAMASI' : 'ARŞİV & KUPA DİLİMİ',
     watchedCount,
     moviesCount,
     tvCount,
+    watchedEpCount,
     estHours,
     topGenres,
     favDecade,
-    topPosters,
+    featuredTop3: chosenTop3,
+    posterPool: validPool,
     reviewCount: Math.max(myReviews.length, Number(stats.reviewCount) || 0),
+    avgReviewScore,
     topReview,
     totalSukus: Math.max(totalSukus, Number(stats.reviewLikesReceived) || 0),
     trophyCount,
@@ -287,11 +431,10 @@ async function _computeWrapped2026Stats(targetNick) {
     maxStreak: vip.streak,
     watchPartyJoined: Number(stats.watchPartyJoined) || 0,
     midnightWatch: Number(stats.midnightWatch) || 0,
-    quizWins: Number(stats.quizWins) || 0,
-    mojaveTotal: (Number(stats.luckyGreenWins) || 0) + (Number(stats.diceSevenWins) || 0) + (Number(stats.rusSurvives) || 0) + (Number(stats.pvpWins) || 0),
-    myListsCount
+    myListsCount,
+    serialNo: String(Math.max(1, (hasActiveKarma ? clubRank : archiveRank))).padStart(4, '0')
   };
-  result.archetype = _wrappedPickArchetype(result);
+  result.persona = _wrappedPickPersona(result);
   return result;
 }
 
@@ -303,247 +446,465 @@ window.openWrapped2026Modal = async function(nickOverride = null) {
 
   const hdrNick = document.getElementById('wrapped-header-nick');
   const stage = document.getElementById('wrapped-slide-stage');
+  const shell = document.getElementById('wrapped-story-shell');
+  const ed = WRAPPED_EDITIONS[_wrappedEditionKey] || WRAPPED_EDITIONS.kodak;
+  if (shell) {
+    shell.style.background = ed.shellBg;
+    shell.style.color = ed.ink;
+  }
   if (hdrNick) hdrNick.textContent = String(user).toUpperCase();
   if (stage) {
     stage.innerHTML = `
-      <div class="text-center space-y-3 py-12">
-        <div class="text-5xl animate-bounce">🎬</div>
-        <p class="font-display text-3xl text-white tracking-widest">2026 ARŞİVİN DERLENİYOR...</p>
-        <p class="font-mono text-[11px] text-fuchsia-300">İzleme geçmişi, tür DNA'sı ve kulüp yüzdeliğin hesaplanıyor</p>
+      <div class="my-auto text-center space-y-3 py-12">
+        <p class="font-mono text-[10px] tracking-[0.4em] opacity-60 uppercase">KADAVRAFLIX · 35MM ARCHIVE</p>
+        <p class="font-editorial italic text-4xl">2026 dosyası basılıyor...</p>
+        <p class="font-mono text-[10px] opacity-55">Afişler ve sinematik DNA hazırlanıyor</p>
       </div>`;
   }
 
   try {
     _wrappedStats = await _computeWrapped2026Stats(user);
     _wrappedSlideIdx = 0;
+    _wrappedPickerOpen = false;
     _wrappedStoryBlob = null;
-    if (typeof playSfx === 'function') playSfx('win', 0.65);
+    if (typeof playSfx === 'function') playSfx('tick', 0.6);
     _renderWrappedSlide();
   } catch (e) {
     console.error('Wrapped error:', e);
-    if (stage) stage.innerHTML = '<p class="text-center font-mono text-xs text-red-400">Wrapped verisi yüklenirken sorun oluştu.</p>';
+    if (stage) stage.innerHTML = '<p class="text-center font-mono text-xs text-red-400 my-auto">Wrapped verisi hazırlanırken sorun oluştu.</p>';
   }
 };
 
 window.closeWrapped2026Modal = function() {
+  _wrappedPickerOpen = false;
   closeBackdropModal('wrapped-2026-modal');
 };
 
 window.wrappedStepSlide = function(delta) {
   if (!_wrappedStats) return;
+  _wrappedPickerOpen = false;
   const next = _wrappedSlideIdx + delta;
   if (next < 0) return;
-  if (next > 4) {
-    closeWrapped2026Modal();
-    return;
-  }
+  if (next > 4) { closeWrapped2026Modal(); return; }
   _wrappedSlideIdx = next;
-  if (typeof playSfx === 'function') playSfx('tick', 0.45);
+  if (typeof playSfx === 'function') playSfx('tick', 0.4);
   _renderWrappedSlide();
 };
 
-window.wrappedSelectTheme = function(tKey) {
-  if (!WRAPPED_THEMES[tKey]) return;
-  _wrappedThemeKey = tKey;
+window.wrappedSelectEdition = function(edKey) {
+  if (!WRAPPED_EDITIONS[edKey]) return;
+  _wrappedEditionKey = edKey;
   _wrappedStoryBlob = null;
-  if (typeof playSfx === 'function') playSfx('tick', 0.45);
+  if (typeof playSfx === 'function') playSfx('tick', 0.4);
   _renderWrappedSlide();
+};
+
+/* --- INTERACTIVE TOP-3 POSTER PICKER (ELIMINATES TEST CLICKS!) --- */
+
+window.wrappedOpenPosterPicker = function(slotIdx) {
+  if (!_wrappedStats) return;
+  _wrappedPickerOpen = true;
+  _wrappedPickerSlot = slotIdx;
+  _renderWrappedSlide();
+};
+
+window.wrappedClosePosterPicker = function() {
+  _wrappedPickerOpen = false;
+  _wrappedPickerSlot = -1;
+  _renderWrappedSlide();
+};
+
+window.wrappedSetSlotMovie = async function(movieObj) {
+  if (!_wrappedStats || _wrappedPickerSlot < 0 || !movieObj) return;
+  const item = await _hydrateMediaItemMeta({ ...movieObj });
+  if (!_isValidPosterPath(item.poster_path)) {
+    showToast('Bu yapımın afişi eksik, başka bir film seç.');
+    return;
+  }
+  const arr = [...(_wrappedStats.featuredTop3 || [])];
+  // Avoid duplicates by swapping if already in another slot
+  const dupIdx = arr.findIndex(x => x && String(x.id) === String(item.id));
+  if (dupIdx >= 0 && dupIdx !== _wrappedPickerSlot) {
+    const prev = arr[_wrappedPickerSlot];
+    arr[_wrappedPickerSlot] = item;
+    if (prev) arr[dupIdx] = prev;
+  } else {
+    arr[_wrappedPickerSlot] = item;
+  }
+  _wrappedStats.featuredTop3 = arr.filter(Boolean).slice(0, 3);
+  try {
+    localStorage.setItem(`kdf_wrapped26_picks_${_wrappedStats.safeNick}`, JSON.stringify(_wrappedStats.featuredTop3));
+  } catch (e) {}
+  _wrappedStoryBlob = null;
+  _wrappedPickerOpen = false;
+  _wrappedPickerSlot = -1;
+  if (typeof playSfx === 'function') playSfx('tick', 0.55);
+  showToast(`✓ #${_wrappedStats.featuredTop3.findIndex(x => String(x.id) === String(item.id)) + 1} afiş güncellendi!`, true);
+  _renderWrappedSlide();
+};
+
+window.wrappedSearchPickerTmdb = async function() {
+  const inp = document.getElementById('wrapped-picker-search');
+  const box = document.getElementById('wrapped-picker-results');
+  const q = (inp?.value || '').trim();
+  if (!q || !box) return;
+  box.innerHTML = '<p class="font-mono text-[10px] opacity-60 py-2">Aranıyor...</p>';
+  try {
+    const res = await tmdb('/search/multi', { query: q });
+    const items = (res.results || []).filter(i => (i.media_type === 'movie' || i.media_type === 'tv') && _isValidPosterPath(i.poster_path)).slice(0, 9);
+    if (!items.length) {
+      box.innerHTML = '<p class="font-mono text-[10px] opacity-60 py-2">Afişli sonuç bulunamadı.</p>';
+      return;
+    }
+    box.innerHTML = `<div class="grid grid-cols-3 gap-2">${items.map(m => {
+      const payload = escapeAttr(JSON.stringify({
+        id: m.id,
+        title: m.title || m.name || '',
+        poster_path: m.poster_path,
+        backdrop_path: m.backdrop_path || '',
+        media_type: m.media_type,
+        vote_average: m.vote_average || 0
+      }));
+      return `
+        <button type="button" onclick='wrappedSetSlotMovie(${payload})' class="text-left group cursor-pointer">
+          <div class="aspect-[2/3] rounded overflow-hidden border border-current/15 group-hover:border-current transition-colors bg-black">
+            <img src="${IMG_BASE}w185${m.poster_path}" class="w-full h-full object-cover" />
+          </div>
+          <p class="font-mono text-[9px] truncate mt-1 opacity-85">${escapeHtml(m.title || m.name || '')}</p>
+        </button>`;
+    }).join('')}</div>`;
+  } catch (e) {
+    box.innerHTML = '<p class="font-mono text-[10px] text-red-400">Arama hatası.</p>';
+  }
 };
 
 function _renderWrappedSlide() {
   const s = _wrappedStats;
   if (!s) return;
-  const theme = WRAPPED_THEMES[_wrappedThemeKey] || WRAPPED_THEMES.amethyst;
+  const ed = WRAPPED_EDITIONS[_wrappedEditionKey] || WRAPPED_EDITIONS.kodak;
   const shell = document.getElementById('wrapped-story-shell');
   const stage = document.getElementById('wrapped-slide-stage');
   const counter = document.getElementById('wrapped-slide-counter');
   const prevBtn = document.getElementById('wrapped-prev-btn');
   const nextBtn = document.getElementById('wrapped-next-btn');
 
-  if (shell) shell.style.background = theme.cssBg;
-  if (counter) counter.textContent = `${_wrappedSlideIdx + 1} / 5`;
+  if (shell) {
+    shell.style.background = ed.shellBg;
+    shell.style.color = ed.ink;
+  }
+  if (counter) counter.textContent = `0${_wrappedSlideIdx + 1} / 05`;
   if (prevBtn) prevBtn.disabled = _wrappedSlideIdx === 0;
-  if (nextBtn) nextBtn.textContent = _wrappedSlideIdx === 4 ? 'KAPAT ✓' : 'İLERİ →';
+  if (nextBtn) {
+    nextBtn.textContent = _wrappedSlideIdx === 4 ? 'KAPAT' : 'İLERİ →';
+    nextBtn.style.background = ed.ink;
+    nextBtn.style.color = ed.bg;
+  }
 
   document.querySelectorAll('[data-wbar]').forEach(bar => {
     const idx = parseInt(bar.dataset.wbar, 10);
     bar.style.width = idx <= _wrappedSlideIdx ? '100%' : '0%';
+    bar.parentElement.style.opacity = idx <= _wrappedSlideIdx ? '0.95' : '0.22';
   });
 
   if (!stage) return;
 
+  // Inline Poster Swapper Overlay (when user clicks to change one of the 3 featured posters)
+  if (_wrappedPickerOpen) {
+    const pool = (s.posterPool || []).slice(0, 15);
+    stage.innerHTML = `
+      <div class="wrapped-slide-anim space-y-3 my-auto">
+        <div class="flex items-center justify-between border-b border-current/15 pb-2">
+          <div>
+            <p class="font-mono text-[9px] tracking-[0.26em] uppercase opacity-60">AFİŞ #${_wrappedPickerSlot + 1} DEĞİŞTİR</p>
+            <h3 class="font-editorial italic text-2xl leading-none">İz Bırakan Filmini Seç</h3>
+          </div>
+          <button type="button" onclick="wrappedClosePosterPicker()" class="px-2.5 py-1 rounded border border-current/25 font-mono text-[10px] cursor-pointer">VAZGEÇ</button>
+        </div>
+        <div class="flex gap-1.5">
+          <input type="text" id="wrapped-picker-search" placeholder="TMDB'de film/dizi ara..." class="flex-1 px-3 py-2 rounded text-xs font-mono bg-black/20 border border-current/20 outline-none" onkeydown="if(event.key==='Enter') wrappedSearchPickerTmdb()" />
+          <button type="button" onclick="wrappedSearchPickerTmdb()" class="px-3 py-2 rounded font-mono text-[10px] font-bold cursor-pointer" style="background:${ed.accent};color:#fff;">ARA</button>
+        </div>
+        <div id="wrapped-picker-results" class="space-y-2 max-h-[420px] overflow-y-auto scrollbar-thin pr-1">
+          <p class="font-mono text-[9px] tracking-widest uppercase opacity-60">ARŞİVİNDEN ÖNERİLENLER (İNCELEME & YÜKSEK PUAN)</p>
+          <div class="grid grid-cols-3 gap-2">
+            ${pool.map(m => {
+              const payload = escapeAttr(JSON.stringify(m));
+              return `
+                <button type="button" onclick='wrappedSetSlotMovie(${payload})' class="text-left group cursor-pointer">
+                  <div class="aspect-[2/3] rounded overflow-hidden border border-current/15 group-hover:border-current transition-colors bg-black">
+                    <img src="${IMG_BASE}w185${m.poster_path}" class="w-full h-full object-cover" />
+                  </div>
+                  <p class="font-mono text-[9px] truncate mt-1 opacity-85">${escapeHtml(m.title)}</p>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const heroStill = s.featuredTop3[0] && _isValidPosterPath(s.featuredTop3[0].backdrop_path)
+    ? `${IMG_BASE}w780${s.featuredTop3[0].backdrop_path}` : '';
+
+  // SLIDE 1: EDITORIAL COVER & PERSONA
   if (_wrappedSlideIdx === 0) {
     stage.innerHTML = `
-      <div class="wrapped-slide-anim text-center space-y-5 my-auto py-4">
-        <p class="font-mono text-[10px] tracking-[0.42em] text-fuchsia-300 uppercase">KADAVRAFLIX · YERALTI SİNEMA ÖZETİ</p>
-        <div class="relative mx-auto w-28 h-28 rounded-full p-1 bg-gradient-to-br from-fuchsia-500 via-purple-500 to-rose-500 shadow-[0_0_45px_rgba(217,70,239,0.55)]">
-          <img src="${escapeAttr(s.pp || getAvatar(s.nick))}" onerror="this.src='${getAvatar(s.nick)}'" class="w-full h-full rounded-full object-cover bg-zinc-950" />
-          ${s.isVip ? '<span class="absolute -bottom-1 right-0 px-2 py-0.5 rounded-full bg-fuchsia-600 border border-white/40 font-mono text-[9px] font-bold text-white shadow-lg">💎 VIP</span>' : ''}
+      <div class="wrapped-slide-anim flex-1 flex flex-col justify-between py-2">
+        <div class="relative rounded-xl overflow-hidden border border-current/15 h-44 bg-black/40">
+          ${heroStill ? `<img src="${heroStill}" class="w-full h-full object-cover opacity-75" />` : ''}
+          <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0.12) 0%, ${ed.bg} 100%);"></div>
+          <div class="absolute top-3 left-3 px-2 py-0.5 font-mono text-[9px] tracking-[0.25em] uppercase" style="background:${ed.accent};color:#fff;">NO. ${s.serialNo} · 35MM</div>
+          <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+            <div>
+              <p class="font-mono text-[9px] tracking-[0.28em] uppercase opacity-75">YILLIK SİNEFİL DOSYASI</p>
+              <h2 class="font-editorial italic text-5xl leading-none">2026</h2>
+            </div>
+            ${s.isVip ? `<span class="px-2 py-0.5 rounded-sm font-mono text-[9px] tracking-widest border border-current/30 uppercase">KADAVRA VIP</span>` : ''}
+          </div>
         </div>
-        <div>
-          <h2 class="font-display text-5xl text-white tracking-wider leading-none">${escapeHtml(s.nick.toUpperCase())}</h2>
-          <p class="font-mono text-[11px] text-purple-200 mt-1.5 uppercase tracking-widest">${escapeHtml(s.rankTitle)}</p>
+
+        <div class="flex items-center gap-3.5 py-4 border-y border-current/15 my-3">
+          <img src="${escapeAttr(s.pp || getAvatar(s.nick))}" onerror="this.src='${getAvatar(s.nick)}'" class="w-16 h-16 rounded-full object-cover border border-current/25 shrink-0 bg-zinc-900" />
+          <div class="min-w-0">
+            <p class="font-display text-4xl tracking-wider leading-none truncate">${escapeHtml(s.nick.toUpperCase())}</p>
+            <p class="font-mono text-[10px] tracking-[0.22em] uppercase opacity-65 mt-1 truncate">${escapeHtml(s.rankTitle)}</p>
+          </div>
         </div>
-        <div class="rounded-2xl p-5 bg-black/50 border border-fuchsia-400/40 shadow-[0_0_35px_rgba(192,38,211,0.22)] space-y-2">
-          <span class="font-mono text-[9px] tracking-[0.35em] text-zinc-400 uppercase">2026 SİNEMA ARKETİPİN</span>
-          <div class="text-4xl leading-none">${s.archetype.icon}</div>
-          <h3 class="font-display text-3xl text-fuchsia-300 tracking-wider leading-none">${escapeHtml(s.archetype.name)}</h3>
-          <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(s.archetype.motto)}</p>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[9px] tracking-[0.28em] uppercase opacity-60">
+            <span>2026 ARKETİPİ</span>
+            <span style="color:${ed.accent};">${s.persona.code}</span>
+          </div>
+          <h3 class="font-editorial italic text-4xl leading-tight">${escapeHtml(s.persona.name)}</h3>
+          <p class="text-xs opacity-75 leading-relaxed">${escapeHtml(s.persona.motto)}</p>
         </div>
       </div>`;
     return;
   }
 
+  // SLIDE 2: SWISS DATA SHEET & NORMALIZED 100% CINEMATIC DNA
   if (_wrappedSlideIdx === 1) {
     stage.innerHTML = `
-      <div class="wrapped-slide-anim space-y-5 my-auto py-3">
-        <div class="text-center">
-          <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300 uppercase">2026 EKRAN KARNESİ</p>
-          <h3 class="font-display text-6xl text-white leading-none mt-1">${s.watchedCount} <span class="text-fuchsia-400 text-4xl">YAPIM</span></h3>
-          <p class="font-mono text-xs text-zinc-300 mt-1.5">🎬 ${s.moviesCount} Film · 📺 ${s.tvCount} Dizi · ⏱️ Yaklaşık <strong class="text-amber-300">${s.estHours} Saat</strong></p>
+      <div class="wrapped-slide-anim flex-1 flex flex-col justify-between py-2 gap-4">
+        <div class="border-b border-current/15 pb-3">
+          <p class="font-mono text-[9px] tracking-[0.3em] uppercase opacity-60">02 · PROJEKSİYON SÜRESİ</p>
+          <div class="flex items-baseline gap-3 mt-1">
+            <span class="font-display text-7xl leading-none">${s.estHours}</span>
+            <span class="font-editorial italic text-3xl opacity-80">saat sinema</span>
+          </div>
+          <p class="font-mono text-[10px] opacity-70 mt-1">
+            ${s.moviesCount} FİLM  ·  ${s.tvCount} DİZİ${s.watchedEpCount > 0 ? ` (${s.watchedEpCount} BÖLÜM)` : ''}  ·  DÖNEM: ${escapeHtml(s.favDecade.toUpperCase())}
+          </p>
         </div>
-        <div class="rounded-xl p-4 bg-black/50 border border-white/15 space-y-3">
-          <p class="font-mono text-[10px] tracking-[0.28em] text-purple-300 uppercase">SİNEMATİK DNA · FAVORİ TÜRLERİN</p>
+
+        <div class="space-y-3.5 flex-1 flex flex-col justify-center">
+          <div class="flex items-center justify-between font-mono text-[9px] tracking-[0.26em] uppercase opacity-60">
+            <span>SİNEMATİK DNA (İLK 3 TÜR DAĞILIMI)</span>
+            <span>%100</span>
+          </div>
           ${s.topGenres.map((g, idx) => `
-            <div>
-              <div class="flex justify-between text-xs font-mono mb-1">
-                <span class="text-white font-bold">#${idx + 1} ${escapeHtml(g.name)}</span>
-                <span class="text-fuchsia-300">%${g.pct}</span>
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono text-[10px] opacity-45">0${idx + 1}</span>
+                  <span class="font-editorial text-2xl leading-none">${escapeHtml(g.name)}</span>
+                </div>
+                <span class="font-mono text-xs font-bold" style="color:${idx === 0 ? ed.accent : ed.ink};">${g.count > 0 ? `${g.count} yapım · ` : ''}%${g.pct}</span>
               </div>
-              <div class="h-2.5 w-full bg-white/10 rounded-full overflow-hidden">
-                <div class="h-full rounded-full" style="width:${g.pct}%;background:linear-gradient(90deg,${theme.barFrom},${theme.barTo});"></div>
+              <div class="h-1.5 w-full overflow-hidden" style="background:${ed.barBg};">
+                <div class="h-full transition-all duration-700" style="width:${g.pct}%;background:${idx === 0 ? ed.barFillTop : ed.barFill};"></div>
               </div>
             </div>
           `).join('')}
         </div>
-        <div class="rounded-xl p-3.5 bg-purple-950/35 border border-purple-400/35 text-center">
-          <p class="font-mono text-[9px] text-zinc-400 tracking-widest uppercase">EN SEVDİĞİN SİNEMA DÖNEMİ</p>
-          <p class="font-display text-2xl text-white tracking-wider mt-0.5">📼 ${escapeHtml(s.favDecade)}</p>
+
+        <div class="pt-3 border-t border-current/15 flex items-center justify-between font-mono text-[10px] opacity-70">
+          <span>FAVORİ DÖNEM</span>
+          <strong class="tracking-wider uppercase">${escapeHtml(s.favDecade)}</strong>
         </div>
       </div>`;
     return;
   }
 
+  // SLIDE 3: 35MM CONTACT SHEET (FEATURED 3 POSTERS + CLICK TO SWAP!)
   if (_wrappedSlideIdx === 2) {
-    const posterGrid = s.topPosters.length
-      ? `<div class="grid grid-cols-4 gap-2">
-          ${s.topPosters.map(p => `
-            <div class="rounded-lg overflow-hidden border border-white/15 bg-zinc-900 aspect-[2/3]">
-              <img src="${IMG_BASE}w342${p.poster_path}" class="w-full h-full object-cover" alt="${escapeAttr(p.title || p.name || '')}" />
+    const slots = [0, 1, 2];
+    stage.innerHTML = `
+      <div class="wrapped-slide-anim flex-1 flex flex-col justify-between py-1 gap-3.5">
+        <div class="flex items-end justify-between border-b border-current/15 pb-2.5">
+          <div>
+            <p class="font-mono text-[9px] tracking-[0.3em] uppercase opacity-60">03 · 35MM KONTAKT BASKI</p>
+            <h3 class="font-editorial italic text-3xl leading-none mt-0.5">Yılın İz Bırakanları</h3>
+          </div>
+          <span class="font-mono text-[9px] opacity-60">DEĞİŞTİRMEK İÇİN TIKLA</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          ${slots.map(idx => {
+            const m = s.featuredTop3[idx];
+            return `
+              <button type="button" onclick="wrappedOpenPosterPicker(${idx})" class="text-left group cursor-pointer">
+                <div class="relative aspect-[2/3] rounded-md overflow-hidden border border-current/20 group-hover:border-current transition-all bg-black/50">
+                  ${m && _isValidPosterPath(m.poster_path)
+                    ? `<img src="${IMG_BASE}w342${m.poster_path}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />`
+                    : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center opacity-50 font-mono text-[9px]">+ FİLM SEÇ</div>`}
+                  <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 font-mono text-[8px] font-bold bg-black/80 text-white">0${idx + 1}</span>
+                  <span class="absolute inset-x-0 bottom-0 py-1 text-center font-mono text-[8px] bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity">DEĞİŞTİR</span>
+                </div>
+                <p class="font-mono text-[9px] font-bold truncate mt-1.5 uppercase">${m ? escapeHtml(m.title) : 'SEÇİLMEDİ'}</p>
+              </button>`;
+          }).join('')}
+        </div>
+
+        ${s.topReview ? `
+          <div class="p-3.5 rounded-lg border border-current/15 space-y-1.5" style="background:${ed.surfaceAlpha};">
+            <div class="flex items-center justify-between font-mono text-[9px] tracking-widest uppercase opacity-65">
+              <span>EN ÇOK BEĞENİLEN NOTUN</span>
+              <span style="color:${ed.accent};">${s.topReview.votes} ŞUKU</span>
+            </div>
+            <p class="font-editorial italic text-lg leading-snug line-clamp-3">"${escapeHtml((s.topReview.text || '').replace(/\|\|/g, ''))}"</p>
+            <p class="font-mono text-[9px] opacity-60 uppercase">— ${escapeHtml(s.topReview.movieTitle || '')}</p>
+          </div>` : `
+          <div class="p-3.5 rounded-lg border border-current/15 text-center font-mono text-[10px] opacity-70" style="background:${ed.surfaceAlpha};">
+            Test için açtığın bir film çıktıysa üstüne tıklayıp gerçek 2026 favorilerinle değiştirebilirsin.
+          </div>`}
+      </div>`;
+    return;
+  }
+
+  // SLIDE 4: CLUB DOSSIER (ZERO AWKWARD 0 KARMA AFTER RESET!)
+  if (_wrappedSlideIdx === 3) {
+    const statRow = s.hasActiveKarma
+      ? [
+          { val: s.karmaDisplay, lbl: 'AKTİF KARMA' },
+          { val: `${s.trophyCount} / ${s.totalTrophies}`, lbl: 'AÇILAN KUPA' },
+          { val: `${s.maxStreak} GÜN`, lbl: 'REKOR SERİ' },
+          { val: String(s.reviewCount), lbl: 'YAZILAN NOT' }
+        ]
+      : [
+          { val: s.avgReviewScore > 0 ? `${s.avgReviewScore.toFixed(1)} / 5` : `${s.watchedCount}`, lbl: s.avgReviewScore > 0 ? 'ORT. PUANIN' : 'TOPLAM KAYIT' },
+          { val: `${s.trophyCount} / ${s.totalTrophies}`, lbl: 'KALICI KUPA' },
+          { val: `${s.maxStreak} GÜN`, lbl: 'REKOR SERİ' },
+          { val: String(s.reviewCount), lbl: 'YAZILAN NOT' }
+        ];
+
+    stage.innerHTML = `
+      <div class="wrapped-slide-anim flex-1 flex flex-col justify-between py-2 gap-4">
+        <div class="border-b border-current/15 pb-3">
+          <p class="font-mono text-[9px] tracking-[0.3em] uppercase opacity-60">04 · ${s.rankBasisLabel}</p>
+          <div class="flex items-baseline justify-between mt-1">
+            <span class="font-display text-7xl leading-none" style="color:${ed.accent};">TOP %${s.displayTopPercent}</span>
+            <span class="font-mono text-xs opacity-70">#${s.displayRank} / ${s.totalMembers}</span>
+          </div>
+          <p class="font-mono text-[10px] opacity-65 mt-1">${s.hasActiveKarma ? 'Kulüp sıralamasındaki konumun' : 'Yeni sezon arşivi · Kupa ve izleme istatistiğine göre'}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          ${statRow.map(k => `
+            <div class="p-3.5 rounded-lg border border-current/15" style="background:${ed.surfaceAlpha};">
+              <p class="font-display text-3xl leading-none">${escapeHtml(k.val)}</p>
+              <p class="font-mono text-[9px] tracking-widest opacity-60 mt-1.5">${k.lbl}</p>
             </div>
           `).join('')}
-        </div>`
-      : '<p class="text-center font-mono text-[11px] text-zinc-400 py-4 bg-black/40 rounded-lg border border-dashed border-white/10">İzleme geçmişine film ekledikçe 2026 afiş duvarın burada parlayacak!</p>';
-
-    const reviewCard = s.topReview
-      ? `<div class="rounded-xl p-4 bg-black/55 border border-rose-500/35 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[9px] text-rose-300 tracking-widest uppercase">✍️ EN ÇOK ŞUKU ALAN NOTUN</span>
-            <span class="font-mono text-[10px] font-bold text-amber-300">👍 ${s.topReview.votes} ŞUKU</span>
-          </div>
-          <p class="font-display text-xl text-white tracking-wider leading-none">${escapeHtml(s.topReview.movieTitle || 'Film Notu')}</p>
-          <p class="text-xs text-zinc-300 italic leading-relaxed line-clamp-3">"${escapeHtml((s.topReview.text || '').replace(/\|\|/g, ''))}"</p>
-        </div>`
-      : `<div class="rounded-xl p-4 bg-black/45 border border-white/10 text-center space-y-1">
-          <p class="font-mono text-[10px] text-zinc-400">✍️ TOPLAM İNCELEME: <strong class="text-white">${s.reviewCount}</strong> · ALINAN ŞUKU: <strong class="text-amber-300">${s.totalSukus}</strong></p>
-          <p class="text-[11px] text-zinc-400">Yeraltından Notlar'a inceleme bırakarak 2026 alıntı kartını doldurabilirsin!</p>
-        </div>`;
-
-    stage.innerHTML = `
-      <div class="wrapped-slide-anim space-y-4 my-auto py-3">
-        <div class="text-center">
-          <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300 uppercase">2026 AFİŞ DUVARIN</p>
-          <h3 class="font-display text-3xl text-white tracking-widest mt-0.5">İZ BIRAKAN YAPIMLAR</h3>
         </div>
-        ${posterGrid}
-        ${reviewCard}
-        <div class="grid grid-cols-2 gap-2.5 text-center font-mono">
-          <div class="bg-black/45 rounded-lg p-2.5 border border-white/10">
-            <p class="text-lg font-bold text-white">${s.reviewCount}</p>
-            <p class="text-[9px] text-zinc-400">YAZILAN İNCELEME</p>
-          </div>
-          <div class="bg-black/45 rounded-lg p-2.5 border border-white/10">
-            <p class="text-lg font-bold text-fuchsia-300">${s.myListsCount}</p>
-            <p class="text-[9px] text-zinc-400">ÖZEL SEÇKİ LİSTESİ</p>
-          </div>
+
+        <div class="p-3 rounded-lg border border-current/15 flex items-center justify-between font-mono text-[10px] opacity-75">
+          <span>SEANS ODASI: <strong>${s.watchPartyJoined}</strong></span>
+          <span>SEÇKİ: <strong>${s.myListsCount}</strong></span>
+          <span>ŞUKU: <strong>${s.totalSukus}</strong></span>
         </div>
       </div>`;
     return;
   }
 
-  if (_wrappedSlideIdx === 3) {
-    stage.innerHTML = `
-      <div class="wrapped-slide-anim space-y-4 my-auto py-3 text-center">
-        <p class="font-mono text-[10px] tracking-[0.35em] text-amber-300 uppercase">KULÜP HİYERARŞİSİ</p>
-        <div class="rounded-2xl p-5 bg-gradient-to-br from-purple-950/75 via-black/70 to-rose-950/60 border border-fuchsia-400/55 shadow-[0_0_40px_rgba(217,70,239,0.28)]">
-          <p class="font-mono text-[10px] text-zinc-300 tracking-widest uppercase">KULÜBÜN EN SEÇKİN</p>
-          <p class="font-display text-7xl text-white leading-none mt-1" style="text-shadow:0 0 28px #e879f9;">TOP %${s.topPercent}</p>
-          <p class="font-mono text-xs text-fuchsia-200 mt-2">Sıralama: <strong>#${s.clubRank}</strong> / ${s.totalMembers} Üye</p>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-xl p-3 bg-black/50 border border-white/10">
-            <p class="font-display text-3xl text-amber-300 leading-none">⚡ ${escapeHtml(s.karmaDisplay)}</p>
-            <p class="font-mono text-[9px] text-zinc-400 mt-1">TOPLAM KARMA</p>
-          </div>
-          <div class="rounded-xl p-3 bg-black/50 border border-white/10">
-            <p class="font-display text-3xl text-fuchsia-300 leading-none">🏆 ${s.trophyCount}/${s.totalTrophies}</p>
-            <p class="font-mono text-[9px] text-zinc-400 mt-1">AÇILAN KUPA</p>
-          </div>
-          <div class="rounded-xl p-3 bg-black/50 border border-white/10">
-            <p class="font-display text-3xl text-emerald-300 leading-none">🔥 ${s.maxStreak} GÜN</p>
-            <p class="font-mono text-[9px] text-zinc-400 mt-1">REKOR SERİ</p>
-          </div>
-          <div class="rounded-xl p-3 bg-black/50 border border-white/10">
-            <p class="font-display text-3xl text-sky-300 leading-none">🍿 ${s.watchPartyJoined}</p>
-            <p class="font-mono text-[9px] text-zinc-400 mt-1">BİRLİKTE SEANS</p>
-          </div>
-        </div>
-        <p class="font-mono text-[10px] text-zinc-300">Son slaytta <strong class="text-fuchsia-300">1080×1920 Instagram Story</strong> kartın hazır! →</p>
-      </div>`;
-    return;
-  }
-
-  // SLIDE 5: LIVE 1080x1920 INSTAGRAM STORY EXPORT & SHARE!
+  // SLIDE 5: PRINT STUDIO — 1080x1920 INSTAGRAM STORY EXPORT (ZERO PUBLIC LINKS!)
   stage.innerHTML = `
-    <div class="wrapped-slide-anim flex flex-col items-center gap-3 my-auto py-1">
-      <div class="flex flex-wrap items-center justify-center gap-1.5">
-        ${Object.entries(WRAPPED_THEMES).map(([k, t]) => `
-          <button type="button" onclick="wrappedSelectTheme('${k}')" class="px-2.5 py-1 rounded-full font-mono text-[10px] border transition-colors cursor-pointer ${
-            _wrappedThemeKey === k
-              ? 'bg-fuchsia-600/40 border-fuchsia-300 text-white font-bold'
-              : 'bg-black/45 border-white/15 text-zinc-400 hover:text-white'
-          }">${t.label}</button>
-        `).join('')}
+    <div class="wrapped-slide-anim flex-1 flex flex-col items-center justify-between gap-2.5 py-0.5">
+      <div class="w-full flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1">
+          ${Object.entries(WRAPPED_EDITIONS).map(([k, item]) => `
+            <button type="button" onclick="wrappedSelectEdition('${k}')" class="px-2 py-1 rounded font-mono text-[9px] tracking-wider border transition-colors cursor-pointer ${
+              _wrappedEditionKey === k ? 'font-bold border-current' : 'border-current/20 opacity-60 hover:opacity-100'
+            }" style="${_wrappedEditionKey === k ? `background:${ed.ink};color:${ed.bg};` : ''}">${item.name}</button>
+          `).join('')}
+        </div>
+        <button type="button" onclick="wrappedOpenPosterPicker(0)" class="px-2 py-1 rounded border border-current/25 hover:border-current font-mono text-[9px] cursor-pointer" title="Afişleri değiştir">AFİŞ SEÇ</button>
       </div>
 
-      <div class="relative rounded-xl overflow-hidden border border-white/25 shadow-[0_16px_48px_rgba(0,0,0,0.85)] bg-black" style="width:232px;height:412px;">
+      <div class="relative rounded-lg overflow-hidden border border-current/25 shadow-[0_18px_52px_rgba(0,0,0,0.65)] bg-black shrink-0" style="width:236px;height:420px;">
         <canvas id="wrapped-story-canvas" width="1080" height="1920" class="w-full h-full block"></canvas>
       </div>
 
-      <div class="w-full space-y-2">
-        <button type="button" onclick="wrappedShareInstagramStory()" class="kf-btn w-full py-2.5 text-base bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-500 text-white hover:brightness-110 shadow-[0_0_24px_rgba(232,121,249,0.45)]">📲 INSTAGRAM STORY'DE PAYLAŞ</button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="wrappedDownloadStoryPng()" class="kf-btn kf-btn-primary py-2 text-xs">⬇️ PNG İNDİR (HD)</button>
-          <button type="button" onclick="wrappedCopyTextSummary()" class="kf-btn kf-btn-ghost py-2 text-xs">📋 METNİ KOPYALA</button>
+      <div class="w-full space-y-1.5">
+        <button type="button" onclick="wrappedShareInstagramStory()" class="w-full py-2.5 rounded font-mono text-xs font-bold tracking-widest uppercase cursor-pointer transition-opacity hover:opacity-90" style="background:${ed.accent};color:#ffffff;">INSTAGRAM STORY'DE PAYLAŞ</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="wrappedDownloadStoryPng()" class="py-2 rounded border border-current/25 hover:border-current font-mono text-[10px] font-bold tracking-wider uppercase cursor-pointer">PNG İNDİR (1080×1920)</button>
+          <button type="button" onclick="wrappedCopyTextSummary()" class="py-2 rounded border border-current/25 hover:border-current font-mono text-[10px] tracking-wider uppercase cursor-pointer">METNİ KOPYALA</button>
         </div>
       </div>
     </div>`;
 
-  _renderWrappedStoryCanvas(s, _wrappedThemeKey);
+  _renderWrappedStoryCanvas(s, _wrappedEditionKey);
 }
 
-function _loadCorsSafeImage(url, timeoutMs = 2600) {
+/* ==========================================================================
+   RESILIENT CORS IMAGE LOADER & PROCEDURAL KODAK 35MM FILM GRAIN
+   ========================================================================== */
+
+function _loadImageCors(url, timeoutMs = 6000) {
   return new Promise(resolve => {
     if (!url) { resolve(null); return; }
     let done = false;
-    const finish = (val) => { if (!done) { done = true; resolve(val); } };
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
     const timer = setTimeout(() => finish(null), timeoutMs);
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => { clearTimeout(timer); finish(img); };
+    img.onload = () => {
+      clearTimeout(timer);
+      finish(img.naturalWidth > 10 ? img : null);
+    };
     img.onerror = () => { clearTimeout(timer); finish(null); };
     img.src = url;
   });
+}
+
+async function _loadTmdbPosterResilient(posterPath) {
+  if (!_isValidPosterPath(posterPath)) return null;
+  let img = await _loadImageCors(`${IMG_BASE}w500${posterPath}`, 5500);
+  if (!img) img = await _loadImageCors(`${IMG_BASE}w342${posterPath}`, 4500);
+  return img;
+}
+
+function _getFilmGrainCanvas() {
+  if (_wrappedGrainPatternCanvas) return _wrappedGrainPatternCanvas;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext('2d');
+  const imgData = g.createImageData(256, 256);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.floor(Math.random() * 255);
+    d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+  }
+  g.putImageData(imgData, 0, 0);
+  _wrappedGrainPatternCanvas = c;
+  return c;
+}
+
+function _drawCoverImage(ctx, img, x, y, w, h) {
+  const ir = img.naturalWidth / img.naturalHeight;
+  const br = w / h;
+  let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+  if (ir > br) {
+    sw = img.naturalHeight * br;
+    sx = (img.naturalWidth - sw) / 2;
+  } else {
+    sh = img.naturalWidth / br;
+    sy = (img.naturalHeight - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
 function _canvasRoundRect(ctx, x, y, w, h, r) {
@@ -556,267 +917,320 @@ function _canvasRoundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function _canvasWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
-  const words = String(text || '').split(/\s+/);
-  let line = '';
-  let lineNum = 0;
-  for (let i = 0; i < words.length; i++) {
-    const test = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lineNum++;
-      if (lineNum >= maxLines) {
-        ctx.fillText(line.slice(0, Math.max(0, line.length - 1)) + '…', x, y);
-        return;
-      }
-      ctx.fillText(line, x, y);
-      line = words[i];
-      y += lineHeight;
-    } else {
-      line = test;
-    }
-  }
-  if (line) ctx.fillText(line, x, y);
-}
-
-async function _renderWrappedStoryCanvas(s, themeKey) {
+async function _renderWrappedStoryCanvas(s, editionKey) {
   const canvas = document.getElementById('wrapped-story-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const W = 1080, H = 1920;
-  const t = WRAPPED_THEMES[themeKey] || WRAPPED_THEMES.amethyst;
+  const ed = WRAPPED_EDITIONS[editionKey] || WRAPPED_EDITIONS.kodak;
 
-  // 1. Rich Cinematic Background
-  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, t.bgStops[0]);
-  bgGrad.addColorStop(0.5, t.bgStops[1]);
-  bgGrad.addColorStop(1, t.bgStops[2]);
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Ambient Neon Orbs
-  const orb1 = ctx.createRadialGradient(220, 320, 40, 220, 320, 540);
-  orb1.addColorStop(0, t.orb1);
-  orb1.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = orb1;
-  ctx.fillRect(0, 0, W, H);
-
-  const orb2 = ctx.createRadialGradient(880, 1480, 40, 880, 1480, 560);
-  orb2.addColorStop(0, t.orb2);
-  orb2.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = orb2;
-  ctx.fillRect(0, 0, W, H);
-
-  // 35mm Film Sprocket Holes on Left & Right Margins
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  for (let sy = 56; sy < H - 56; sy += 64) {
-    _canvasRoundRect(ctx, 18, sy, 22, 34, 5); ctx.fill();
-    _canvasRoundRect(ctx, W - 40, sy, 22, 34, 5); ctx.fill();
+  // Ensure web fonts loaded before painting print typography
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (e) {}
   }
 
-  // Outer Luxury Cinema Frame
-  ctx.strokeStyle = t.border;
-  ctx.lineWidth = 3;
-  _canvasRoundRect(ctx, 58, 58, W - 116, H - 116, 36);
-  ctx.stroke();
+  // 1. Matte Archival Base Stock
+  ctx.fillStyle = ed.bg;
+  ctx.fillRect(0, 0, W, H);
 
-  // 2. Top Branding Header
+  // 2. Real High-Res TMDB Backdrop Photographic Hero Bleed (Top 560px)
+  const heroCandidate = s.featuredTop3[0] || s.posterPool[0];
+  let backdropImg = null;
+  if (heroCandidate && _isValidPosterPath(heroCandidate.backdrop_path)) {
+    backdropImg = await _loadImageCors(`${IMG_BASE}w1280${heroCandidate.backdrop_path}`, 5500);
+  }
+  if (!backdropImg && heroCandidate && _isValidPosterPath(heroCandidate.poster_path)) {
+    backdropImg = await _loadTmdbPosterResilient(heroCandidate.poster_path);
+  }
+
+  if (backdropImg) {
+    ctx.save();
+    ctx.globalAlpha = ed.isLight ? 0.22 : 0.42;
+    _drawCoverImage(ctx, backdropImg, 0, 0, W, 620);
+    ctx.restore();
+    const fade = ctx.createLinearGradient(0, 0, 0, 630);
+    fade.addColorStop(0, ed.isLight ? 'rgba(239,233,221,0.35)' : 'rgba(10,10,12,0.38)');
+    fade.addColorStop(0.55, ed.isLight ? 'rgba(239,233,221,0.72)' : 'rgba(10,10,12,0.72)');
+    fade.addColorStop(1, ed.bg);
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, W, 635);
+  }
+
+  // 3. Subtle Left/Right 35mm Kodak Edge Code Rail
+  ctx.save();
+  ctx.fillStyle = ed.muted;
+  ctx.globalAlpha = 0.42;
+  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.translate(34, 960);
+  ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
-  ctx.fillStyle = t.accent;
-  ctx.font = 'bold 26px "JetBrains Mono", monospace';
-  ctx.fillText('KADAVRAFLIX  ·  YERALTI SİNEMA KULÜBÜ', W / 2, 134);
+  ctx.fillText('KODAK 5219  500T   ·   KADAVRAFLIX PRIVATE SCREENING   ·   FRAME 26A', 0, 0);
+  ctx.restore();
 
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 96px "Bebas Neue", Impact, sans-serif';
-  ctx.fillText('2026 WRAPPED', W / 2, 232);
+  ctx.save();
+  ctx.fillStyle = ed.muted;
+  ctx.globalAlpha = 0.42;
+  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.translate(W - 34, 960);
+  ctx.rotate(Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.fillText(`ARCHIVE EDITION 2026   ·   DOSSIER NO. ${s.serialNo}   ·   35MM PRINT`, 0, 0);
+  ctx.restore();
 
-  // 3. Avatar + Nick + Archetype Card
-  _canvasRoundRect(ctx, 96, 268, W - 192, 310, 28);
-  ctx.fillStyle = t.cardBg;
-  ctx.fill();
-  ctx.strokeStyle = t.border;
+  // Architectural Outer Hairline Border
+  const M = 78;
+  ctx.strokeStyle = ed.rule;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(M, 72, W - M * 2, H - 144);
+
+  // 4. Masthead Editorial Header
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ed.accent;
+  ctx.font = '700 22px "JetBrains Mono", monospace';
+  ctx.fillText('KADAVRAFLIX  /  ÖZEL ARŞİV', M + 36, 134);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = ed.muted;
+  ctx.font = '600 22px "JetBrains Mono", monospace';
+  ctx.fillText(`NO. ${s.serialNo} · 2026`, W - M - 36, 134);
+
+  ctx.beginPath();
+  ctx.moveTo(M, 162);
+  ctx.lineTo(W - M, 162);
+  ctx.strokeStyle = ed.rule;
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const avImg = await _loadCorsSafeImage(s.pp);
-  const avX = 216, avY = 423, avR = 88;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(avX, avY, avR + 6, 0, Math.PI * 2);
-  const ringGrad = ctx.createLinearGradient(avX - avR, avY - avR, avX + avR, avY + avR);
-  ringGrad.addColorStop(0, t.accent);
-  ringGrad.addColorStop(1, t.accent2);
-  ctx.fillStyle = ringGrad;
-  ctx.fill();
+  // Giant Editorial Title
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ed.ink;
+  ctx.font = 'italic 116px "Instrument Serif", "Playfair Display", Georgia, serif';
+  ctx.fillText('2026', M + 36, 286);
 
+  ctx.fillStyle = ed.ink;
+  ctx.font = '700 84px "Bebas Neue", Impact, sans-serif';
+  ctx.fillText('SİNEMA RAPORU', M + 258, 282);
+
+  // 5. Member Dossier Row (Avatar + Nick + Persona)
+  const rowY = 330;
+  ctx.beginPath();
+  ctx.moveTo(M, rowY);
+  ctx.lineTo(W - M, rowY);
+  ctx.strokeStyle = ed.rule;
+  ctx.stroke();
+
+  const avImg = await _loadImageCors(s.pp, 3500);
+  const avX = M + 88, avY = rowY + 96, avR = 54;
+  ctx.save();
   ctx.beginPath();
   ctx.arc(avX, avY, avR, 0, Math.PI * 2);
   ctx.clip();
   if (avImg) {
-    ctx.drawImage(avImg, avX - avR, avY - avR, avR * 2, avR * 2);
+    _drawCoverImage(ctx, avImg, avX - avR, avY - avR, avR * 2, avR * 2);
   } else {
-    ctx.fillStyle = '#180d2c';
+    ctx.fillStyle = ed.surface;
     ctx.fillRect(avX - avR, avY - avR, avR * 2, avR * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 96px "Bebas Neue", Impact, sans-serif';
+    ctx.fillStyle = ed.ink;
+    ctx.font = '700 54px "Bebas Neue", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(s.nick || 'K').charAt(0).toUpperCase(), avX, avY + 6);
+    ctx.fillText(String(s.nick || 'K').charAt(0).toUpperCase(), avX, avY + 4);
   }
   ctx.restore();
+  ctx.beginPath();
+  ctx.arc(avX, avY, avR + 3, 0, Math.PI * 2);
+  ctx.strokeStyle = ed.accent;
+  ctx.lineWidth = 3;
+  ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 64px "Bebas Neue", Impact, sans-serif';
-  const nickLabel = (s.isVip ? '💎 ' : '') + String(s.nick || '').toUpperCase().slice(0, 16);
-  ctx.fillText(nickLabel, 338, 368);
+  ctx.fillStyle = ed.ink;
+  ctx.font = '700 58px "Bebas Neue", Impact, sans-serif';
+  ctx.fillText(String(s.nick || '').toUpperCase().slice(0, 18), M + 168, rowY + 86);
 
-  ctx.fillStyle = '#d4d4d8';
-  ctx.font = 'bold 24px "JetBrains Mono", monospace';
-  ctx.fillText(String(s.rankTitle || 'LEJYONER').toUpperCase().slice(0, 28), 338, 410);
+  ctx.fillStyle = ed.muted;
+  ctx.font = '600 22px "JetBrains Mono", monospace';
+  const subRank = `${String(s.rankTitle || 'ÜYE').toUpperCase()}${s.isVip ? '  ·  KADAVRA VIP' : ''}`;
+  ctx.fillText(subRank.slice(0, 38), M + 168, rowY + 124);
 
-  // Archetype Pill
-  _canvasRoundRect(ctx, 338, 434, 608, 108, 18);
-  ctx.fillStyle = 'rgba(0,0,0,0.48)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 1.5;
+  // Persona Strip
+  ctx.fillStyle = ed.accent;
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText(`ARKETİP  //  ${s.persona.code}`, M + 168, rowY + 162);
+
+  // 6. Swiss 3-Column Metrics Grid (Zero awkward 0 Karma!)
+  const gridY = 530;
+  const gridH = 190;
+  const colW = (W - M * 2) / 3;
+  ctx.strokeStyle = ed.rule;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(M, gridY); ctx.lineTo(W - M, gridY);
+  ctx.moveTo(M, gridY + gridH); ctx.lineTo(W - M, gridY + gridH);
+  ctx.moveTo(M + colW, gridY); ctx.lineTo(M + colW, gridY + gridH);
+  ctx.moveTo(M + colW * 2, gridY); ctx.lineTo(M + colW * 2, gridY + gridH);
   ctx.stroke();
 
-  ctx.fillStyle = t.accent;
-  ctx.font = 'bold 20px "JetBrains Mono", monospace';
-  ctx.fillText('2026 SİNEMA ARKETİPİ', 364, 468);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 40px "Bebas Neue", Impact, sans-serif';
-  ctx.fillText(`${s.archetype.icon} ${s.archetype.name}`, 364, 518);
+  const thirdMetric = s.hasActiveKarma
+    ? { val: `TOP %${s.displayTopPercent}`, lbl: `SIRALAMA #${s.displayRank}`, col: ed.accent }
+    : { val: `${s.trophyCount}/${s.totalTrophies}`, lbl: 'KALICI KUPA', col: ed.accent };
 
-  // 4. 2x2 KPI Stat Grid
-  const kpis = [
-    { val: String(s.watchedCount), sub: 'İZLENEN YAPIM', col: '#ffffff' },
-    { val: `${s.estHours} SAAT`, sub: 'SİNEMA MARATONU', col: t.accent },
-    { val: `TOP %${s.topPercent}`, sub: `KULÜP SIRASI #${s.clubRank}`, col: '#34d399' },
-    { val: `${s.trophyCount} / ${s.totalTrophies}`, sub: 'AÇILAN KUPA', col: '#fde047' }
+  const metrics = [
+    { val: String(s.estHours), lbl: 'SAAT SİNEMA', col: ed.ink },
+    { val: String(s.watchedCount), lbl: 'İZLENEN YAPIM', col: ed.ink },
+    thirdMetric
   ];
-  kpis.forEach((k, idx) => {
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const bx = 96 + col * 456;
-    const by = 612 + row * 188;
-    _canvasRoundRect(ctx, bx, by, 432, 164, 24);
-    ctx.fillStyle = t.cardBg;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
+  metrics.forEach((m, i) => {
+    const cx = M + colW * i + colW / 2;
     ctx.textAlign = 'center';
-    ctx.fillStyle = k.col;
-    ctx.font = 'bold 70px "Bebas Neue", Impact, sans-serif';
-    ctx.fillText(k.val, bx + 216, by + 94);
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = 'bold 22px "JetBrains Mono", monospace';
-    ctx.fillText(k.sub, bx + 216, by + 136);
+    ctx.fillStyle = m.col;
+    ctx.font = '700 84px "Bebas Neue", Impact, sans-serif';
+    ctx.fillText(m.val, cx, gridY + 114);
+    ctx.fillStyle = ed.muted;
+    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.fillText(m.lbl, cx, gridY + 156);
   });
 
-  // 5. Top 3 Favorite Genres Bar Chart
-  _canvasRoundRect(ctx, 96, 1004, W - 192, 294, 26);
-  ctx.fillStyle = t.cardBg;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  // 7. Normalized 100% Cinematic DNA Bars
+  const dnaY = 768;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ed.muted;
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText('SİNEMATİK DNA  ·  İLK 3 TÜR DAĞILIMI', M + 36, dnaY);
+  ctx.textAlign = 'right';
+  ctx.fillText(`DÖNEM: ${s.favDecade.toUpperCase()}`, W - M - 36, dnaY);
+
+  const innerW = W - (M + 36) * 2;
+  s.topGenres.slice(0, 3).forEach((g, idx) => {
+    const y = dnaY + 58 + idx * 82;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ed.muted;
+    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.fillText(`0${idx + 1}`, M + 36, y);
+
+    ctx.fillStyle = ed.ink;
+    ctx.font = '400 38px "Instrument Serif", "Playfair Display", Georgia, serif';
+    ctx.fillText(g.name, M + 84, y + 2);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = idx === 0 ? ed.accent : ed.ink;
+    ctx.font = '700 24px "JetBrains Mono", monospace';
+    ctx.fillText(`%${g.pct}`, W - M - 36, y);
+
+    ctx.fillStyle = ed.barBg;
+    ctx.fillRect(M + 36, y + 18, innerW, 10);
+    ctx.fillStyle = idx === 0 ? ed.barFillTop : ed.barFill;
+    ctx.fillRect(M + 36, y + 18, Math.max(24, (innerW * g.pct) / 100), 10);
+  });
+
+  // 8. 35mm Contact Sheet — Guaranteed 3 Loaded Real Posters (Auto-Skip Broken Ones!)
+  const posSectionY = 1098;
+  ctx.beginPath();
+  ctx.moveTo(M, posSectionY - 28);
+  ctx.lineTo(W - M, posSectionY - 28);
+  ctx.strokeStyle = ed.rule;
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = t.accent;
-  ctx.font = 'bold 24px "JetBrains Mono", monospace';
-  ctx.fillText(`SİNEMATİK DNA  ·  FAVORİ DÖNEM: ${s.favDecade.toUpperCase()}`, 132, 1054);
+  ctx.fillStyle = ed.muted;
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText('2026 İZ BIRAKANLAR  ·  SEÇİLİ KARELER', M + 36, posSectionY + 12);
 
-  s.topGenres.slice(0, 3).forEach((g, idx) => {
-    const gy = 1106 + idx * 62;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 26px "Outfit", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`#${idx + 1} ${g.name}`, 132, gy);
-    ctx.fillStyle = t.accent;
-    ctx.font = 'bold 26px "JetBrains Mono", monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(`%${g.pct}`, W - 132, gy);
-
-    _canvasRoundRect(ctx, 132, gy + 14, W - 264, 18, 9);
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    ctx.fill();
-
-    const barW = Math.max(48, ((W - 264) * Math.min(100, g.pct)) / 100);
-    _canvasRoundRect(ctx, 132, gy + 14, barW, 18, 9);
-    const bGrad = ctx.createLinearGradient(132, 0, 132 + barW, 0);
-    bGrad.addColorStop(0, t.barFrom);
-    bGrad.addColorStop(1, t.barTo);
-    ctx.fillStyle = bGrad;
-    ctx.fill();
+  // Build ordered unique poster candidates and guarantee 3 loaded images!
+  const orderedCandidates = [];
+  const seenIds = new Set();
+  [...(s.featuredTop3 || []), ...(s.posterPool || [])].forEach(c => {
+    if (c && _isValidPosterPath(c.poster_path) && !seenIds.has(String(c.id))) {
+      seenIds.add(String(c.id));
+      orderedCandidates.push(c);
+    }
   });
 
-  // 6. Top 3 Watched Movie Posters Row (CORS-safe TMDB w342 with graceful fallback)
-  const postersToDraw = s.topPosters.slice(0, 3);
-  const loadedPosters = await Promise.all(postersToDraw.map(p => _loadCorsSafeImage(`${IMG_BASE}w342${p.poster_path}`)));
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = 'bold 22px "JetBrains Mono", monospace';
-  ctx.fillText('2026 İZ BIRAKANLAR', 102, 1344);
-
-  for (let i = 0; i < 3; i++) {
-    const px = 96 + i * 304;
-    const py = 1364;
-    const pw = 280;
-    const ph = 316;
-    _canvasRoundRect(ctx, px, py, pw, ph, 20);
-    ctx.save();
-    ctx.clip();
-    const pImg = loadedPosters[i];
-    if (pImg) {
-      ctx.drawImage(pImg, px, py, pw, ph);
-      const fade = ctx.createLinearGradient(0, py + ph - 100, 0, py + ph);
-      fade.addColorStop(0, 'rgba(0,0,0,0)');
-      fade.addColorStop(1, 'rgba(0,0,0,0.88)');
-      ctx.fillStyle = fade;
-      ctx.fillRect(px, py + ph - 100, pw, 100);
-    } else {
-      ctx.fillStyle = t.cardBg;
-      ctx.fillRect(px, py, pw, ph);
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.font = 'bold 72px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🎬', px + pw / 2, py + 150);
-    }
-    const pTitle = postersToDraw[i] ? (postersToDraw[i].title || postersToDraw[i].name || '') : `SEANS #${i + 1}`;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px "Bebas Neue", Impact, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(String(pTitle).toUpperCase().slice(0, 22), px + pw / 2, py + ph - 22);
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = 2;
-    _canvasRoundRect(ctx, px, py, pw, ph, 20);
-    ctx.stroke();
+  const resolvedThree = [];
+  for (const cand of orderedCandidates) {
+    if (resolvedThree.length >= 3) break;
+    const loaded = await _loadTmdbPosterResilient(cand.poster_path);
+    if (loaded) resolvedThree.push({ meta: cand, img: loaded });
   }
 
-  // 7. Footer Stamp + Karma/Streak Strip
-  _canvasRoundRect(ctx, 96, 1708, W - 192, 118, 22);
-  ctx.fillStyle = 'rgba(0,0,0,0.58)';
-  ctx.fill();
-  ctx.strokeStyle = t.border;
+  const gap = 24;
+  const posterW = Math.floor((innerW - gap * 2) / 3);
+  const posterH = Math.round(posterW * 1.48);
+  const posterY = posSectionY + 42;
+
+  for (let i = 0; i < 3; i++) {
+    const px = M + 36 + i * (posterW + gap);
+    const entry = resolvedThree[i];
+
+    ctx.save();
+    _canvasRoundRect(ctx, px, posterY, posterW, posterH, 8);
+    ctx.clip();
+    if (entry && entry.img) {
+      _drawCoverImage(ctx, entry.img, px, posterY, posterW, posterH);
+    } else {
+      ctx.fillStyle = ed.surface;
+      ctx.fillRect(px, posterY, posterW, posterH);
+      ctx.fillStyle = ed.muted;
+      ctx.font = 'italic 36px "Instrument Serif", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`0${i + 1}`, px + posterW / 2, posterY + posterH / 2);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = ed.rule;
+    ctx.lineWidth = 2;
+    _canvasRoundRect(ctx, px, posterY, posterW, posterH, 8);
+    ctx.stroke();
+
+    // Film Frame Number + Movie Title underneath (clean print caption!)
+    const caption = entry ? String(entry.meta.title || '').toUpperCase().slice(0, 19) : `SEANS 0${i + 1}`;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ed.accent;
+    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText(`0${i + 1}`, px, posterY + posterH + 34);
+    ctx.fillStyle = ed.ink;
+    ctx.font = '600 19px "Outfit", sans-serif';
+    ctx.fillText(caption, px + 34, posterY + posterH + 34);
+  }
+
+  // 9. Editorial Motto / Persona Quote + Closed-Club Footer (ZERO URL!)
+  const footY = 1648;
+  ctx.beginPath();
+  ctx.moveTo(M, footY);
+  ctx.lineTo(W - M, footY);
+  ctx.strokeStyle = ed.rule;
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 28px "JetBrains Mono", monospace';
-  ctx.fillText(`⚡ ${s.karmaDisplay} KARMA   ·   🔥 ${s.maxStreak} GÜN SERİ   ·   ✍️ ${s.reviewCount} NOT`, W / 2, 1758);
-  ctx.fillStyle = t.accent;
-  ctx.font = 'bold 24px "JetBrains Mono", monospace';
-  ctx.fillText('kadavraflix.xyz  ·  SEN DE YERALTI ÖZETİNİ ÇIKAR', W / 2, 1802);
+  ctx.fillStyle = ed.ink;
+  ctx.font = 'italic 44px "Instrument Serif", "Playfair Display", Georgia, serif';
+  ctx.fillText(`"${s.persona.name}"`, W / 2, footY + 66);
 
-  // Pre-build PNG blob for 1-click Share / Download
+  const footSpecs = s.hasActiveKarma
+    ? `${s.karmaDisplay} KARMA  ·  ${s.maxStreak} GÜN SERİ  ·  ${s.trophyCount}/${s.totalTrophies} KUPA`
+    : `${s.reviewCount} İNCELEME  ·  ${s.maxStreak} GÜN SERİ  ·  ${s.trophyCount}/${s.totalTrophies} KUPA`;
+
+  ctx.fillStyle = ed.muted;
+  ctx.font = '600 22px "JetBrains Mono", monospace';
+  ctx.fillText(footSpecs, W / 2, footY + 116);
+
+  ctx.fillStyle = ed.accent;
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText('KADAVRAFLIX  ·  KAPALI SİNEMA KULÜBÜ  ·  2026', W / 2, footY + 162);
+
+  // 10. Authentic 35mm Kodak Film Grain Pass across full 1080x1920 print
+  ctx.save();
+  ctx.globalAlpha = ed.grainAlpha;
+  const pattern = ctx.createPattern(_getFilmGrainCanvas(), 'repeat');
+  if (pattern) {
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.restore();
+
   try {
     canvas.toBlob(blob => { _wrappedStoryBlob = blob; }, 'image/png', 1.0);
   } catch (e) {
@@ -830,10 +1244,7 @@ async function _getWrappedPngBlob() {
   if (!canvas) return null;
   return new Promise(resolve => {
     try {
-      canvas.toBlob(b => {
-        _wrappedStoryBlob = b;
-        resolve(b);
-      }, 'image/png', 1.0);
+      canvas.toBlob(b => { _wrappedStoryBlob = b; resolve(b); }, 'image/png', 1.0);
     } catch (e) {
       resolve(null);
     }
@@ -842,62 +1253,57 @@ async function _getWrappedPngBlob() {
 
 window.wrappedDownloadStoryPng = async function() {
   const blob = await _getWrappedPngBlob();
-  if (!blob) { showToast('Story görseli hazırlanıyor, 1 saniye sonra tekrar dene.'); return; }
+  if (!blob) { showToast('Baskı hazırlanıyor, 1 saniye sonra tekrar dene.'); return; }
   const nick = _wrappedStats ? toSafeNick(_wrappedStats.nick) : 'kadavra';
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kadavraflix-2026-wrapped-${nick}.png`;
+  a.download = `kadavraflix-2026-${nick}.png`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  if (typeof playSfx === 'function') playSfx('win', 0.7);
-  if (typeof spawnConfettiBurst === 'function') {
-    spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, ['#e879f9', '#f43f5e', '#facc15', '#ffffff'], 70);
-  }
-  showToast('📸 1080×1920 Instagram Story PNG indirildi!', true);
+  if (typeof playSfx === 'function') playSfx('win', 0.6);
+  showToast('1080×1920 Story baskısı indirildi.', true);
 };
 
 window.wrappedShareInstagramStory = async function() {
   const blob = await _getWrappedPngBlob();
-  if (!blob) { showToast('Story görseli hazırlanıyor, 1 saniye sonra tekrar dene.'); return; }
+  if (!blob) { showToast('Baskı hazırlanıyor, 1 saniye sonra tekrar dene.'); return; }
   const nick = _wrappedStats ? toSafeNick(_wrappedStats.nick) : 'kadavra';
-  const file = new File([blob], `kadavraflix-2026-wrapped-${nick}.png`, { type: 'image/png' });
+  const file = new File([blob], `kadavraflix-2026-${nick}.png`, { type: 'image/png' });
 
-  // Native Mobile Share Sheet (Opens Instagram Stories directly on iOS & Android!)
   if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
     try {
       await navigator.share({
         files: [file],
-        title: 'Kadavraflix 2026 Wrapped',
-        text: `🎬 Kadavraflix 2026 Wrapped özetim çıktı! (${_wrappedStats.archetype.name} · TOP %${_wrappedStats.topPercent}) kadavraflix.xyz`
+        title: 'Kadavraflix 2026',
+        text: `Kadavraflix · 2026 Sinema Raporu (${_wrappedStats.persona.name})`
       });
-      showToast('✨ Paylaşım penceresi açıldı!', true);
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
   }
 
-  // Desktop fallback: download crisp 1080x1920 PNG + friendly tip
   await wrappedDownloadStoryPng();
-  showToast('📲 Masaüstündesin: 1080×1920 Story PNG indirildi — Instagram Hikayeler\'e direkt atabilirsin!', true);
+  showToast('Masaüstündesin: 1080×1920 Story PNG indirildi — Instagram Hikayeler\'e atabilirsin.', true);
 };
 
 window.wrappedCopyTextSummary = function() {
   const s = _wrappedStats;
   if (!s) return;
-  const txt = [
-    `🎬 KADAVRAFLIX 2026 WRAPPED — ${s.nick.toUpperCase()}`,
-    `${s.archetype.icon} Arketip: ${s.archetype.name}`,
-    `📺 ${s.watchedCount} Yapım (~${s.estHours} Saat) | Favori Tür: ${s.topGenres[0]?.name || 'Kült'}`,
-    `🏆 Kulübün En İyi %${s.topPercent} Diliminde (#${s.clubRank}) · ${s.trophyCount}/${s.totalTrophies} Kupa`,
-    `⚡ ${s.karmaDisplay} Karma · 🔥 ${s.maxStreak} Gün Seri`,
-    `🔗 kadavraflix.xyz`
-  ].join('\n');
+  const topTitles = (s.featuredTop3 || []).map(m => m.title).filter(Boolean).join(', ');
+  const lines = [
+    `KADAVRAFLIX · 2026 SİNEMA RAPORU — ${s.nick.toUpperCase()}`,
+    `Arketip: ${s.persona.name}`,
+    `${s.watchedCount} Yapım · ${s.estHours} Saat | DNA: ${s.topGenres.map(g => `${g.name} %${g.pct}`).join(' / ')}`,
+    topTitles ? `İz Bırakanlar: ${topTitles}` : '',
+    `Kulüp Dilimi: TOP %${s.displayTopPercent} · ${s.trophyCount}/${s.totalTrophies} Kupa · ${s.maxStreak} Gün Seri`
+  ].filter(Boolean).join('\n');
+
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => showToast('📋 2026 Wrapped özeti kopyalandı!', true));
+    navigator.clipboard.writeText(lines).then(() => showToast('2026 özet metni kopyalandı.', true));
   } else {
     showToast('Kopyalama desteklenmiyor.');
   }
