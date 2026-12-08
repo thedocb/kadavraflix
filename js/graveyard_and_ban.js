@@ -492,6 +492,7 @@ window.payRespectsToGrave = function(safeKey) {
   _graveyardSelectedKey = safeKey;
   if (typeof playSfx === 'function') playSfx('tick', 0.85);
   _spawnRespectBurst(nick, false);
+  if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_press_f');
 
   const ref = database.ref(`mezarlik/${safeKey}/respects/${mySafe}`);
   ref.once('value').then(snap => {
@@ -516,6 +517,7 @@ window.toggleGraveCandle = function(safeKey) {
       ref.set({ nick: me, ts: Date.now() });
       if (typeof playSfx === 'function') playSfx('coin', 0.55);
       _spawnRespectBurst(nick, true);
+      if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_candle');
     }
   });
 };

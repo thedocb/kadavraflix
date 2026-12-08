@@ -407,6 +407,8 @@ function girisBasarili(user, pass, isAuto = false) {
   if (typeof initCinemaStudio === 'function') initCinemaStudio();
   if (typeof initCinematicPulse === 'function') initCinematicPulse();
   if (typeof attachLiveBanListener === 'function') attachLiveBanListener(safeNick);
+  if (typeof initClubAvgCache === 'function') initClubAvgCache();
+  if (typeof checkDemonHourSecret === 'function') checkDemonHourSecret();
   checkDailyStatus();
   init();
   handleDeepLinkOpen();
@@ -911,13 +913,23 @@ function createMediaCard(item, type, extra = {}) {
   const title = item.title || item.name || 'İsimsiz';
   const year = (item.release_date || item.first_air_date || '').slice(0, 4);
   const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
+  const clubAvg = (window._kdfClubAvgMap && item.id) ? window._kdfClubAvgMap[String(item.id)] : null;
+  const inWatchlist = !!(_liveUserData && _liveUserData.watchlist && item.id && _liveUserData.watchlist[String(item.id)]);
+
+  const clubBadgeHtml = (!extra.bottomOverlay && clubAvg)
+    ? `<span class="absolute bottom-2 left-2 z-20 px-1.5 py-0.5 rounded bg-black/80 border border-fuchsia-400/50 font-mono text-[9px] font-bold text-fuchsia-200 backdrop-blur-sm">KDF ★${escapeHtml(clubAvg.avg)}</span>`
+    : '';
+
+  const quickWlBtn = (!extra.topRightAction && item.id)
+    ? `<button type="button" onclick="event.stopPropagation(); quickToggleWatchlistCard('${escapeAttr(String(item.id))}', '${escapeAttr(type)}', '${escapeAttr(title)}', '${escapeAttr(item.poster_path || '')}', '${escapeAttr(String(item.vote_average || 0))}', '${escapeAttr(item.release_date || item.first_air_date || '')}', this)" title="${inWatchlist ? 'Hedef Listesinde' : 'Hedef Listesine Ekle'}" class="absolute top-2 right-2 z-30 w-7 h-7 rounded-md bg-black/75 border border-white/25 hover:border-purple-400 hover:bg-purple-600 text-white text-sm font-bold flex items-center justify-center transition-all cursor-pointer ${inWatchlist ? '!bg-emerald-600 !border-emerald-400 opacity-100' : 'opacity-0 group-hover:opacity-100'}">${inWatchlist ? '✓' : '+'}</button>`
+    : (extra.topRightAction || '');
 
   const div = document.createElement('div');
   div.className = 'media-card group';
   div.innerHTML = `
     <div class="media-card-poster-wrap">
       ${extra.topLeftBadge || ''}
-      ${extra.topRightAction || ''}
+      ${quickWlBtn}
       <img class="media-card-img" src="${IMG_BASE}w342${item.poster_path}" alt="${escapeAttr(title)}" loading="lazy" />
       <div class="media-card-overlay"></div>
       <div class="media-card-play">
@@ -925,6 +937,7 @@ function createMediaCard(item, type, extra = {}) {
           <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         </div>
       </div>
+      ${clubBadgeHtml}
       ${extra.bottomOverlay || ''}
     </div>
     <div class="media-card-meta">
@@ -1039,12 +1052,25 @@ function loadHistory() {
     section.classList.remove('hidden');
     row.innerHTML = '';
     hist.slice(0, 15).forEach(item => {
-      const epBadge = (item.media_type === 'tv' && item.lastSeason)
+      const mType = item.media_type || 'movie';
+      const watchedEps = (_liveUserData && _liveUserData.watchedEpisodes && _liveUserData.watchedEpisodes[item.id])
+        ? Object.keys(_liveUserData.watchedEpisodes[item.id]).length
+        : 0;
+      const epBadge = (mType === 'tv' && item.lastSeason)
         ? `<span class="absolute top-2 left-2 z-20 bg-red-600 text-white font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow">S${item.lastSeason} B${item.lastEpisode}</span>`
         : '';
       const delBtn = `<button onclick="event.stopPropagation(); removeFromHistory('tmdb_${item.id}')" title="Geçmişten Kaldır" class="absolute top-2 right-2 z-30 w-6 h-6 rounded bg-black/80 border border-white/20 hover:bg-red-600 hover:border-red-500 text-white text-xs font-mono opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">✕</button>`;
-      const card = createMediaCard(item, item.media_type || 'movie', { topLeftBadge: epBadge, topRightAction: delBtn });
-      card.addEventListener('click', () => openModal(item, item.media_type || 'movie'));
+      const progPct = mType === 'tv' ? Math.min(96, Math.max(12, watchedEps * 8)) : 100;
+      const resumeBar = `
+        <div class="absolute inset-x-0 bottom-0 z-20 p-2 bg-gradient-to-t from-black/95 via-black/70 to-transparent">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="font-mono text-[9px] text-zinc-200 truncate">${mType === 'tv' ? (watchedEps > 0 ? `${watchedEps} BÖLÜM` : `S${item.lastSeason || 1}·B${item.lastEpisode || 1}`) : 'İZLENDİ'}</span>
+            <button type="button" onclick="event.stopPropagation(); quickResumeHistoryItem(${item.id}, '${escapeAttr(mType)}', ${Number(item.lastSeason) || 1}, ${Number(item.lastEpisode) || 1})" title="Direkt Kaldığın Yerden Oynat" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-fuchsia-500 text-white font-mono text-[9px] font-bold shadow cursor-pointer">▶ DEVAM</button>
+          </div>
+          <div class="h-1 w-full bg-white/15 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-rose-500 to-purple-400" style="width:${progPct}%;"></div></div>
+        </div>`;
+      const card = createMediaCard(item, mType, { topLeftBadge: epBadge, topRightAction: delBtn, bottomOverlay: resumeBar });
+      card.addEventListener('click', () => openModal(item, mType));
       row.appendChild(card);
     });
   });
@@ -1602,6 +1628,7 @@ function openPlayer(item, episode) {
   if (user) {
     const hr = new Date().getHours();
     if (hr >= 0 && hr < 5) incrementUserStat('midnightWatch', 1);
+    if (typeof checkDemonHourSecret === 'function') checkDemonHourSecret();
     setTimeout(() => evaluateAndUnlockAchievements(_liveUserData, user, false), 1200);
     const safeNick = toSafeNick(user);
     watchTicksSession = 0;
@@ -1747,10 +1774,11 @@ async function doSearch(q) {
     return;
   }
 
-  if (['enclave', 'wonder of u', 'fight club'].includes(safeQ)) {
+  const eggCode = (typeof resolveSearchEasterEgg === 'function') ? resolveSearchEasterEgg(safeQ) : null;
+  if (eggCode) {
     box.classList.add('hidden');
     document.getElementById('search-input').value = '';
-    triggerEasterEgg(safeQ);
+    triggerEasterEgg(eggCode);
     incrementUserStat('easterEggs', 1);
     return;
   }
@@ -1885,10 +1913,11 @@ async function openFullSearchView(rawQuery) {
     testEntrance(code);
     return;
   }
-  if (['enclave', 'wonder of u', 'fight club'].includes(safeQ)) {
+  const fullEgg = (typeof resolveSearchEasterEgg === 'function') ? resolveSearchEasterEgg(safeQ) : null;
+  if (fullEgg) {
     document.getElementById('search-results').classList.add('hidden');
     document.getElementById('search-input').value = '';
-    triggerEasterEgg(safeQ);
+    triggerEasterEgg(fullEgg);
     incrementUserStat('easterEggs', 1);
     return;
   }
@@ -2207,6 +2236,14 @@ function submitMovieReview() {
       setReviewScore(0);
       updateReviewCounter();
 
+      if (score === 5) {
+        if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('absolute_cinema', reviewData.movieTitle);
+        if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_absolute_5');
+      } else if (score === 1) {
+        if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('weide', reviewData.movieTitle);
+        if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_weide_1');
+      }
+
       if (alreadyExists) {
         showToast('NOTUN GÜNCELLENDİ!', true);
         return;
@@ -2318,7 +2355,8 @@ function loadMovieReviews(movieId) {
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <button onclick="openProfilePage('${escapeAttr(rev.author)}')" class="font-display text-xl text-white hover:text-red-400 tracking-wider uppercase transition-colors">${escapeHtml(rev.author)}</button>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+              ${Number(rev.score) === 5 ? '<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 border border-white/25 text-white tracking-wider">🙌 ABSOLUTE CINEMA</span>' : (Number(rev.score) === 1 ? '<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-950/60 border border-sky-400/35 text-sky-200 tracking-wider">🎺 WEIDE</span>' : '')}
               <div class="text-base tracking-wider">${stars}</div>
               ${delBtn}
             </div>
@@ -2573,6 +2611,12 @@ function sendChatMessage() {
     _scrollBoxToBottom(document.getElementById('chat-messages'), true);
     progressTask('t2');
     incrementUserStat('chatCount', 1);
+    if (typeof resolveChatStickerToken === 'function' && resolveChatStickerToken(text)) {
+      if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_chat_sticker');
+    }
+    if (/\|\|[^|\n]+?\|\|/.test(text) && typeof unlockSecretAchievement === 'function') {
+      unlockSecretAchievement('sec_spoiler_ninja');
+    }
     if (typeof notifyChatMentions === 'function') {
       notifyChatMentions(text, user, _activeChatRoom === 'vip' ? 'VIP Salonu' : 'Kulüp Sohbeti');
     }
@@ -2659,6 +2703,10 @@ function listenChat() {
         const baseBg = bubbleCls
           ? bubbleCls
           : (isMe ? 'bg-purple-950/35 border-purple-500/40' : 'bg-white/[0.03] border-white/10');
+        const stickerId = (typeof resolveChatStickerToken === 'function') ? resolveChatStickerToken(msg.text || '') : null;
+        const msgBodyHtml = stickerId && typeof renderChatStickerHtml === 'function'
+          ? renderChatStickerHtml(stickerId)
+          : `<p class="text-sm text-zinc-100 break-words leading-snug">${typeof formatChatTextWithMentions === 'function' ? formatChatTextWithMentions(msg.text || '') : formatSpoilerText(msg.text || '')}</p>`;
         parts.push(`
           <div class="shrink-0 p-3 rounded-lg border group max-w-[88%] ${baseBg} ${isMe ? 'self-end' : 'self-start'}">
             <div class="flex items-center justify-between gap-3 mb-1">
@@ -2668,7 +2716,7 @@ function listenChat() {
                 ${canDelete ? `<button onclick="deleteChatMessage('${escapeAttr(msg._key)}')" class="text-zinc-500 hover:text-red-500 text-xs font-mono">✕</button>` : ''}
               </div>
             </div>
-            <p class="text-sm text-zinc-100 break-words leading-snug">${typeof formatChatTextWithMentions === 'function' ? formatChatTextWithMentions(msg.text || '') : formatSpoilerText(msg.text || '')}</p>
+            ${msgBodyHtml}
             <div class="mt-2 flex items-center justify-end gap-2">
               <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 hover:border-purple-400/70 transition-colors ${likeCount > 0 ? 'text-fuchsia-300' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
             </div>
@@ -2814,6 +2862,7 @@ function openSettings() {
     }
   });
   document.getElementById('admin-btn-container')?.classList.toggle('hidden', !isAdminUser(user));
+  if (typeof syncSoundMixerUI === 'function') syncSoundMixerUI();
   openBackdropModal('settings-modal');
 }
 
@@ -4238,11 +4287,18 @@ function playLucky38(color) {
             );
           }
           showToast(`VURGUN! +${win.toLocaleString('tr-TR')} KARMA`, true);
+          if (winningColor === 'green' || win >= 5000) {
+            if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('mission_passed', `+${win.toLocaleString('tr-TR')} ⚡ KARMA`);
+          }
           if (winningColor === 'green') incrementUserStat('luckyGreenWins', 1);
           broadcastCasinoLiveFeed(`💰 ${user}, Lucky 38'den +${win.toLocaleString('tr-TR')} Karma vurdu!`);
         } else {
           mojaveStreak = mojaveStreak < 0 ? mojaveStreak - 1 : -1;
           playSfx('lose');
+          if (amount >= 2500) {
+            if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('wasted', `-${amount.toLocaleString('tr-TR')} ⚡ KASA ALDI`);
+            if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_wasted');
+          }
           showToast(`Çark ${winningColor.toUpperCase()} geldi. Kasa kazandı.`);
           broadcastCasinoLiveFeed(`💀 ${user}, masada ${amount.toLocaleString('tr-TR')} Karma bıraktı.`);
         }
@@ -4322,10 +4378,17 @@ function playDevilDice(prediction) {
           });
         }
         showMojaveFloatingKarma(win);
+        if ((prediction === 'yedi' && total === 7) || win >= 5000) {
+          if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('mission_passed', `ZAR ${total} · +${win.toLocaleString('tr-TR')} ⚡`);
+        }
         if (prediction === 'yedi' && total === 7) incrementUserStat('diceSevenWins', 1);
         broadcastCasinoLiveFeed(`🔥 ${user}, Şeytanın Zarından +${win.toLocaleString('tr-TR')} Karma aldı! (Zar: ${total})`);
       } else {
         playSfx('lose');
+        if (amount >= 2500) {
+          if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('wasted', `ZAR ${total} · -${amount.toLocaleString('tr-TR')} ⚡`);
+          if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_wasted');
+        }
         resText.textContent = `TOPLAM ${total} — KASA ALDI`;
         resText.className = 'text-2xl font-display text-red-500 tracking-widest uppercase mt-2';
         broadcastCasinoLiveFeed(`💀 ${user}, Şeytanın Zarında ${amount.toLocaleString('tr-TR')} Karma kaybetti.`);
@@ -4380,6 +4443,9 @@ function playRussianRoulette(currentKarma, isInfinite = false) {
             <button onclick="switchCasinoGame('rus')" class="kf-btn kf-btn-ghost px-7 py-3 text-xl">TEKRAR DENE</button>
           </div>`;
         broadcastCasinoLiveFeed(`🍀 ${user}, Rus Ruletinden sağ çıktı ve servetini %30 büyüttü!`);
+        if (profit >= 2000 && typeof triggerCinemaMemeOverlay === 'function') {
+          triggerCinemaMemeOverlay('mission_passed', `HAYATTASIN · +${profit.toLocaleString('tr-TR')} ⚡`);
+        }
         incrementUserStat('rusSurvives', 1);
         isRusRolling = false;
       }, 360);
@@ -4390,6 +4456,10 @@ function playRussianRoulette(currentKarma, isInfinite = false) {
       }
       showMojaveFloatingKarma(-currentKarma);
       playSfx('shot');
+      if (typeof triggerCinemaMemeOverlay === 'function') {
+        triggerCinemaMemeOverlay(Math.random() < 0.5 ? 'wasted' : 'youdied', 'RUS RULETİ · SERVET SIFIRLANDI');
+      }
+      if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_wasted');
       area.style.background = 'radial-gradient(circle, rgba(220,38,38,0.55) 0%, rgba(69,10,10,0.85) 100%)';
       if (window.gsap) gsap.fromTo(area, { x: -12 }, { x: 0, duration: 0.45, ease: 'elastic.out(2, 0.25)' });
       area.innerHTML = `
@@ -6190,26 +6260,30 @@ function renderAchievementsModalUI() {
   grid.innerHTML = list.map(a => {
     const info = unlockedMap[a.id];
     const isUnlocked = !!info;
+    const isSecretHidden = !!(a.secret && !isUnlocked);
     const [tLabel, tCol] = tierLabels[a.tier] || tierLabels.common;
     const karmaVal = (typeof TROPHY_KARMA_REWARDS !== 'undefined' && TROPHY_KARMA_REWARDS[a.tier]) ? TROPHY_KARMA_REWARDS[a.tier] : 250;
     const dt = (isUnlocked && info.unlockedAt)
       ? new Date(info.unlockedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
       : 'KİLİTLİ';
+    const shownIcon = isUnlocked ? a.icon : (isSecretHidden ? '❓' : '🔒');
+    const shownName = isSecretHidden ? 'GİZLİ BAŞARIM' : a.name;
+    const shownDesc = isSecretHidden ? `🕵️ İpucu: ${a.hint || 'Keşfedilmeyi bekliyor...'}` : a.desc;
     return `
       <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
         isUnlocked
           ? `bg-[#120b1f] trophy-${a.tier}`
-          : 'bg-black/40 border-white/10 opacity-55 grayscale-[0.45]'
+          : (isSecretHidden ? 'bg-black/55 border-purple-500/20 opacity-75' : 'bg-black/40 border-white/10 opacity-55 grayscale-[0.45]')
       }">
-        <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${isUnlocked ? a.icon : '🔒'}</div>
+        <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${shownIcon}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(a.name)}</h4>
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}${a.secret && isUnlocked ? ' <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-300 align-middle">GİZLİ</span>' : ''}</h4>
             <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLabel}</span>
           </div>
-          <p class="text-[11px] text-zinc-400 leading-snug mt-1">${escapeHtml(a.desc)}</p>
+          <p class="text-[11px] ${isSecretHidden ? 'text-purple-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
           <div class="flex items-center justify-between gap-2 mt-2">
-            <p class="font-mono text-[9px] ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (a.adminOnly ? '🏛️ ADMİN / SEZON MİRASI' : 'HENÜZ KAZANILMADI')}</p>
+            <p class="font-mono text-[9px] ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (a.adminOnly ? '🏛️ ADMİN / SEZON MİRASI' : (isSecretHidden ? '🕵️ GİZLİ KEŞİF' : 'HENÜZ KAZANILMADI'))}</p>
             <span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">+${karmaVal.toLocaleString('tr-TR')} ⚡</span>
           </div>
         </div>

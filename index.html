@@ -44,8 +44,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w15" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w15" />
+  <link rel="stylesheet" href="css/style.css?v=2026w16" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w16" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -146,8 +146,8 @@
 
       <!-- Sol: Marka + Sezon + Observer -->
       <div class="flex items-center gap-2 md:gap-3">
-        <a href="#home" onclick="switchView('home'); return false;" class="flex items-center gap-2.5 select-none group">
-          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-purple-700 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)] group-hover:scale-105 transition-transform">
+        <a href="#home" onclick="if(typeof onBrandLogoClick==='function') onBrandLogoClick(); switchView('home'); return false;" class="flex items-center gap-2.5 select-none group">
+          <div id="nav-brand-emblem" class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-purple-700 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)] group-hover:scale-105 transition-transform">
             <span class="font-display text-2xl text-white leading-none mt-0.5">K</span>
           </div>
           <span class="font-display text-2xl md:text-3xl text-white tracking-[0.14em] hidden sm:inline mt-0.5">KADAVRA<span class="text-purple-400">FLIX</span></span>
@@ -180,7 +180,7 @@
         <div class="relative">
           <div class="relative flex items-center">
             <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="search-input" type="text" placeholder="Film, dizi veya üye ara..." class="kf-input !pl-8 !pr-3 !py-2 !text-xs w-28 sm:w-48 focus:w-40 sm:focus:w-64 md:focus:w-72 transition-all rounded-lg bg-black/55" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); openFullSearchView(this.value); }" />
+            <input id="search-input" type="text" placeholder="Ara... (Ctrl+K)" class="kf-input !pl-8 !pr-3 !py-2 !text-xs w-28 sm:w-48 focus:w-40 sm:focus:w-64 md:focus:w-72 transition-all rounded-lg bg-black/55" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); openFullSearchView(this.value); }" />
           </div>
           <div id="search-results" class="absolute top-full mt-2 right-0 w-[360px] sm:w-[440px] max-w-[94vw] bg-[#0c0c12] border border-white/15 rounded-lg shadow-[0_24px_60px_rgba(0,0,0,0.95)] hidden z-50 overflow-hidden"></div>
         </div>
@@ -241,7 +241,7 @@
             </button>
             <button onclick="openAchievementsModal()" class="dropdown-item text-purple-300">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              <span>Kupa Vitrini (62)</span>
+              <span>Kupa Vitrini (82)</span>
             </button>
             <button onclick="openSettings()" class="dropdown-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
@@ -965,6 +965,22 @@
           </label>
         </div>
 
+        <!-- SES MİKSERİ (SFX SEVİYESİ & BİLDİRİM MODU) -->
+        <div class="border border-white/10 bg-white/[0.02] rounded-lg p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[10px] text-purple-300 font-mono uppercase tracking-widest font-bold">🎛️ SES MİKSERİ (SFX)</label>
+            <div class="flex items-center gap-2">
+              <span id="sfx-volume-pct" class="font-mono text-[10px] text-zinc-300 font-bold">75%</span>
+              <button type="button" onclick="playSfx('notif')" class="font-mono text-[9px] px-2 py-0.5 rounded bg-white/10 hover:bg-purple-600 text-zinc-200 cursor-pointer">🔊 TEST</button>
+            </div>
+          </div>
+          <input type="range" id="sfx-volume-slider" min="0" max="100" value="75" oninput="onMixerVolChange(this.value)" class="w-full accent-purple-500 cursor-pointer" />
+          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+            <input type="checkbox" id="sfx-notif-only-chk" onchange="onMixerNotifOnlyChange(this.checked)" class="accent-purple-500" />
+            <span>Yalnızca sinematik bildirim & başarım sesleri çalsın</span>
+          </label>
+        </div>
+
         <button onclick="updateProfileSettings()" class="kf-btn kf-btn-white w-full py-3 text-xl">KAYITLARI GÜNCELLE</button>
 
         <div class="border-t border-white/10 pt-4">
@@ -1406,7 +1422,7 @@
           <p class="font-mono text-[10px] sm:text-xs text-zinc-400 mt-1">KARMA SIFIRLANSA BİLE KALICI BAŞARIMLAR & SEZON MİRASLARI</p>
         </div>
         <div class="bg-black/60 border border-purple-500/35 rounded-lg px-4 py-1.5 font-mono text-xs text-purple-200 self-start sm:self-auto">
-          AÇILAN: <strong id="ach-count-display" class="text-fuchsia-300">0 / 62</strong>
+          AÇILAN: <strong id="ach-count-display" class="text-fuchsia-300">0 / 82</strong>
         </div>
       </div>
       <div id="ach-milestones-bar" class="mb-4 shrink-0"></div>
@@ -1579,8 +1595,10 @@
     <div id="chat-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 scrollbar-thin">
       <div id="chat-messages-list" class="flex flex-col gap-3"></div>
     </div>
+    <div id="chat-sticker-bar" class="hidden px-3 py-2 border-t border-white/10 bg-black/70 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0"></div>
     <div class="p-3.5 border-t border-white/10 bg-black/50 flex gap-2 shrink-0">
-      <input type="text" id="chat-input" placeholder="Yaz... (@nick etiketle · ||spoiler||)" class="kf-input text-xs flex-1" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+      <button type="button" onclick="toggleChatStickerBar()" title="Sinema Meme Sticker'ları (/cinema, /tbc, /weide...)" class="kf-icon-btn !w-10 !h-10 shrink-0 hover:!border-fuchsia-400">🎭</button>
+      <input type="text" id="chat-input" placeholder="Yaz... (@nick · /cinema · ||spoiler||)" class="kf-input text-xs flex-1" onkeydown="if(event.key==='Enter') sendChatMessage()" />
       <button onclick="sendChatMessage()" class="kf-btn kf-btn-primary px-4 text-lg">AT</button>
     </div>
   </aside>
@@ -1603,12 +1621,13 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w15"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w15"></script>
-  <script src="js/app.js?v=2026w15"></script>
-  <script src="js/wrapped.js?v=2026w15"></script>
-  <script src="js/features.js?v=2026w15"></script>
-  <script src="js/cinema_studio.js?v=2026w15"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w15"></script>
+  <script src="js/core.js?v=2026w16"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w16"></script>
+  <script src="js/app.js?v=2026w16"></script>
+  <script src="js/wrapped.js?v=2026w16"></script>
+  <script src="js/features.js?v=2026w16"></script>
+  <script src="js/cinema_studio.js?v=2026w16"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w16"></script>
+  <script src="js/memes_and_qol.js?v=2026w16"></script>
 </body>
 </html>

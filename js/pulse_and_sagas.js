@@ -666,6 +666,14 @@ window.submitQuickMovieRating = async function(score) {
 
   if (typeof playSfx === 'function') playSfx('tick', 0.65);
 
+  if (cleanScore === 5) {
+    if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('absolute_cinema', ctx.title || '');
+    if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_absolute_5');
+  } else if (cleanScore === 1) {
+    if (typeof triggerCinemaMemeOverlay === 'function') triggerCinemaMemeOverlay('weide', ctx.title || '');
+    if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_weide_1');
+  }
+
   if (isFirstTime) {
     database.ref(`kullanicilar/${mySafe}`).once('value').then(uSnap => {
       if (!uSnap.exists()) return;
@@ -682,6 +690,7 @@ window.submitQuickMovieRating = async function(score) {
     showToast(`★ ${cleanScore}/5 PUANIN GÜNCELLENDİ`);
   }
 
+  if (typeof initClubAvgCache === 'function') initClubAvgCache();
   loadMovieClubRating(ctx, ctx.media_type);
 };
 

@@ -1572,3 +1572,156 @@ body.watching-movie #mobile-bottom-nav {
 .kf-candle-lit {
   animation: kfCandleFlicker 1.9s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   WAVE 16: MEME OVERLAYS, SOHBET STICKER'LARI & DO A BARREL ROLL
+   ========================================================================== */
+
+@keyframes kfBarrelRollAnim {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+body.kf-barrel-roll {
+  animation: kfBarrelRollAnim 1.25s cubic-bezier(0.42, 0, 0.25, 1) forwards;
+}
+
+.kf-meme-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9992;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.kf-meme-overlay.open {
+  opacity: 1;
+}
+
+.kf-meme-wasted,
+.kf-meme-youdied {
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: grayscale(100%) contrast(1.18) blur(2px);
+  -webkit-backdrop-filter: grayscale(100%) contrast(1.18) blur(2px);
+}
+
+.kf-meme-band {
+  width: 100%;
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.88) 18%, rgba(0, 0, 0, 0.88) 82%, transparent 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transform: scale(0.92);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kf-meme-overlay.open .kf-meme-band {
+  transform: scale(1);
+}
+
+.kf-meme-wasted-title {
+  font-family: 'Black Ops One', 'Anton', sans-serif;
+  font-size: clamp(3.5rem, 11vw, 7rem);
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: #dc2626;
+  text-shadow: 0 0 38px rgba(220, 38, 38, 0.7), 0 4px 12px rgba(0, 0, 0, 0.95);
+}
+
+.kf-meme-souls-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 6.2rem);
+  letter-spacing: 0.32em;
+  line-height: 1;
+  color: #b91c1c;
+  text-shadow: 0 0 32px rgba(185, 28, 28, 0.85), 0 2px 14px rgba(0, 0, 0, 0.95);
+}
+
+.kf-meme-mission-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.2rem, 10vw, 6.5rem);
+  letter-spacing: 0.14em;
+  line-height: 0.95;
+  color: #facc15;
+  text-shadow: 0 0 38px rgba(250, 204, 21, 0.65), 0 4px 14px rgba(0, 0, 0, 0.95);
+}
+
+.kf-meme-stamp-card {
+  padding: 1.75rem 2.5rem;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.92);
+  transform: scale(0.86) translateY(16px);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 92vw;
+}
+
+.kf-meme-overlay.open .kf-meme-stamp-card {
+  transform: scale(1) translateY(0);
+}
+
+/* Chat Meme Stickers */
+.kf-chat-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 2px;
+  max-width: 100%;
+}
+
+.kf-cs-cinema {
+  background: linear-gradient(135deg, #18181b, #09090b);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.kf-cs-tbc {
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(135deg, #271b08, #120c04);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+.kf-tbc-arrow {
+  display: inline-block;
+  padding: 4px 16px 4px 20px;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  color: #09090b;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  clip-path: polygon(12px 0%, 100% 0%, 96% 100%, 12px 100%, 0% 50%);
+}
+
+.kf-cs-weide {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #050814;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 10px 18px;
+}
+
+.kf-cs-peak {
+  background: linear-gradient(135deg, rgba(154, 52, 18, 0.55), rgba(67, 20, 7, 0.8));
+  border: 1px solid rgba(251, 146, 60, 0.55);
+}
+
+.kf-cs-copium {
+  background: linear-gradient(135deg, rgba(8, 51, 68, 0.65), rgba(6, 24, 38, 0.85));
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.kf-cs-respect {
+  background: linear-gradient(135deg, rgba(39, 39, 42, 0.85), rgba(15, 15, 18, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}

@@ -1257,24 +1257,28 @@ function renderProfileTrophiesModal() {
   grid.innerHTML = list.map(a => {
     const info = unlockedMap[a.id];
     const isUnlocked = !!info;
+    const isSecretHidden = !!(a.secret && !isUnlocked);
     const [tLbl, tCol] = PROFILE_TIER_META[a.tier] || PROFILE_TIER_META.common;
     const dt = (isUnlocked && info.unlockedAt)
       ? new Date(info.unlockedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
       : 'KİLİTLİ';
+    const shownIcon = isUnlocked ? a.icon : (isSecretHidden ? '❓' : '🔒');
+    const shownName = isSecretHidden ? 'GİZLİ BAŞARIM' : a.name;
+    const shownDesc = isSecretHidden ? `🕵️ İpucu: ${a.hint || 'Keşfedilmeyi bekliyor...'}` : a.desc;
     return `
       <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
         isUnlocked
           ? `bg-[#120b1f] trophy-${a.tier}`
-          : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]'
+          : (isSecretHidden ? 'bg-black/55 border-purple-500/20 opacity-75' : 'bg-black/40 border-white/10 opacity-50 grayscale-[0.5]')
       }">
-        <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${isUnlocked ? a.icon : '🔒'}</div>
+        <div class="w-11 h-11 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-2xl shrink-0">${shownIcon}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(a.name)}</h4>
+            <h4 class="font-display text-xl text-white tracking-wider truncate leading-none">${escapeHtml(shownName)}</h4>
             <span class="font-mono text-[9px] font-bold ${tCol} shrink-0">${tLbl}</span>
           </div>
-          <p class="text-[11px] text-zinc-400 leading-snug mt-1">${escapeHtml(a.desc)}</p>
-          <p class="font-mono text-[9px] mt-2 ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : 'HENÜZ AÇILMADI'}</p>
+          <p class="text-[11px] ${isSecretHidden ? 'text-purple-200/75 italic' : 'text-zinc-400'} leading-snug mt-1">${escapeHtml(shownDesc)}</p>
+          <p class="font-mono text-[9px] mt-2 ${isUnlocked ? 'text-emerald-400' : 'text-zinc-500'}">${isUnlocked ? `✓ AÇILDI · ${dt}` : (isSecretHidden ? '🕵️ GİZLİ KEŞİF' : 'HENÜZ AÇILMADI')}</p>
         </div>
       </div>
     `;

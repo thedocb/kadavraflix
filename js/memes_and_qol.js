@@ -1,0 +1,538 @@
+/* ==========================================================================
+   🎭 KADAVRAFLIX MEME ENGINE, CTRL+K PALETTE & QOL UPGRADES (v5.2)
+   1. WASTED / YOU DIED / MISSION PASSED / ABSOLUTE CINEMA / ROBERT B. WEIDE
+   2. Sohbet Mini Meme Sticker'ları (/cinema, /tbc, /weide, /peak, /copium, /respect)
+   3. Konami Kodu (↑↑↓↓←→←→BA) + K Logo 7x + 03:00 Şeytan Saati
+   4. Ctrl + K / ⌘ + K Hızlı Komut Çubuğu (Spotlight Search & Actions)
+   5. KDF Kulüp Ortalaması Kart Rozeti + Tek Tık +Hedef + Akıllı Devam Et
+   6. Ses Mikseri UI Senkronu
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 🎬 SİNEMA & OYUN MEME OVERLAY'LERİ
+   ========================================================================== */
+
+let _memeOverlayTimer = null;
+
+window.triggerCinemaMemeOverlay = function(kind, subtitle = '') {
+  let el = document.getElementById('kf-meme-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'kf-meme-overlay';
+    document.body.appendChild(el);
+  }
+  if (_memeOverlayTimer) clearTimeout(_memeOverlayTimer);
+  el.className = 'kf-meme-overlay';
+  const safeSub = escapeHtml(String(subtitle || '').slice(0, 80));
+
+  let duration = 1850;
+  if (kind === 'wasted') {
+    if (typeof playSfx === 'function') playSfx('wasted', 0.95);
+    el.classList.add('kf-meme-wasted');
+    el.innerHTML = `
+      <div class="kf-meme-band kf-meme-band-wasted">
+        <div class="kf-meme-wasted-title">WASTED</div>
+        ${safeSub ? `<p class="font-mono text-xs tracking-[0.34em] text-zinc-200 uppercase mt-2">${safeSub}</p>` : ''}
+      </div>`;
+    duration = 2000;
+  } else if (kind === 'youdied') {
+    if (typeof playSfx === 'function') playSfx('wasted', 0.9);
+    el.classList.add('kf-meme-youdied');
+    el.innerHTML = `
+      <div class="kf-meme-band kf-meme-band-souls">
+        <div class="kf-meme-souls-title">YOU DIED</div>
+        ${safeSub ? `<p class="font-mono text-[11px] tracking-[0.3em] text-red-200/75 uppercase mt-2">${safeSub}</p>` : ''}
+      </div>`;
+    duration = 2100;
+  } else if (kind === 'mission_passed') {
+    if (typeof playSfx === 'function') playSfx('mission_passed', 0.9);
+    el.classList.add('kf-meme-mission');
+    el.innerHTML = `
+      <div class="kf-meme-band kf-meme-band-mission">
+        <div class="kf-meme-mission-title">MISSION PASSED!</div>
+        <div class="font-display text-3xl sm:text-4xl text-white tracking-[0.26em] mt-1">RESPECT +</div>
+        ${safeSub ? `<p class="font-mono text-xs tracking-[0.28em] text-amber-200 uppercase mt-2">${safeSub}</p>` : ''}
+      </div>`;
+    duration = 2150;
+  } else if (kind === 'absolute_cinema') {
+    if (typeof playSfx === 'function') playSfx('fanfare', 0.72);
+    el.classList.add('kf-meme-cinema');
+    el.innerHTML = `
+      <div class="kf-meme-stamp-card bg-[#09090b]/95 border border-white/30">
+        <div class="text-5xl grayscale mb-1.5">🙌</div>
+        <div class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Absolute Cinema.</div>
+        ${safeSub ? `<p class="font-mono text-[10px] tracking-[0.26em] text-zinc-400 uppercase mt-2.5 truncate max-w-xs mx-auto">★★★★★ · ${safeSub}</p>` : ''}
+      </div>`;
+    duration = 1750;
+  } else if (kind === 'weide') {
+    if (typeof playSfx === 'function') playSfx('weide', 0.85);
+    el.classList.add('kf-meme-weide');
+    el.innerHTML = `
+      <div class="kf-meme-stamp-card bg-[#050814]/96 border border-sky-300/25">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-zinc-400 uppercase mb-1">DIRECTED BY</p>
+        <div class="font-editorial text-4xl sm:text-5xl text-white leading-none tracking-wide">ROBERT B. WEIDE</div>
+        <p class="font-mono text-[9px] tracking-[0.25em] text-zinc-500 uppercase mt-2.5">★☆☆☆☆${safeSub ? ' · ' + safeSub : ''}</p>
+      </div>`;
+    duration = 1950;
+  } else if (kind === 'konami') {
+    if (typeof playSfx === 'function') playSfx('konami', 0.9);
+    el.classList.add('kf-meme-konami');
+    el.innerHTML = `
+      <div class="kf-meme-stamp-card bg-[#070414]/96 border-2 border-fuchsia-400 shadow-[0_0_55px_rgba(217,70,239,0.55)]">
+        <p class="font-mono text-[10px] tracking-[0.36em] text-cyan-300 uppercase mb-1">↑ ↑ ↓ ↓ ← → ← → B A</p>
+        <div class="font-display text-5xl sm:text-6xl text-white tracking-[0.18em] leading-none">KONAMI CODE</div>
+        <p class="font-mono text-xs text-fuchsia-300 font-bold tracking-[0.24em] mt-2">+30 LIVES // GİZLİ MİTİK KUPA AÇILDI!</p>
+      </div>`;
+    duration = 2400;
+  }
+
+  requestAnimationFrame(() => el.classList.add('open'));
+  _memeOverlayTimer = setTimeout(() => {
+    el.classList.remove('open');
+    setTimeout(() => { if (!el.classList.contains('open')) el.innerHTML = ''; }, 320);
+  }, duration);
+};
+
+/* ==========================================================================
+   2. 💬 SOHBET MİNİ SİNEMA MEME STİCKER'LARI (/cinema, /tbc, /weide, ...)
+   ========================================================================== */
+
+const CHAT_MEME_STICKERS = {
+  cinema:  { cmd: '/cinema',  label: '🙌 Absolute Cinema', sfx: 'fanfare' },
+  tbc:     { cmd: '/tbc',     label: '⬅ To Be Continued',  sfx: 'tick' },
+  weide:   { cmd: '/weide',   label: '🎺 Robert B. Weide', sfx: 'weide' },
+  peak:    { cmd: '/peak',    label: '🔥 Peak Fiction',    sfx: 'coin' },
+  copium:  { cmd: '/copium',  label: '🫧 Copium',          sfx: 'tick' },
+  respect: { cmd: '/respect', label: '[F] Respects',       sfx: 'tick' }
+};
+
+window.resolveChatStickerToken = function(rawText) {
+  const t = String(rawText || '').trim().toLowerCase();
+  for (const [id, meta] of Object.entries(CHAT_MEME_STICKERS)) {
+    if (t === meta.cmd || t === `[sticker:${id}]`) return id;
+  }
+  return null;
+};
+
+window.renderChatStickerHtml = function(stickerId) {
+  switch (stickerId) {
+    case 'cinema':
+      return `<div class="kf-chat-sticker kf-cs-cinema"><span class="text-2xl grayscale">🙌</span><div><p class="font-editorial italic text-xl text-white leading-none">Absolute Cinema.</p><p class="font-mono text-[8px] tracking-[0.28em] text-zinc-400 uppercase mt-0.5">35MM ONAYLI</p></div></div>`;
+    case 'tbc':
+      return `<div class="kf-chat-sticker kf-cs-tbc"><span class="kf-tbc-arrow">To Be Continued</span><span class="font-mono text-[8px] text-amber-200/80 tracking-widest block mt-1">♪ ROUNDABOUT INTENSIFIES</span></div>`;
+    case 'weide':
+      return `<div class="kf-chat-sticker kf-cs-weide"><p class="font-mono text-[8px] tracking-[0.28em] text-zinc-400 uppercase">DIRECTED BY</p><p class="font-editorial text-xl text-white leading-tight">ROBERT B. WEIDE</p></div>`;
+    case 'peak':
+      return `<div class="kf-chat-sticker kf-cs-peak"><span class="text-2xl">🔥</span><div><p class="font-display text-2xl text-amber-300 tracking-[0.16em] leading-none">PEAK FICTION</p><p class="font-mono text-[8px] text-orange-200/80 uppercase tracking-widest">ZİRVE SENARYO</p></div></div>`;
+    case 'copium':
+      return `<div class="kf-chat-sticker kf-cs-copium"><span class="text-2xl">🫧</span><div><p class="font-display text-2xl text-cyan-300 tracking-[0.16em] leading-none">MAXIMUM COPIUM</p><p class="font-mono text-[8px] text-cyan-200/75 uppercase tracking-widest">OKSİJEN %99.9</p></div></div>`;
+    case 'respect':
+      return `<div class="kf-chat-sticker kf-cs-respect"><kbd class="px-2 py-0.5 rounded bg-white text-black font-mono font-black text-sm">F</kbd><div><p class="font-mono text-[11px] font-bold text-white tracking-[0.2em] uppercase leading-none">RESPECTS PAID</p><p class="font-mono text-[8px] text-zinc-400 uppercase mt-0.5">SAYGI DURUŞU</p></div></div>`;
+    default:
+      return '';
+  }
+};
+
+window.toggleChatStickerBar = function() {
+  const bar = document.getElementById('chat-sticker-bar');
+  if (!bar) return;
+  if (!bar.dataset.built) {
+    bar.dataset.built = '1';
+    bar.innerHTML = Object.entries(CHAT_MEME_STICKERS).map(([id, m]) => `
+      <button type="button" onclick="sendChatSticker('${id}')" class="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-purple-600/35 border border-white/10 hover:border-purple-400/50 font-mono text-[10px] text-zinc-200 whitespace-nowrap transition-colors cursor-pointer">${escapeHtml(m.label)}</button>
+    `).join('');
+  }
+  bar.classList.toggle('hidden');
+};
+
+window.sendChatSticker = function(stickerId) {
+  const meta = CHAT_MEME_STICKERS[stickerId];
+  const inp = document.getElementById('chat-input');
+  if (!meta || !inp) return;
+  inp.value = meta.cmd;
+  document.getElementById('chat-sticker-bar')?.classList.add('hidden');
+  if (typeof sendChatMessage === 'function') sendChatMessage();
+};
+
+/* ==========================================================================
+   3. 🕹️ KONAMI KODU, LOGO 7X TIKLAMA & 03:00 ŞEYTAN SAATİ
+   ========================================================================== */
+
+const _KONAMI_SEQ = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+let _konamiPos = 0;
+let _logoClickTimes = [];
+
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const k = String(e.key || '').toLowerCase();
+  if (k === _KONAMI_SEQ[_konamiPos]) {
+    _konamiPos++;
+    if (_konamiPos >= _KONAMI_SEQ.length) {
+      _konamiPos = 0;
+      triggerCinemaMemeOverlay('konami');
+      if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_konami');
+    }
+  } else {
+    _konamiPos = (k === _KONAMI_SEQ[0]) ? 1 : 0;
+  }
+});
+
+window.onBrandLogoClick = function() {
+  const now = Date.now();
+  _logoClickTimes = _logoClickTimes.filter(t => now - t < 4000);
+  _logoClickTimes.push(now);
+  if (_logoClickTimes.length >= 7) {
+    _logoClickTimes = [];
+    if (typeof playSfx === 'function') playSfx('observer', 0.65);
+    const logo = document.getElementById('nav-brand-emblem');
+    if (logo && window.gsap) {
+      gsap.fromTo(logo, { rotation: 0, scale: 1 }, { rotation: 360, scale: 1.25, duration: 0.55, yoyo: true, repeat: 1, ease: 'power2.inOut' });
+    }
+    if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_logo_spam');
+  }
+};
+
+window.checkDemonHourSecret = function() {
+  if (!getCurrentUser()) return;
+  const hr = new Date().getHours();
+  if (hr === 3 && typeof unlockSecretAchievement === 'function') {
+    unlockSecretAchievement('sec_3am_demon');
+  }
+};
+
+/* ==========================================================================
+   4. ⌨️ CTRL + K / ⌘ + K HIZLI KOMUT ÇUBUĞU (COMMAND PALETTE)
+   ========================================================================== */
+
+let _cmdOpen = false;
+let _cmdItems = [];
+let _cmdActiveIdx = 0;
+let _cmdSearchTimer = null;
+
+function _getStaticCommands() {
+  const isAdm = isAdminUser(getCurrentUser());
+  const list = [
+    { icon: '🎬', title: 'Keşfet (Anasayfa)', sub: 'Saf sinema akışı', run: () => switchView('home') },
+    { icon: '🎭', title: 'Kulüp Salonu', sub: 'Gecenin Seansı, Kör Gösterim, Galalar, Şeref Kürsüsü', run: () => switchView('club') },
+    { icon: '📚', title: 'Seri Koleksiyonları & Maratonlar', sub: 'Fate, Evangelion, LotR, Star Wars, Nolan, Tarkovsky...', run: () => openSagaCollectionsModal() },
+    { icon: '🪦', title: 'Kadavra Mezarlığı', sub: 'Fişi çekilenler & Press [F] to Pay Respects', run: () => openGraveyardModal() },
+    { icon: '🍿', title: 'Birlikte İzle (Watch Party)', sub: 'Senkron oda aç veya katıl', run: () => openWatchPartyLobby() },
+    { icon: '🛒', title: 'Kara Borsa (Market)', sub: 'Temalar, çerçeveler, auralar, giriş şovları', run: () => openKarmaMarket() },
+    { icon: '🎰', title: 'Mojave Lucky 38 Kumarhanesi', sub: 'Çark, Şeytanın Zarı, Rus Ruleti, Düello', run: () => openMojaveCasino() },
+    { icon: '🏆', title: 'Kupa Vitrini (82 Başarım + 20 Gizli)', sub: 'Kalıcı başarımlar ve ödül eşikleri', run: () => openAchievementsModal() },
+    { icon: '🎞️', title: '2026 Kadavra Wrapped', sub: '35mm yıl özeti ve Instagram Story kartı', run: () => openWrapped2026Modal() },
+    { icon: '👁️', title: 'Observer Protokolleri', sub: 'Sistem duyuruları ve güncellemeler', run: () => openObserverModal() },
+    { icon: '🎲', title: 'Rastgele Film Öner (Zar At)', sub: 'Kararsız kalanlara anlık film seç', run: () => playRandom() },
+    { icon: '🧰', title: 'Yeraltı Zulası', sub: '12 saatlik sandık açılışı', run: () => openKasaModal() },
+    { icon: '💎', title: 'Kadavra VIP Merkezi', sub: 'Emekle kazanılan VIP statüsü', run: () => openVipModal() },
+    { icon: '👤', title: 'Profilim', sub: 'Kendi yeraltı sicil dosyanı aç', run: () => openMyProfile() },
+    { icon: '⚙️', title: 'Sistem Ayarları & Ses Mikseri', sub: 'Profil, müzik ve ses seviyesi ayarları', run: () => openSettings() }
+  ];
+  if (isAdm) {
+    list.push({ icon: '🛡️', title: 'İstihbarat Merkezi (Admin)', sub: 'Kullanıcı, ban, unban, karma ve kupa yönetimi', run: () => openAdminPanel() });
+    list.push({ icon: '🧪', title: 'VFX Test Stüdyosu (Admin)', sub: 'Tüm giriş ve animasyon efektlerini dene', run: () => openTestStudioModal() });
+  }
+  return list;
+}
+
+function _ensureCommandPaletteDom() {
+  if (document.getElementById('kf-cmd-palette')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'kf-cmd-palette';
+  wrap.className = 'kf-modal-backdrop z-[8500] hidden items-start pt-[10vh]';
+  wrap.onclick = (e) => { if (e.target === wrap) closeCommandPalette(); };
+  wrap.innerHTML = `
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-0 overflow-hidden border-purple-500/40 shadow-[0_32px_90px_rgba(0,0,0,0.96)]">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-white/10 bg-black/60">
+        <span class="font-mono text-xs text-purple-400 font-bold">⌘K</span>
+        <input type="text" id="kf-cmd-input" autocomplete="off" placeholder="Film, dizi, üye veya komut ara... (Örn: Fate, Mezarlık, Nolan)" class="w-full bg-transparent text-sm text-white outline-none placeholder-zinc-500 font-body" />
+        <kbd class="px-2 py-0.5 rounded bg-white/10 text-zinc-400 font-mono text-[10px]">ESC</kbd>
+      </div>
+      <div id="kf-cmd-list" class="max-h-[56vh] overflow-y-auto scrollbar-thin p-2 space-y-1"></div>
+      <div class="px-4 py-2 border-t border-white/10 bg-black/50 flex items-center justify-between font-mono text-[10px] text-zinc-500">
+        <span>↑↓ Gezin · Enter Seç · ESC Kapat</span>
+        <span>KADAVRA TERMINAL</span>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+
+  const inp = document.getElementById('kf-cmd-input');
+  inp.addEventListener('input', () => _onCmdInput(inp.value));
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); _cmdMove(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); _cmdMove(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); _cmdExecute(_cmdActiveIdx); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeCommandPalette(); }
+  });
+}
+
+window.openCommandPalette = function() {
+  if (!getCurrentUser() || typeof switchView !== 'function') return;
+  _ensureCommandPaletteDom();
+  _cmdOpen = true;
+  const inp = document.getElementById('kf-cmd-input');
+  if (inp) inp.value = '';
+  _renderCmdItems(_getStaticCommands());
+  openBackdropModal('kf-cmd-palette');
+  setTimeout(() => inp?.focus(), 60);
+  if (typeof unlockSecretAchievement === 'function') unlockSecretAchievement('sec_cmd_palette');
+};
+
+window.closeCommandPalette = function() {
+  _cmdOpen = false;
+  closeBackdropModal('kf-cmd-palette');
+};
+
+function _renderCmdItems(items) {
+  _cmdItems = items;
+  _cmdActiveIdx = 0;
+  const box = document.getElementById('kf-cmd-list');
+  if (!box) return;
+  if (!items.length) {
+    box.innerHTML = `<p class="text-center font-mono text-xs text-zinc-500 py-8">Eşleşen komut, film veya üye yok.</p>`;
+    return;
+  }
+  box.innerHTML = items.map((it, idx) => `
+    <button type="button" data-cmd-idx="${idx}" onclick="_cmdExecute(${idx})" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${idx === 0 ? 'bg-purple-600/25 border border-purple-400/50 text-white' : 'bg-transparent border border-transparent hover:bg-white/[0.06] text-zinc-200'}">
+      ${it.poster ? `<img src="${escapeAttr(it.poster)}" class="w-7 h-10 rounded object-cover shrink-0 border border-white/15" />` : `<span class="w-7 h-7 rounded-md bg-white/[0.06] border border-white/10 flex items-center justify-center text-base shrink-0">${it.icon || '⚡'}</span>`}
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold truncate leading-tight">${escapeHtml(it.title)}</p>
+        ${it.sub ? `<p class="font-mono text-[10px] text-zinc-400 truncate mt-0.5">${escapeHtml(it.sub)}</p>` : ''}
+      </div>
+      ${it.tag ? `<span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 shrink-0">${escapeHtml(it.tag)}</span>` : ''}
+    </button>`).join('');
+}
+
+function _cmdMove(delta) {
+  if (!_cmdItems.length) return;
+  _cmdActiveIdx = (_cmdActiveIdx + delta + _cmdItems.length) % _cmdItems.length;
+  const box = document.getElementById('kf-cmd-list');
+  if (!box) return;
+  box.querySelectorAll('[data-cmd-idx]').forEach((btn, idx) => {
+    const active = idx === _cmdActiveIdx;
+    btn.className = `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${active ? 'bg-purple-600/25 border border-purple-400/50 text-white' : 'bg-transparent border border-transparent hover:bg-white/[0.06] text-zinc-200'}`;
+    if (active) btn.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+window._cmdExecute = function(idx) {
+  const item = _cmdItems[idx];
+  if (!item) return;
+  closeCommandPalette();
+  try { item.run(); } catch (e) {}
+};
+
+function _onCmdInput(raw) {
+  const q = String(raw || '').trim();
+  const qLow = q.toLowerCase();
+  if (_cmdSearchTimer) clearTimeout(_cmdSearchTimer);
+
+  // Instant Easter Egg match inside Ctrl+K too!
+  const egg = (typeof resolveSearchEasterEgg === 'function') ? resolveSearchEasterEgg(qLow) : null;
+  if (egg) {
+    _renderCmdItems([{
+      icon: '🕵️',
+      title: `Gizli Protokolü Tetikle: "${q}"`,
+      sub: 'Arama Easter Egg keşfedildi!',
+      tag: 'GİZLİ',
+      run: () => { triggerEasterEgg(egg); incrementUserStat('easterEggs', 1); }
+    }]);
+    return;
+  }
+
+  const staticHits = _getStaticCommands().filter(c =>
+    !qLow || c.title.toLowerCase().includes(qLow) || (c.sub || '').toLowerCase().includes(qLow)
+  );
+  _renderCmdItems(staticHits);
+
+  if (q.length < 2) return;
+  _cmdSearchTimer = setTimeout(async () => {
+    const dynamicHits = [...staticHits.slice(0, 4)];
+    // Match members from cache
+    if (typeof _allMembersCache !== 'undefined' && Array.isArray(_allMembersCache)) {
+      _allMembersCache
+        .filter(m => m.nick.toLowerCase().includes(qLow))
+        .slice(0, 3)
+        .forEach(m => {
+          dynamicHits.push({
+            icon: '👤',
+            title: m.nick,
+            sub: `Üye Profili · ⚡ ${formatKarma(m.data.karma, m.data.infiniteKarma)}`,
+            tag: 'ÜYE',
+            run: () => openProfilePage(m.nick)
+          });
+        });
+    }
+    // Live TMDB search
+    if (typeof tmdb === 'function') {
+      try {
+        const res = await tmdb('/search/multi', { query: q });
+        (res.results || [])
+          .filter(x => x.media_type === 'movie' || x.media_type === 'tv')
+          .slice(0, 6)
+          .forEach(m => {
+            const title = m.title || m.name || '';
+            const yr = (m.release_date || m.first_air_date || '').slice(0, 4);
+            const rt = m.vote_average ? `★ ${m.vote_average.toFixed(1)}` : '';
+            dynamicHits.push({
+              poster: m.poster_path ? `${IMG_BASE}w92${m.poster_path}` : '',
+              icon: m.media_type === 'tv' ? '📺' : '🎬',
+              title,
+              sub: `${m.media_type === 'tv' ? 'Dizi' : 'Film'}${yr ? ' · ' + yr : ''}${rt ? ' · ' + rt : ''}`,
+              tag: m.media_type === 'tv' ? 'DİZİ' : 'FİLM',
+              run: () => openModal(m, m.media_type)
+            });
+          });
+      } catch (e) {}
+    }
+    if ((document.getElementById('kf-cmd-input')?.value || '').trim().toLowerCase() === qLow) {
+      _renderCmdItems(dynamicHits);
+    }
+  }, 220);
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+    e.preventDefault();
+    if (_cmdOpen) closeCommandPalette();
+    else openCommandPalette();
+  }
+});
+
+/* ==========================================================================
+   5. ✨ KDF KULÜP ORTALAMASI HARİTASI + HIZLI +HEDEF + AKILLI DEVAM ET
+   ========================================================================== */
+
+window._kdfClubAvgMap = {};
+
+window.initClubAvgCache = function() {
+  Promise.all([
+    database.ref('hizli_puanlar').once('value'),
+    database.ref('yeralti_incelemeler').once('value')
+  ]).then(([qSnap, rSnap]) => {
+    const perMovie = {};
+    const addScore = (mId, uKey, sc) => {
+      if (!mId || !uKey || sc < 1 || sc > 5) return;
+      if (!perMovie[mId]) perMovie[mId] = {};
+      perMovie[mId][uKey] = sc;
+    };
+    if (qSnap.exists()) {
+      qSnap.forEach(mNode => {
+        mNode.forEach(uNode => {
+          const v = uNode.val();
+          if (v && v.score) addScore(String(mNode.key), uNode.key, Math.round(Number(v.score)));
+        });
+      });
+    }
+    if (rSnap.exists()) {
+      rSnap.forEach(mNode => {
+        mNode.forEach(rNode => {
+          const rv = rNode.val();
+          if (rv && rv.score) addScore(String(mNode.key), rv.authorSafe || toSafeNick(rv.author), Math.round(Number(rv.score)));
+        });
+      });
+    }
+    const out = {};
+    Object.entries(perMovie).forEach(([mId, uMap]) => {
+      const vals = Object.values(uMap);
+      if (vals.length) {
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        out[mId] = { avg: avg.toFixed(1), count: vals.length };
+      }
+    });
+    window._kdfClubAvgMap = out;
+  }).catch(() => {});
+};
+
+window.quickToggleWatchlistCard = function(itemId, type, title, poster, voteAvg, relDate, btnEl) {
+  const user = getCurrentUser();
+  if (!user || !itemId) return;
+  const safeNick = toSafeNick(user);
+  const ref = database.ref(`kullanicilar/${safeNick}/watchlist/${itemId}`);
+  ref.once('value').then(snap => {
+    if (snap.exists()) {
+      ref.remove();
+      if (btnEl) {
+        btnEl.textContent = '+';
+        btnEl.classList.remove('!bg-emerald-600', '!border-emerald-400', '!opacity-100');
+      }
+      showToast('Hedeften kaldırıldı.');
+    } else {
+      ref.set({
+        id: Number(itemId) || itemId,
+        title: title || '',
+        name: title || '',
+        poster_path: poster || '',
+        vote_average: Number(voteAvg) || 0,
+        release_date: relDate || '',
+        media_type: type || 'movie',
+        addedAt: Date.now()
+      });
+      if (btnEl) {
+        btnEl.textContent = '✓';
+        btnEl.classList.add('!bg-emerald-600', '!border-emerald-400', '!opacity-100');
+      }
+      if (typeof playSfx === 'function') playSfx('tick', 0.55);
+      showToast('🎯 Hedef listesine eklendi!', true);
+      if (typeof progressTask === 'function') progressTask('t6');
+    }
+  });
+};
+
+window.quickResumeHistoryItem = async function(itemId, type, lastSeason, lastEpisode) {
+  if (!itemId || typeof tmdb !== 'function' || typeof openPlayer !== 'function') return;
+  const mType = type === 'tv' ? 'tv' : 'movie';
+  showToast('Projektör hazırlanıyor...');
+  try {
+    const details = await tmdb(`/${mType}/${itemId}`, { append_to_response: 'external_ids,images', include_image_language: 'en,tr,null' });
+    const imdb = details.imdb_id || (details.external_ids && details.external_ids.imdb_id);
+    if (!imdb) { openModal(details, mType); return; }
+    let logoPath = '';
+    if (details.images && details.images.logos && details.images.logos.length) {
+      const l = details.images.logos.find(x => x.iso_639_1 === 'en') || details.images.logos[0];
+      logoPath = l.file_path || '';
+    }
+    const playable = { ...details, media_type: mType, imdb_id: imdb, logo_path: logoPath };
+    if (mType === 'tv') {
+      let s = Number(lastSeason) || 1;
+      let e = Number(lastEpisode) || 1;
+      const user = getCurrentUser();
+      if (user) {
+        const wSnap = await database.ref(`kullanicilar/${toSafeNick(user)}/watchedEpisodes/${itemId}/S${s}E${e}`).once('value');
+        if (wSnap.exists()) e += 1;
+      }
+      openPlayer(playable, { season_number: s, episode_number: e });
+    } else {
+      openPlayer(playable, null);
+    }
+  } catch (err) {
+    showToast('Oynatıcı başlatılamadı.');
+  }
+};
+
+/* ==========================================================================
+   6. 🎛️ SES MİKSERİ UI SENKRONU (AYARLAR MODALI)
+   ========================================================================== */
+
+window.syncSoundMixerUI = function() {
+  if (typeof getSfxSettings !== 'function') return;
+  const st = getSfxSettings();
+  const slider = document.getElementById('sfx-volume-slider');
+  const pct = document.getElementById('sfx-volume-pct');
+  const chk = document.getElementById('sfx-notif-only-chk');
+  if (slider) slider.value = String(st.volume);
+  if (pct) pct.textContent = `${st.volume}%`;
+  if (chk) chk.checked = !!st.notifOnly;
+};
+
+window.onMixerVolChange = function(val) {
+  if (typeof setSfxVolume === 'function') setSfxVolume(val);
+  const pct = document.getElementById('sfx-volume-pct');
+  if (pct) pct.textContent = `${val}%`;
+};
+
+window.onMixerNotifOnlyChange = function(checked) {
+  if (typeof setSfxNotifOnly === 'function') setSfxNotifOnly(checked);
+  showToast(checked ? '🔕 Yalnızca sinematik bildirim sesleri aktif.' : '🔊 Tüm sistem sesleri aktif.');
+};

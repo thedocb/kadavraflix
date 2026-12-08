@@ -185,10 +185,36 @@ function parseProfileMusicSource(rawUrl) {
    ========================================================================== */
 
 let _sfxMuted = localStorage.getItem('kadavra_sfx_muted') === '1';
+let _sfxVolume = (() => {
+  const v = parseInt(localStorage.getItem('kadavra_sfx_vol') || '75', 10);
+  return isNaN(v) ? 75 : Math.max(0, Math.min(100, v));
+})();
+let _sfxNotifOnly = localStorage.getItem('kadavra_sfx_notif_only') === '1';
 let _audioCtx = null;
 
+const _SFX_NOTIF_PRESETS = new Set(['notif', 'observer', 'chest_open', 'win', 'coin', 'konami', 'wasted', 'weide', 'mission_passed', 'blood']);
+
+window.getSfxSettings = function() {
+  return { muted: _sfxMuted, volume: _sfxVolume, notifOnly: _sfxNotifOnly };
+};
+
+window.setSfxVolume = function(pct) {
+  const n = Math.max(0, Math.min(100, parseInt(pct, 10) || 0));
+  _sfxVolume = n;
+  localStorage.setItem('kadavra_sfx_vol', String(n));
+  if (n > 0 && _sfxMuted) {
+    _sfxMuted = false;
+    localStorage.setItem('kadavra_sfx_muted', '0');
+  }
+};
+
+window.setSfxNotifOnly = function(flag) {
+  _sfxNotifOnly = !!flag;
+  localStorage.setItem('kadavra_sfx_notif_only', _sfxNotifOnly ? '1' : '0');
+};
+
 function _getAudioCtx() {
-  if (_sfxMuted) return null;
+  if (_sfxMuted || _sfxVolume <= 0) return null;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
@@ -207,13 +233,15 @@ function _getAudioCtx() {
 });
 
 function playSfx(preset, volumeScale = 1.0) {
-  if (_sfxMuted) return;
+  if (_sfxMuted || _sfxVolume <= 0) return;
+  if (_sfxNotifOnly && !_SFX_NOTIF_PRESETS.has(preset)) return;
   const ctx = _getAudioCtx();
   if (!ctx) return;
 
   const now = ctx.currentTime;
   const master = ctx.createGain();
-  master.gain.setValueAtTime(Math.min(0.55, 0.36 * volumeScale), now);
+  const userGain = _sfxVolume / 100;
+  master.gain.setValueAtTime(Math.min(0.6, 0.42 * volumeScale * userGain), now);
   master.connect(ctx.destination);
 
   const tone = (freq, type, startOffset, dur, peakGain, endFreq = null) => {
@@ -479,6 +507,32 @@ function playSfx(preset, volumeScale = 1.0) {
     case 'blood':
       filteredNoise(0, 0.45, 1800, 0.24, 'bandpass');
       tone(130, 'sawtooth', 0.05, 0.85, 0.24, 48);
+      break;
+    case 'wasted': // GTA Wasted / Dark Souls slow heavy drop
+      drum(0.0, 145, 30, 0.95, 0.56);
+      tone(110, 'sawtooth', 0.05, 1.35, 0.26, 36);
+      tone(82.4, 'sine', 0.2, 1.5, 0.32, 34);
+      filteredNoise(0.02, 0.7, 360, 0.28, 'lowpass');
+      break;
+    case 'weide': // Playful Curb-style comedic tuba bounce
+      brass(130.81, 0.00, 0.16, 0.26, 950);
+      brass(116.54, 0.18, 0.16, 0.24, 850);
+      brass(130.81, 0.36, 0.14, 0.26, 1000);
+      brass(174.61, 0.54, 0.22, 0.28, 1200);
+      brass(155.56, 0.80, 0.36, 0.26, 950);
+      break;
+    case 'konami': // Classic 8-bit retro chiptune victory arpeggio
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+        tone(f, 'square', idx * 0.065, 0.14, 0.16);
+      });
+      tone(2093.0, 'square', 0.42, 0.45, 0.18);
+      break;
+    case 'mission_passed': // Golden Respect synth brass chord
+      brass(196.0, 0.0, 0.35, 0.24, 1500);
+      brass(246.94, 0.18, 0.35, 0.24, 1650);
+      brass(293.66, 0.36, 0.45, 0.26, 1850);
+      brass(392.0, 0.56, 1.1, 0.30, 2200);
+      tone(587.33, 'triangle', 0.56, 1.15, 0.22);
       break;
     case 'void':
       tone(146.8, 'sine', 0, 1.4, 0.28, 220);
@@ -5982,7 +6036,55 @@ window.testEntrance = function(code, customName) {
   return true;
 };
 
-function triggerEasterEgg(code) {
+const SEARCH_EASTER_EGG_ALIASES = {
+  'enclave': 'enclave',
+  'wonder of u': 'wonder of u',
+  'fight club': 'fight club',
+  'matrix': 'matrix',
+  'kırmızı hap': 'matrix',
+  'kirmizi hap': 'matrix',
+  'red pill': 'matrix',
+  'order 66': 'order 66',
+  'emir 66': 'order 66',
+  'hello there': 'hello there',
+  'do a barrel roll': 'do a barrel roll',
+  'absolute cinema': 'absolute cinema',
+  'scorsese': 'absolute cinema',
+  'say my name': 'heisenberg',
+  'heisenberg': 'heisenberg'
+};
+
+function resolveSearchEasterEgg(rawQuery) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  return SEARCH_EASTER_EGG_ALIASES[q] || null;
+}
+
+function triggerEasterEgg(rawCode) {
+  const code = resolveSearchEasterEgg(rawCode) || String(rawCode || '').trim().toLowerCase();
+  const eggAchMap = {
+    'enclave': 'sec_enclave',
+    'wonder of u': 'sec_wou',
+    'fight club': 'sec_fightclub',
+    'matrix': 'sec_matrix',
+    'order 66': 'sec_order66',
+    'hello there': 'sec_hellothere',
+    'do a barrel roll': 'sec_barrelroll',
+    'absolute cinema': 'sec_scorsese',
+    'heisenberg': 'sec_heisenberg'
+  };
+  if (eggAchMap[code]) {
+    setTimeout(() => unlockSecretAchievement(eggAchMap[code]), 650);
+  }
+
+  if (code === 'do a barrel roll') {
+    playSfx('konami', 0.75);
+    document.body.classList.remove('kf-barrel-roll');
+    void document.body.offsetWidth;
+    document.body.classList.add('kf-barrel-roll');
+    setTimeout(() => document.body.classList.remove('kf-barrel-roll'), 1350);
+    return;
+  }
+
   if (code === 'wonder of u') { playEntranceShow('wonder-of-u', getCurrentUser() || 'TORU'); return; }
   const overlay = document.getElementById('custom-entrance-overlay');
   if (!overlay) return;
@@ -5992,14 +6094,34 @@ function triggerEasterEgg(code) {
 
   if (code === 'enclave') {
     overlay.style.background = 'radial-gradient(circle, #021d08 0%, #010802 100%)';
-    overlay.innerHTML = `<div class="max-w-3xl mx-auto px-8 text-left font-mono text-green-400"><p class="text-xs text-green-600 tracking-[0.4em] mb-4">ENCLAVE COMM-LINK // FREQUENCY 104.5</p><p class="text-2xl md:text-4xl font-bold mb-4">> SECURE UPLINK ESTABLISHED...</p><p class="text-lg md:text-2xl text-green-300/80">"God Bless America. God Bless the Enclave."</p></div>`;
+    overlay.innerHTML = `<div class="max-w-3xl mx-auto px-8 text-left font-mono text-green-400"><p class="text-xs text-green-600 tracking-[0.4em] mb-4">ENCLAVE COMM-LINK // FREQUENCY 104.5</p><p class="text-2xl md:text-4xl font-bold mb-4">&gt; SECURE UPLINK ESTABLISHED...</p><p class="text-lg md:text-2xl text-green-300/80">"God Bless America. God Bless the Enclave."</p></div>`;
     playSfx('observer');
   } else if (code === 'fight club') {
     overlay.style.background = '#080203';
     overlay.innerHTML = `<div class="text-center px-6" style="animation:entranceTitleReveal 3.9s ease forwards;"><h1 class="font-display text-7xl md:text-9xl text-red-600 tracking-[0.2em]" style="text-shadow:0 0 40px rgba(229,9,20,0.65);">1. KURAL</h1><p class="font-mono text-base md:text-2xl text-white mt-4 uppercase tracking-[0.22em] border border-red-600/60 bg-red-950/30 px-6 py-3 inline-block">Kadavraflix hakkında konuşma.</p></div>`;
     playSfx('blood');
+  } else if (code === 'matrix') {
+    overlay.style.background = 'radial-gradient(circle, #021c08 0%, #000602 100%)';
+    overlay.innerHTML = `<div class="text-center px-6 font-mono text-emerald-400"><p class="text-xs tracking-[0.45em] text-emerald-600 mb-3">WAKE UP, ${escapeHtml((getCurrentUser() || 'NEO').toUpperCase())}...</p><h1 class="font-display text-6xl md:text-8xl tracking-[0.18em] text-emerald-300" style="text-shadow:0 0 36px rgba(16,185,129,0.65);">THE MATRIX HAS YOU</h1><p class="text-sm md:text-lg text-emerald-200/80 mt-4">💊 Kırmızı hapı seçtin. Tavşan deliğine hoş geldin.</p></div>`;
+    playSfx('void');
+  } else if (code === 'order 66') {
+    overlay.style.background = 'radial-gradient(circle, #2a0408 0%, #050102 100%)';
+    overlay.innerHTML = `<div class="text-center px-6"><p class="font-mono text-xs tracking-[0.48em] text-red-400 mb-3 uppercase">CORUSCANT HOLOGRAM // PRIORITY ALPHA</p><h1 class="font-display text-7xl md:text-9xl text-red-500 tracking-[0.18em]" style="text-shadow:0 0 44px rgba(239,68,68,0.75);">EXECUTE ORDER 66</h1><p class="font-mono text-sm md:text-xl text-zinc-200 mt-4 italic">“It will be done, my Lord.”</p></div>`;
+    playSfx('saber');
+  } else if (code === 'hello there') {
+    overlay.style.background = 'radial-gradient(circle, #07192c 0%, #03060c 100%)';
+    overlay.innerHTML = `<div class="text-center px-6"><p class="font-mono text-xs tracking-[0.42em] text-sky-400 mb-3 uppercase">UTAPAU // HIGH GROUND PROTOCOL</p><h1 class="font-display text-6xl md:text-9xl text-white tracking-[0.16em]" style="text-shadow:0 0 36px rgba(56,189,248,0.75);">GENERAL KENOBI!</h1><p class="font-mono text-sm md:text-lg text-emerald-300 mt-4">⚔️⚔️ You are a bold one.</p></div>`;
+    playSfx('saber');
+  } else if (code === 'absolute cinema') {
+    overlay.style.background = 'radial-gradient(circle, #18181b 0%, #050506 100%)';
+    overlay.innerHTML = `<div class="text-center px-6"><div class="text-7xl md:text-8xl mb-3 grayscale">🙌</div><h1 class="font-editorial italic text-6xl md:text-9xl text-white tracking-wider">Absolute Cinema.</h1><p class="font-mono text-xs tracking-[0.45em] text-zinc-400 mt-4 uppercase">MARTIN SCORSESE ONAYLI · 35MM</p></div>`;
+    playSfx('fanfare');
+  } else if (code === 'heisenberg') {
+    overlay.style.background = 'radial-gradient(circle, #062134 0%, #03070d 100%)';
+    overlay.innerHTML = `<div class="text-center px-6"><p class="font-mono text-xs tracking-[0.45em] text-sky-400 mb-3 uppercase">ALBUQUERQUE // 99.1% PURE</p><h1 class="font-display text-7xl md:text-9xl text-sky-300 tracking-[0.2em]" style="text-shadow:0 0 42px rgba(56,189,248,0.75);">HEISENBERG</h1><p class="font-mono text-base md:text-2xl text-white mt-4">“You’re goddamn right.”</p></div>`;
+    playSfx('heisenberg');
   }
-  _entranceTimeout = setTimeout(stopEntranceShow, 4000);
+  _entranceTimeout = setTimeout(stopEntranceShow, 3900);
 }
 
 /* ==========================================================================
@@ -6097,7 +6219,8 @@ const ACHIEVEMENT_CATEGORIES = [
   { id: 'ekonomi', label: '⚡ EKONOMİ' },
   { id: 'mojave', label: '🎰 MOJAVE' },
   { id: 'sosyal', label: '🤝 SOSYAL' },
-  { id: 'sadakat', label: '👑 SADAKAT' }
+  { id: 'sadakat', label: '👑 SADAKAT' },
+  { id: 'gizli', label: '🕵️ GİZLİ' }
 ];
 
 const ACHIEVEMENTS_CATALOG = [
@@ -6173,7 +6296,29 @@ const ACHIEVEMENTS_CATALOG = [
   { id: 'ach_music', cat: 'sadakat', tier: 'common', icon: '🎵', name: 'Müzikli Sicil', desc: 'Profiline arka plan müziği ekle.', check: c => !!c.hasMusic },
   { id: 'ach_wp_host', cat: 'sadakat', tier: 'epic', icon: '🍿', name: 'Seans Ev Sahibi', desc: 'Birlikte İzle senkron odası aç veya katıl.', check: c => c.stats.watchPartyJoined >= 1 },
   { id: 'ach_easter', cat: 'sadakat', tier: 'legendary', icon: '🥚', name: 'Gizli Protokol Avcısı', desc: 'Sitedeki gizli Easter Egg\'lerden birini keşfet.', check: c => c.stats.easterEggs >= 1 },
-  { id: 'ach_season1', cat: 'sadakat', tier: 'mythic', icon: '🏛️', name: 'Sezon 1 Kurucu Mirası', desc: 'Kadavraflix Sezon 1 kurucu üyelerine özel kalıcı miras kupası (Admin tarafından verilir).', adminOnly: true, check: () => false }
+  { id: 'ach_season1', cat: 'sadakat', tier: 'mythic', icon: '🏛️', name: 'Sezon 1 Kurucu Mirası', desc: 'Kadavraflix Sezon 1 kurucu üyelerine özel kalıcı miras kupası (Admin tarafından verilir).', adminOnly: true, check: () => false },
+
+  // 🕵️ 20 GİZLİ BAŞARIM (KİLİTLİYKEN ??? + GİZEMLİ İPUCU GÖSTERİR!)
+  { id: 'sec_enclave', cat: 'gizli', tier: 'epic', secret: true, icon: '🦅', name: 'Enclave Frekansı 104.5', desc: 'Arama kutusundan Enclave gizli yayınını yakaladın.', hint: 'Çorak topraklarda 104.5 frekansından yayın yapan o eski hükümeti ara...', check: () => false },
+  { id: 'sec_wou', cat: 'gizli', tier: 'legendary', secret: true, icon: '🎩', name: 'Felaketin Akışı', desc: 'Arama kutusunda Wonder of U felaketini uyandırdın.', hint: 'Arkasından baktığında felaketi üzerine çeken o Stand\'ın adını fısılda...', check: () => false },
+  { id: 'sec_fightclub', cat: 'gizli', tier: 'rare', secret: true, icon: '🧼', name: 'İlk Kural İhlali', desc: 'Kadavraflix hakkında konuşmama kuralını arama kutusunda bozdun.', hint: 'Hakkında asla konuşulmaması gereken kulübün adını arama kutusuna yaz...', check: () => false },
+  { id: 'sec_matrix', cat: 'gizli', tier: 'epic', secret: true, icon: '💊', name: 'Kırmızı Hap', desc: 'Matrix simülasyonundan uyanıp tavşan deliğine indin.', hint: 'Gerçeği görmek için arama kutusunda meşhur kırmızı hapı ya da simülasyonu ara...', check: () => false },
+  { id: 'sec_order66', cat: 'gizli', tier: 'epic', secret: true, icon: '⚔️', name: 'Emir 66', desc: 'Coruscant hologramından gizli 66 numaralı emri verdin.', hint: 'Galaktik Cumhuriyet\'te Jedi\'ların sonunu getiren numaralı emri arama kutusuna yaz...', check: () => false },
+  { id: 'sec_hellothere', cat: 'gizli', tier: 'rare', secret: true, icon: '🌌', name: 'General Kenobi!', desc: 'Yüksek zemin protokolünü iki kelimelik selamla tetikledin.', hint: 'Yukarıdan atlayıp centilmence o iki kelimelik İngilizce selamı ver...', check: () => false },
+  { id: 'sec_barrelroll', cat: 'gizli', tier: 'rare', secret: true, icon: '🌀', name: 'Do A Barrel Roll!', desc: 'Tüm Kadavraflix ekranına 360 derece takla attırdın.', hint: 'Klasik arama hilesini unutmayanlara: ekranı 360° döndüren o meşhur komutu yaz...', check: () => false },
+  { id: 'sec_scorsese', cat: 'gizli', tier: 'epic', secret: true, icon: '🙌', name: 'Hakiki Sinema', desc: 'Arama kutusunda Martin Scorsese onaylı 35mm mührünü açtın.', hint: 'İki elini havaya kaldıran efsane yönetmenin ya da iki kelimelik o memenin adını ara...', check: () => false },
+  { id: 'sec_heisenberg', cat: 'gizli', tier: 'epic', secret: true, icon: '🧪', name: 'Adımı Söyle', desc: '%99.1 saflıktaki Albuquerque sırrını arama kutusunda çözdün.', hint: 'Çölde adını söylemeni isteyen kimyagerin meydan okumasını ya da lakabını yaz...', check: () => false },
+  { id: 'sec_konami', cat: 'gizli', tier: 'mythic', secret: true, icon: '🕹️', name: 'Konami Efsanesi', desc: '1986\'dan kalma ↑↑↓↓←→←→BA şifresini klavyede kusursuz tuşladın!', hint: '1986\'dan kalma efsanevi on tuşluk oyun hilesini klavyede tuşla...', check: () => false },
+  { id: 'sec_press_f', cat: 'gizli', tier: 'rare', secret: true, icon: '🫡', name: 'Saygı Duruşu [F]', desc: 'Kadavra Mezarlığı\'nda fişi çekilen bir ruh için F bıraktın.', hint: 'Karanlık mezarlıkta bir taşın başında o malum harfe bas...', check: () => false },
+  { id: 'sec_candle', cat: 'gizli', tier: 'common', secret: true, icon: '🕯️', name: 'Mezarlık Bekçisi', desc: 'Yeraltı Mezarlığı\'nda bir taşın başına mum yaktın.', hint: 'Mezarlıkta unutulmuş bir ruhun taşına titrek bir ışık yak...', check: () => false },
+  { id: 'sec_wasted', cat: 'gizli', tier: 'epic', secret: true, icon: '💀', name: 'WASTED / YOU DIED', desc: 'Mojave masalarında kırmızı ekranla yüzleştin.', hint: 'Mojave\'de şansını fazla zorla ve ağır çekim kırmızı sonla tanış...', check: () => false },
+  { id: 'sec_absolute_5', cat: 'gizli', tier: 'rare', secret: true, icon: '🎞️', name: 'Başyapıt Mührü (5★)', desc: 'Bir yapıma eksiksiz 5 yıldız verip Absolute Cinema damgasını patlattın.', hint: 'Bir filme ya da diziye tam 5 yıldız vererek başyapıt ilan et...', check: () => false },
+  { id: 'sec_weide_1', cat: 'gizli', tier: 'rare', secret: true, icon: '🎺', name: 'Robert B. Weide', desc: 'Bir yapıma acımadan 1 yıldız basıp jenerik müziğini çaldırdın.', hint: 'Bir yapıma en düşük notu verip o meşhur komedi jeneriğini tetikle...', check: () => false },
+  { id: 'sec_cmd_palette', cat: 'gizli', tier: 'common', secret: true, icon: '⌨️', name: 'Terminal Korsanı', desc: 'Ctrl+K hızlı komut çubuğunu kullanarak arayüze hükmettin.', hint: 'Farenin pabucunu dama atan iki tuşluk hızlı komut kısayolunu kullan...', check: () => false },
+  { id: 'sec_chat_sticker', cat: 'gizli', tier: 'common', secret: true, icon: '🎭', name: 'Meme Efendisi', desc: 'Kulüp sohbetine ilk sinema meme sticker\'ını bıraktın.', hint: 'Kulüp sohbetinde eğik çizgiyle başlayan gizli bir sinema tepkisi yolla...', check: () => false },
+  { id: 'sec_spoiler_ninja', cat: 'gizli', tier: 'common', secret: true, icon: '🕵️', name: 'Spoiler Ninjası', desc: 'Kulüp sohbetinde ilk kez ||spoiler perdesi|| kullandın.', hint: 'Sohbette sözlerini iki dikey çizginin arkasına gizle...', check: () => false },
+  { id: 'sec_3am_demon', cat: 'gizli', tier: 'legendary', secret: true, icon: '🩸', name: '03:00 Şeytan Saati', desc: 'Gece 03:00–03:59 arasında yeraltına sızdın.', hint: 'Şeytan saatinde, gece üç ile dört arasında mekana adım at...', check: () => false },
+  { id: 'sec_logo_spam', cat: 'gizli', tier: 'epic', secret: true, icon: '👁️', name: 'Kadavra\'nın Nabzı', desc: 'Sol üstteki K amblemine arka arkaya 7 kez basıp nabzını uyandırdın.', hint: 'Sol üstteki K ambleminin sabrını arka arkaya yedi kez zorla...', check: () => false }
 ];
 
 function buildAchievementContext(userData, nick = '') {
@@ -6261,6 +6406,49 @@ function evaluateAndUnlockAchievements(userData, nick = null, silent = false) {
   }
   return newlyUnlocked;
 }
+
+window.unlockSecretAchievement = function(achId, targetNickOverride = null) {
+  const user = targetNickOverride || getCurrentUser();
+  if (!user || !achId) return;
+  const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
+  if (!ach) return;
+  const safeNick = toSafeNick(user);
+  database.ref(`kullanicilar/${safeNick}`).once('value').then(snap => {
+    const d = snap.exists() ? snap.val() : {};
+    if ((d.achievements && d.achievements[achId]) || (d.revokedAchievements && d.revokedAchievements[achId])) return;
+
+    const mult = getKarmaMultiplier(d, user);
+    const bonus = Math.round((TROPHY_KARMA_REWARDS[ach.tier] || 750) * mult);
+    const updates = { [`achievements/${achId}`]: { unlockedAt: Date.now() } };
+    if (bonus > 0 && !d.infiniteKarma) {
+      updates.karma = (Number(d.karma) || 0) + bonus;
+    }
+    database.ref(`kullanicilar/${safeNick}`).update(updates).then(() => {
+      if (bonus > 0 && !d.infiniteKarma) {
+        logKarmaEvent('görev', bonus, `Gizli Başarım: ${ach.name}`, user);
+        if (typeof showMojaveFloatingKarma === 'function') showMojaveFloatingKarma(bonus);
+      }
+      playSfx('chest_open', 0.8);
+      if (typeof spawnConfettiBurst === 'function') {
+        spawnConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.25, ['#facc15', '#c084fc', '#38bdf8', '#ffffff'], 60);
+      }
+      const kTxt = bonus > 0 ? ` (+${bonus.toLocaleString('tr-TR')} ⚡)` : '';
+      if (typeof showCinematicAlert === 'function') {
+        showCinematicAlert({
+          kind: 'marathon',
+          tag: '🕵️ GİZLİ BAŞARIM KEŞFEDİLDİ',
+          title: `${ach.icon} ${ach.name}`,
+          body: `${ach.desc}${kTxt}`,
+          actionLabel: 'KUPALARI AÇ →',
+          onAction: () => { if (typeof openAchievementsModal === 'function') openAchievementsModal(); },
+          duration: 8200
+        });
+      } else {
+        showToast(`🕵️ GİZLİ KUPA AÇILDI: ${ach.icon} ${ach.name}${kTxt}`, true);
+      }
+    });
+  }).catch(() => {});
+};
 
 function incrementUserStat(statKey, delta = 1, setMaxVal = null, targetNickOverride = null) {
   const user = targetNickOverride || getCurrentUser();
