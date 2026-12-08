@@ -586,6 +586,7 @@ function bootProfilePage() {
     document.getElementById('profile-state-box').classList.add('hidden');
     document.getElementById('profile-root').classList.remove('hidden');
     renderProfileUI(targetUserData, isMe);
+    if (typeof renderProfileQuizShowcase === 'function') renderProfileQuizShowcase(targetNick, targetUserData, isMe);
     if (typeof renderProfileWatchDiary === 'function') renderProfileWatchDiary(targetSafeNick, targetUserData, targetNick);
   });
 

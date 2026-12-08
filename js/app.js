@@ -212,12 +212,12 @@ function toggleAuth(mode) {
   if (mode === 'register') {
     refWrap.classList.remove('hidden');
     btn.textContent = 'KAYIT OL VE GİR';
-    tabRegister.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-rose-600 to-purple-600 text-white';
+    tabRegister.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-zinc-200 to-white !text-black';
     tabLogin.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white';
   } else {
     refWrap.classList.add('hidden');
     btn.textContent = 'MEKANA GİR';
-    tabLogin.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-rose-600 to-purple-600 text-white';
+    tabLogin.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-zinc-200 to-white !text-black';
     tabRegister.className = 'py-2.5 rounded-lg font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white';
   }
 }
@@ -760,8 +760,8 @@ function renderHeroDots() {
   heroItems.forEach((item, idx) => {
     const btn = document.createElement('button');
     btn.className = idx === heroIndex
-      ? 'h-1.5 w-9 rounded-full bg-gradient-to-r from-rose-500 to-purple-500 shadow-[0_0_12px_rgba(168,85,247,0.75)] transition-all'
-      : 'h-1.5 w-2.5 rounded-full bg-white/25 hover:bg-purple-400/70 transition-all';
+      ? 'h-1.5 w-9 rounded-full bg-gradient-to-r from-zinc-200 to-[#d4b06a] shadow-[0_0_10px_rgba(212,176,106,0.45)] transition-all'
+      : 'h-1.5 w-2.5 rounded-full bg-white/25 hover:bg-white/60 transition-all';
     btn.title = item.title || item.name || '';
     btn.onclick = () => {
       heroIndex = idx;
@@ -1115,7 +1115,7 @@ function _renderModalTvProgress(showId, meta) {
         <span class="text-zinc-300 font-bold">${watchedCount} / ${totalEps} BÖLÜM</span>
         <span class="text-fuchsia-300 font-extrabold">%${pct}</span>
         <span class="w-16 h-1.5 rounded-full bg-white/10 overflow-hidden inline-block">
-          <span class="block h-full bg-gradient-to-r from-rose-500 to-purple-400" style="width:${pct}%;"></span>
+          <span class="block h-full bg-gradient-to-r from-zinc-300 to-[#d4b06a]" style="width:${pct}%;"></span>
         </span>
       </div>
       ${hasNew ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/55 font-mono text-[10px] font-bold text-emerald-300 animate-pulse">🆕 YENİ BÖLÜM: S${meta.lastEpSeason} B${meta.lastEpNum}</span>` : ''}
@@ -1178,7 +1178,7 @@ function loadHistory() {
             <span data-tv-prog-lbl="${item.id}" class="font-mono text-[9px] text-zinc-200 truncate">${initLabel}</span>
             <button type="button" onclick="event.stopPropagation(); quickResumeHistoryItem(${item.id}, '${escapeAttr(mType)}', ${Number(item.lastSeason) || 1}, ${Number(item.lastEpisode) || 1})" title="Direkt Kaldığın Yerden Oynat" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-fuchsia-500 text-white font-mono text-[9px] font-bold shadow cursor-pointer shrink-0">▶ DEVAM</button>
           </div>
-          <div class="h-1 w-full bg-white/15 rounded-full overflow-hidden"><div data-tv-prog-bar="${item.id}" class="h-full bg-gradient-to-r from-rose-500 to-purple-400 transition-all duration-500" style="width:${initPct}%;"></div></div>
+          <div class="h-1 w-full bg-white/15 rounded-full overflow-hidden"><div data-tv-prog-bar="${item.id}" class="h-full bg-gradient-to-r from-zinc-300 to-[#d4b06a] transition-all duration-500" style="width:${initPct}%;"></div></div>
         </div>`;
       const card = createMediaCard(item, mType, { topLeftBadge: epBadge, topRightAction: delBtn, bottomOverlay: resumeBar });
       card.addEventListener('click', () => openModal(item, mType));

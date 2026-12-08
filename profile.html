@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kadavraflix" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#9333ea" />
+  <meta name="theme-color" content="#18181b" />
   <link rel="manifest" href="manifest.json" />
   <title>Profil | Kadavraflix</title>
   <script>try{if(localStorage.getItem('kadavra_srv_410')){document.documentElement.style.visibility='hidden';document.title='503 Service Unavailable';}}catch(e){}</script>
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Serif+JP:wght@900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23d91b5c'/><stop offset='100%25' stop-color='%239333ea'/></linearGradient></defs><rect width='100' height='100' rx='16' fill='%2306040b'/><rect x='6' y='6' width='88' height='88' rx='12' fill='none' stroke='url(%23g)' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='url(%23g)'>K</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23f4f4f2'/><stop offset='100%25' stop-color='%23c8a96e'/></linearGradient></defs><rect width='100' height='100' rx='16' fill='%2309090b'/><rect x='6' y='6' width='88' height='88' rx='12' fill='none' stroke='url(%23g)' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='url(%23g)'>K</text></svg>">
 
   <script>
     tailwind.config = {
@@ -35,8 +35,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w24" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w24" />
+  <link rel="stylesheet" href="css/style.css?v=2026w25" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w25" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -47,7 +47,7 @@
   <div id="body-theme-overlay"></div>
 
   <!-- VIP KARŞILAMA ŞERİDİ (SADECE KADAVRA VIP PROFİLLERİNDE ANLIK GÖRÜNÜR) -->
-  <div id="vip-welcome-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[4000] pointer-events-none px-5 py-2 rounded-full kf-glass border border-fuchsia-400/60 shadow-[0_0_32px_rgba(217,70,239,0.55)] font-mono text-xs tracking-[0.26em] text-fuchsia-200 uppercase"></div>
+  <div id="vip-welcome-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[4000] pointer-events-none px-5 py-2 rounded-full kf-glass border border-[#d4b06a]/45 shadow-[0_0_32px_rgba(200,169,110,0.30)] font-mono text-xs tracking-[0.26em] text-zinc-200 uppercase"></div>
 
   <!-- TOAST -->
   <div id="toast">
@@ -160,11 +160,14 @@
           <span id="up-rank-next-label" class="text-zinc-300 uppercase tracking-wider">SONRAKİ RÜTBE HESAPLANIYOR...</span>
           <span id="up-rank-pct" class="font-bold" style="color:var(--accent-bright);">0%</span>
         </div>
-        <div class="h-2 w-full bg-white/[0.06] rounded-full overflow-hidden border border-purple-500/20">
+        <div class="h-2 w-full bg-white/[0.06] rounded-full overflow-hidden border border-white/15">
           <div id="up-rank-bar" class="h-full rounded-full transition-all duration-700" style="width:0%;background:linear-gradient(90deg,var(--violet),var(--violet-bright),var(--accent-bright));"></div>
         </div>
       </div>
     </section>
+
+    <!-- KİMLİK VİTRİNİ (36 KİŞİLİK TESTİ — 6 SABİTLENEBİLİR ARMA) -->
+    <section id="up-quiz-showcase-wrap" class="hidden max-w-7xl mx-auto px-4 sm:px-8 mt-6"></section>
 
     <!-- 3 SÜTUNLU PROFİL İÇERİĞİ -->
     <main class="max-w-7xl mx-auto px-4 sm:px-8 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-7">
@@ -177,13 +180,13 @@
         </div>
 
         <!-- EN NADİR 3 BAŞARIM VİTRİNİ (BİYOGRAFİNİN HEMEN ALTINDA BÜYÜK 3'LÜ SERGİ) -->
-        <div id="up-trophies-card" class="kf-surface p-5 border-purple-500/25">
+        <div id="up-trophies-card" class="kf-surface p-5 border-white/15">
           <div class="flex items-center justify-between gap-2 mb-3.5">
             <h3 class="section-title !text-xl">EN NADİR <span>KUPALAR</span></h3>
-            <span id="up-trophies-count" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35 text-purple-200">0 / 82</span>
+            <span id="up-trophies-count" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white/[0.06] border border-white/25 text-zinc-200">0 / 82</span>
           </div>
           <div id="up-trophies-grid" class="grid grid-cols-3 gap-2.5"></div>
-          <button id="up-trophies-more-btn" type="button" onclick="openProfileTrophiesModal()" class="kf-btn kf-btn-ghost w-full mt-3.5 py-2 text-sm !border-purple-500/35 hover:!border-fuchsia-400 text-purple-200">
+          <button id="up-trophies-more-btn" type="button" onclick="openProfileTrophiesModal()" class="kf-btn kf-btn-ghost w-full mt-3.5 py-2 text-sm !border-white/15 hover:!border-[#d4b06a]/70 text-zinc-200">
             🏆 DEVAMINI GÖR (TÜM BAŞARIMLAR) →
           </button>
         </div>
@@ -195,7 +198,7 @@
               <h3 class="section-title !text-xl">PUAN <span>DAĞILIMI</span></h3>
               <p id="up-rating-persona" class="font-mono text-[9px] text-zinc-400 tracking-widest uppercase mt-0.5">—</p>
             </div>
-            <span id="up-rating-avg" class="font-display text-3xl text-fuchsia-300 leading-none">★ 0.0</span>
+            <span id="up-rating-avg" class="font-display text-3xl text-[#e2caa0] leading-none">★ 0.0</span>
           </div>
           <div id="up-rating-bars" class="flex items-end gap-2 pt-2"></div>
         </div>
@@ -218,10 +221,10 @@
           <div id="up-compat-shared" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <div class="kf-surface p-5 border-fuchsia-500/20">
+        <div class="kf-surface p-5 border-white/15">
           <div class="flex items-center justify-between gap-2 mb-3">
             <h3 class="section-title !text-xl">KİŞİSEL <span>SEÇKİLER</span></h3>
-            <button id="up-new-list-btn" type="button" onclick="openCreateListModal()" class="hidden font-mono text-[10px] px-2.5 py-1 rounded bg-fuchsia-600/30 hover:bg-fuchsia-600 border border-fuchsia-400/50 text-fuchsia-100">+ OLUŞTUR</button>
+            <button id="up-new-list-btn" type="button" onclick="openCreateListModal()" class="hidden font-mono text-[10px] px-2.5 py-1 rounded bg-zinc-700/30 hover:bg-zinc-700 border border-[#d4b06a]/45 text-zinc-100">+ OLUŞTUR</button>
           </div>
           <div id="up-curated-lists" class="space-y-2"></div>
         </div>
@@ -244,13 +247,13 @@
         </div>
 
         <!-- LETTERBOXD TARZI KİŞİSEL İZLEME GÜNLÜĞÜ (WATCH DIARY) -->
-        <div id="up-watch-diary-card" class="kf-surface p-5 border-purple-500/20 hidden">
+        <div id="up-watch-diary-card" class="kf-surface p-5 border-white/15 hidden">
           <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
             <div>
               <h3 class="section-title !text-2xl">İZLEME <span>GÜNLÜĞÜ</span></h3>
               <p id="up-watch-diary-meta" class="font-mono text-[10px] text-zinc-400 tracking-wider uppercase mt-0.5">—</p>
             </div>
-            <button type="button" onclick="openWatchDiaryModal()" class="font-mono text-[10px] text-fuchsia-300 hover:text-white tracking-widest uppercase cursor-pointer">📅 TÜM GÜNLÜK →</button>
+            <button type="button" onclick="openWatchDiaryModal()" class="font-mono text-[10px] text-[#e2caa0] hover:text-white tracking-widest uppercase cursor-pointer">📅 TÜM GÜNLÜK →</button>
           </div>
           <div id="up-watch-diary-preview"></div>
         </div>
@@ -276,7 +279,7 @@
     <div class="kf-modal-panel w-full max-w-sm mx-4 p-6 max-h-[80vh] flex flex-col">
       <button onclick="closeFollowList()" class="kf-icon-btn absolute top-4 right-4 !w-8 !h-8">✕</button>
       <div class="border-b border-white/10 pb-3 mb-3 pr-8">
-        <p class="font-mono text-[9px] tracking-[0.3em] text-fuchsia-300 uppercase mb-0.5">KULÜP BAĞLANTILARI</p>
+        <p class="font-mono text-[9px] tracking-[0.3em] text-[#e2caa0] uppercase mb-0.5">KULÜP BAĞLANTILARI</p>
         <h2 id="follow-list-title" class="font-editorial italic text-3xl text-white leading-none">Liste</h2>
       </div>
       <div class="relative mb-3 shrink-0">
@@ -312,7 +315,7 @@
     <div class="kf-modal-panel w-full max-w-2xl mx-4 p-0 max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 pt-6 pb-4 border-b border-white/10 shrink-0 relative">
         <button onclick="closeProfileSettings()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KADAVRAFLIX · PROFİL STÜDYOSU</p>
+        <p class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase mb-1">KADAVRAFLIX · PROFİL STÜDYOSU</p>
         <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none pr-10">Profili Düzenle</h2>
         <div class="grid grid-cols-3 gap-2 mt-4">
           <button type="button" id="ps-tab-kimlik" onclick="switchProfileSettingsTab('kimlik')" class="kf-settings-tab active">👤 Kimlik</button>
@@ -378,8 +381,8 @@
               <option value="admin">[4] KURUCU BARON</option>
             </select>
           </div>
-          <div id="ps-vip-box" class="hidden rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 p-4 space-y-2.5">
-            <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP ÖZELLİKLERİ</p>
+          <div id="ps-vip-box" class="hidden rounded-xl border border-white/15 bg-fuchsia-950/20 p-4 space-y-2.5">
+            <p class="text-[10px] text-[#e2caa0] font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP ÖZELLİKLERİ</p>
             <input type="text" id="ps-vip-tag" maxlength="16" class="kf-input text-xs" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" />
             <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
               <input type="checkbox" id="ps-vip-dual" class="accent-purple-500" />
@@ -427,11 +430,11 @@
       <button onclick="closeProfileTrophiesModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
         <div>
-          <p class="font-mono text-[10px] tracking-[0.34em] text-purple-300 uppercase mb-1">KALICI BAŞARIM KOLEKSİYONU</p>
+          <p class="font-mono text-[10px] tracking-[0.34em] text-zinc-300 uppercase mb-1">KALICI BAŞARIM KOLEKSİYONU</p>
           <h2 id="ptm-title" class="font-editorial italic text-4xl text-white leading-none">Kupa Vitrini</h2>
         </div>
-        <div class="bg-black/60 border border-purple-400/35 rounded-full px-4 py-1.5 font-mono text-xs text-purple-200 self-start sm:self-auto">
-          AÇILAN: <strong id="ptm-count" class="text-fuchsia-300">0 / 82</strong>
+        <div class="bg-black/60 border border-white/25 rounded-full px-4 py-1.5 font-mono text-xs text-zinc-200 self-start sm:self-auto">
+          AÇILAN: <strong id="ptm-count" class="text-[#e2caa0]">0 / 82</strong>
         </div>
       </div>
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 mb-4 shrink-0">
@@ -447,10 +450,10 @@
 
   <!-- SİCİL REHBERİ MODALI (MODERN) -->
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">
-    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-6 md:p-8 max-h-[91vh] flex flex-col overflow-hidden border-purple-500/30">
+    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-6 md:p-8 max-h-[91vh] flex flex-col overflow-hidden border-white/15">
       <button onclick="closeRanksModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
       <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
-        <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON · KARMA SİSTEMİ & 1M ZİRVE ÖDÜLLERİ</p>
+        <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">12 FRAKSİYON · KARMA SİSTEMİ & 1M ZİRVE ÖDÜLLERİ</p>
         <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
       </div>
       <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-5">
@@ -471,14 +474,16 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2026w24"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w24"></script>
-  <script src="js/profile.js?v=2026w24"></script>
-  <script src="js/wrapped.js?v=2026w24"></script>
-  <script src="js/features.js?v=2026w24"></script>
-  <script src="js/cinema_studio.js?v=2026w24"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w24"></script>
-  <script src="js/memes_and_qol.js?v=2026w24"></script>
-  <script src="js/veto_and_diary.js?v=2026w24"></script>
+  <script src="js/core.js?v=2026w25"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w25"></script>
+  <script src="js/profile.js?v=2026w25"></script>
+  <script src="js/wrapped.js?v=2026w25"></script>
+  <script src="js/features.js?v=2026w25"></script>
+  <script src="js/cinema_studio.js?v=2026w25"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w25"></script>
+  <script src="js/memes_and_qol.js?v=2026w25"></script>
+  <script src="js/veto_and_diary.js?v=2026w25"></script>
+  <script src="js/personality_quizzes_data.js?v=2026w25"></script>
+  <script src="js/personality_quizzes.js?v=2026w25"></script>
 </body>
 </html>

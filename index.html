@@ -17,24 +17,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Serif+JP:wght@900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23d91b5c'/><stop offset='100%25' stop-color='%239333ea'/></linearGradient></defs><rect width='100' height='100' rx='16' fill='%2306040b'/><rect x='6' y='6' width='88' height='88' rx='12' fill='none' stroke='url(%23g)' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='url(%23g)'>K</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23f4f4f2'/><stop offset='100%25' stop-color='%23c8a96e'/></linearGradient></defs><rect width='100' height='100' rx='16' fill='%2309090b'/><rect x='6' y='6' width='88' height='88' rx='12' fill='none' stroke='url(%23g)' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='url(%23g)'>K</text></svg>">
 
   <meta property="og:title" content="Kadavraflix — Yeraltı Sineması" />
   <meta property="og:description" content="Parolayı biliyorsan içeri gir. Kalitenin tek adresi." />
   <meta property="og:url" content="https://kadavraflix.xyz" />
-  <meta name="theme-color" content="#9333ea" />
+  <meta name="theme-color" content="#18181b" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            neon: '#d91b5c',
-            'neon-dim': '#881337',
-            violet: '#9333ea',
-            'dark-base': '#06040b',
-            'dark-card': '#110c1b',
-            'dark-panel': '#181126'
+            neon: '#c93b3b',
+            'neon-dim': '#7f1d1d',
+            violet: '#c8a96e',
+            'dark-base': '#09090b',
+            'dark-card': '#141418',
+            'dark-panel': '#18181d'
           },
           fontFamily: {
             display: ['Bebas Neue', 'sans-serif'],
@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w24" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w24" />
+  <link rel="stylesheet" href="css/style.css?v=2026w25" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w25" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -65,8 +65,8 @@
 
   <!-- TOAST BİLDİRİM -->
   <div id="toast">
-    <div class="kf-glass border border-purple-500/50 text-white font-mono text-xs md:text-sm px-5 py-3 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.9),0_0_24px_rgba(147,51,234,0.3)] flex items-center gap-3 tracking-wider uppercase">
-      <span class="w-2 h-2 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#c084fc] shrink-0"></span>
+    <div class="kf-glass border border-white/15 text-white font-mono text-xs md:text-sm px-5 py-3 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.9),0_0_24px_rgba(255,255,255,0.10)] flex items-center gap-3 tracking-wider uppercase">
+      <span class="w-2 h-2 rounded-full bg-[#d4b06a] shadow-[0_0_10px_#e2caa0] shrink-0"></span>
       <span id="toast-msg"></span>
     </div>
   </div>
@@ -74,56 +74,56 @@
   <!-- ======================================================================
        GİRİŞ / KAYIT GATEWAY EKRANI (EDİTORYAL 35MM SİNEMA KULÜBÜ KAPI GEÇİŞİ)
        ====================================================================== -->
-  <div id="login-screen" class="fixed inset-0 z-[1000] bg-[#06040b] flex items-center justify-center p-4 sm:p-6 transition-opacity duration-400 overflow-hidden">
+  <div id="login-screen" class="fixed inset-0 z-[1000] bg-[#09090b] flex items-center justify-center p-4 sm:p-6 transition-opacity duration-400 overflow-hidden">
     <canvas id="login-ambient-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_25%,rgba(147,51,234,0.22)_0%,transparent_55%),radial-gradient(ellipse_at_80%_75%,rgba(217,27,92,0.18)_0%,rgba(6,4,11,0.94)_68%)] pointer-events-none"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_25%,rgba(255,255,255,0.08)_0%,transparent_55%),radial-gradient(ellipse_at_80%_75%,rgba(201,59,59,0.18)_0%,rgba(6,4,11,0.94)_68%)] pointer-events-none"></div>
 
-    <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 kf-glass rounded-2xl overflow-hidden border border-purple-500/25 shadow-[0_36px_100px_rgba(0,0,0,0.96),0_0_60px_-20px_rgba(147,51,234,0.45)]">
+    <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 kf-glass rounded-2xl overflow-hidden border border-white/15 shadow-[0_36px_100px_rgba(0,0,0,0.96),0_0_60px_-20px_rgba(255,255,255,0.12)]">
       <!-- Sol Editoryal Kulüp Manifestosu (Masaüstü) -->
-      <div class="hidden md:flex md:col-span-5 flex-col justify-between p-9 bg-gradient-to-br from-purple-950/55 via-[#0e081a] to-rose-950/40 border-r border-purple-500/20 relative overflow-hidden">
+      <div class="hidden md:flex md:col-span-5 flex-col justify-between p-9 bg-gradient-to-br from-zinc-900/90 via-[#111114] to-zinc-950 border-r border-white/15 relative overflow-hidden">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-600 to-purple-700 flex items-center justify-center shadow-[0_0_26px_rgba(168,85,247,0.55)]">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/15 flex items-center justify-center shadow-[0_0_26px_rgba(200,169,110,0.28)]">
             <span class="font-display text-3xl text-white leading-none mt-0.5">K</span>
           </div>
-          <span class="font-mono text-[10px] tracking-[0.35em] text-purple-300 uppercase">35MM // VIP ACCESS</span>
+          <span class="font-mono text-[10px] tracking-[0.35em] text-zinc-300 uppercase">35MM // VIP ACCESS</span>
         </div>
 
         <div class="my-8">
           <p class="font-mono text-[10px] tracking-[0.38em] text-rose-400 uppercase mb-2">YERALTI SİNEMA KULÜBÜ</p>
-          <h1 class="font-display text-6xl text-white tracking-[0.14em] leading-[0.94]">KADAVRA<span class="text-purple-400">FLIX</span></h1>
+          <h1 class="font-display text-6xl text-white tracking-[0.14em] leading-[0.94]">KADAVRA<span class="text-[#d4b06a]">FLIX</span></h1>
           <p class="text-xs text-zinc-300/90 leading-relaxed mt-4">Kült arşiv, canlı tayfa akışı, karma ekonomisi, Mojave masaları ve kişiselleştirilebilir yeraltı profilleri tek çatı altında.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 font-mono text-[10px] text-purple-200/80">
-          <div class="bg-black/40 border border-purple-500/20 rounded-lg px-3 py-2">🎞️ 35MM ARŞİV</div>
-          <div class="bg-black/40 border border-purple-500/20 rounded-lg px-3 py-2">🛒 KARA BORSA</div>
-          <div class="bg-black/40 border border-purple-500/20 rounded-lg px-3 py-2">🎰 MOJAVE 38</div>
-          <div class="bg-black/40 border border-purple-500/20 rounded-lg px-3 py-2">🏆 BARONLAR</div>
+        <div class="grid grid-cols-2 gap-2 font-mono text-[10px] text-zinc-200/80">
+          <div class="bg-black/40 border border-white/15 rounded-lg px-3 py-2">🎞️ 35MM ARŞİV</div>
+          <div class="bg-black/40 border border-white/15 rounded-lg px-3 py-2">🛒 KARA BORSA</div>
+          <div class="bg-black/40 border border-white/15 rounded-lg px-3 py-2">🎰 MOJAVE 38</div>
+          <div class="bg-black/40 border border-white/15 rounded-lg px-3 py-2">🏆 BARONLAR</div>
         </div>
       </div>
 
       <!-- Sağ Giriş / Kayıt Formu -->
       <div class="md:col-span-7 p-7 sm:p-9 md:p-10 flex flex-col justify-center">
         <div class="flex flex-col items-center text-center mb-6 md:hidden">
-          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-rose-600 to-purple-700 flex items-center justify-center shadow-[0_0_32px_rgba(168,85,247,0.55)] mb-3">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/15 flex items-center justify-center shadow-[0_0_32px_rgba(200,169,110,0.28)] mb-3">
             <span class="font-display text-4xl text-white leading-none mt-1">K</span>
           </div>
-          <h1 class="font-display text-5xl text-white tracking-[0.18em] leading-none">KADAVRA<span class="text-purple-400">FLIX</span></h1>
-          <p class="font-mono text-[10px] text-purple-300/80 tracking-[0.28em] uppercase mt-1.5">YERALTI SİNEMA PROTOKOLÜ</p>
+          <h1 class="font-display text-5xl text-white tracking-[0.18em] leading-none">KADAVRA<span class="text-[#d4b06a]">FLIX</span></h1>
+          <p class="font-mono text-[10px] text-zinc-300/80 tracking-[0.28em] uppercase mt-1.5">YERALTI SİNEMA PROTOKOLÜ</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 bg-black/55 p-1 rounded-xl border border-purple-500/20 mb-6">
-          <button id="tab-login" onclick="toggleAuth('login')" class="py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-rose-600 to-purple-600 text-white">GİRİŞ YAP</button>
+        <div class="grid grid-cols-2 gap-1.5 bg-black/55 p-1 rounded-xl border border-white/15 mb-6">
+          <button id="tab-login" onclick="toggleAuth('login')" class="py-2.5 rounded-lg font-display text-xl tracking-widest transition-all bg-gradient-to-r from-zinc-200 to-white !text-black text-white">GİRİŞ YAP</button>
           <button id="tab-register" onclick="toggleAuth('register')" class="py-2.5 rounded-lg font-display text-xl tracking-widest transition-all text-zinc-400 hover:text-white">KAYIT OL</button>
         </div>
 
         <div class="space-y-3.5">
           <div>
-            <label class="block font-mono text-[10px] text-purple-300/80 uppercase tracking-widest mb-1.5">KOD ADI</label>
+            <label class="block font-mono text-[10px] text-zinc-300/80 uppercase tracking-widest mb-1.5">KOD ADI</label>
             <input type="text" id="auth-nick" placeholder="Örn: Fraude" autocomplete="username" class="kf-input text-sm" onkeydown="if(event.key==='Enter') handleAuth()" />
           </div>
           <div>
-            <label class="block font-mono text-[10px] text-purple-300/80 uppercase tracking-widest mb-1.5">PAROLA</label>
+            <label class="block font-mono text-[10px] text-zinc-300/80 uppercase tracking-widest mb-1.5">PAROLA</label>
             <input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password" class="kf-input text-sm" onkeydown="if(event.key==='Enter') handleAuth()" />
           </div>
           <div id="auth-ref-wrap" class="hidden">
@@ -149,18 +149,18 @@
       <!-- Sol: Marka + Sezon + Observer -->
       <div class="flex items-center gap-2 md:gap-3">
         <a href="#home" onclick="if(typeof onBrandLogoClick==='function') onBrandLogoClick(); switchView('home'); return false;" class="flex items-center gap-2.5 select-none group">
-          <div id="nav-brand-emblem" class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-purple-700 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)] group-hover:scale-105 transition-transform">
+          <div id="nav-brand-emblem" class="w-9 h-9 rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/15 flex items-center justify-center shadow-[0_0_20px_rgba(200,169,110,0.25)] group-hover:scale-105 transition-transform">
             <span class="font-display text-2xl text-white leading-none mt-0.5">K</span>
           </div>
-          <span class="font-display text-2xl md:text-3xl text-white tracking-[0.14em] hidden sm:inline mt-0.5">KADAVRA<span class="text-purple-400">FLIX</span></span>
+          <span class="font-display text-2xl md:text-3xl text-white tracking-[0.14em] hidden sm:inline mt-0.5">KADAVRA<span class="text-[#d4b06a]">FLIX</span></span>
         </a>
 
-        <button onclick="switchView('club')" title="Aktif Sezon & Kulüp Salonu" class="hidden sm:inline-flex items-center px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 border border-white/15 font-mono text-[10px] font-bold text-fuchsia-300 tracking-widest transition-colors">
+        <button onclick="switchView('club')" title="Aktif Sezon & Kulüp Salonu" class="hidden sm:inline-flex items-center px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 border border-white/15 font-mono text-[10px] font-bold text-[#e2caa0] tracking-widest transition-colors">
           <span id="nav-season-pill">S1</span>
         </button>
 
-        <button onclick="openObserverModal()" title="Observer Protokolleri" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 hover:border-purple-400/60 text-purple-200 hover:text-white font-mono text-[11px] tracking-widest uppercase transition-all">
-          <svg class="w-3.5 h-3.5 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <button onclick="openObserverModal()" title="Observer Protokolleri" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.06] border border-white/15 hover:border-white/25 text-zinc-200 hover:text-white font-mono text-[11px] tracking-widest uppercase transition-all">
+          <svg class="w-3.5 h-3.5 text-[#d4b06a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           <span class="hidden 2xl:inline">OBSERVER</span>
         </button>
       </div>
@@ -184,7 +184,7 @@
             <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input id="search-input" type="text" placeholder="Ara... (Ctrl+K)" class="kf-input !pl-8 !pr-3 !py-2 !text-xs w-28 sm:w-48 focus:w-40 sm:focus:w-64 md:focus:w-72 transition-all rounded-lg bg-black/55" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); openFullSearchView(this.value); }" />
           </div>
-          <div id="search-results" class="absolute top-full mt-2 right-0 w-[360px] sm:w-[440px] max-w-[94vw] bg-[#0c0c12] border border-white/15 rounded-lg shadow-[0_24px_60px_rgba(0,0,0,0.95)] hidden z-50 overflow-hidden"></div>
+          <div id="search-results" class="absolute top-full mt-2 right-0 w-[360px] sm:w-[440px] max-w-[94vw] bg-[#111115] border border-white/15 rounded-lg shadow-[0_24px_60px_rgba(0,0,0,0.95)] hidden z-50 overflow-hidden"></div>
         </div>
 
         <!-- Zar At (Rastgele Film) -->
@@ -221,9 +221,9 @@
 
         <!-- Profil Menüsü -->
         <div id="profile-menu-wrap" class="relative profile-menu-wrap">
-          <button id="profile-badge" onclick="toggleProfileDropdown(event)" class="relative w-10 h-10 rounded-lg bg-gradient-to-br from-rose-600 to-purple-700 border border-purple-400/50 flex items-center justify-center font-display text-xl text-white overflow-hidden cursor-pointer shadow-[0_0_18px_rgba(168,85,247,0.42)] hover:scale-105 transition-transform">K</button>
+          <button id="profile-badge" onclick="toggleProfileDropdown(event)" class="relative w-10 h-10 rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/15 border border-white/25 flex items-center justify-center font-display text-xl text-white overflow-hidden cursor-pointer shadow-[0_0_18px_rgba(200,169,110,0.21)] hover:scale-105 transition-transform">K</button>
           <span id="profile-ready-dot" class="hidden pointer-events-none absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#060608] shadow-[0_0_8px_#4ade80] animate-pulse z-10"></span>
-          <div class="profile-menu-panel absolute right-0 mt-2.5 w-72 max-w-[calc(100vw-24px)] max-h-[82dvh] overflow-y-auto scrollbar-thin bg-[#0b0a10] border border-white/15 rounded-xl shadow-[0_24px_64px_rgba(0,0,0,0.95)] z-[5000] p-2.5">
+          <div class="profile-menu-panel absolute right-0 mt-2.5 w-72 max-w-[calc(100vw-24px)] max-h-[82dvh] overflow-y-auto scrollbar-thin bg-[#101013] border border-white/15 rounded-xl shadow-[0_24px_64px_rgba(0,0,0,0.95)] z-[5000] p-2.5">
             <div class="px-2.5 py-2 border-b border-white/10 mb-2 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p id="dropdown-user-name" class="font-display text-xl text-white tracking-wider leading-none truncate">LEJYONER</p>
@@ -237,11 +237,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span>Profilim</span>
             </button>
-            <button onclick="openVipModal()" class="dropdown-item text-fuchsia-300">
+            <button onclick="openVipModal()" class="dropdown-item text-[#e2caa0]">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               <span>Kadavra VIP</span>
             </button>
-            <button onclick="openAchievementsModal()" class="dropdown-item text-purple-300">
+            <button onclick="openAchievementsModal()" class="dropdown-item text-zinc-300">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
               <span>Kupa Vitrini (82)</span>
             </button>
@@ -251,6 +251,10 @@
             </button>
 
             <p class="px-2.5 pt-2.5 pb-1 mt-1 border-t border-white/10 font-mono text-[9px] tracking-[0.25em] text-zinc-500 uppercase">KULÜP & EKONOMİ</p>
+            <button onclick="openPersonalityQuizzesModal()" class="dropdown-item text-[#e2caa0]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+              <span>Kişilik Testleri (54 Quiz)</span>
+            </button>
             <button onclick="openClubHubModal()" class="dropdown-item text-sky-300">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
               <span>Etkinlik Merkezi (Quiz · Arena · Seçki)</span>
@@ -263,7 +267,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
               <span>Birlikte İzle (Odalar)</span>
             </button>
-            <button onclick="openKarmaMarket()" class="dropdown-item text-purple-300">
+            <button onclick="openKarmaMarket()" class="dropdown-item text-zinc-300">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
               <span>Kara Borsa & Hediye</span>
             </button>
@@ -318,8 +322,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
         <!-- Sol Sahne: Sinematik Başlık, Meta & Aksiyon -->
         <div class="lg:col-span-7 xl:col-span-8">
-          <div id="hero-badge" class="hero-reveal inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.26em] text-purple-200 bg-purple-600/20 border border-purple-400/45 px-3.5 py-1 rounded-full uppercase mb-4 shadow-[0_0_20px_rgba(147,51,234,0.3)]">
-            <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-400 animate-pulse"></span>
+          <div id="hero-badge" class="hero-reveal inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.26em] text-zinc-200 bg-white/[0.08] border border-white/25 px-3.5 py-1 rounded-full uppercase mb-4 shadow-[0_0_20px_rgba(255,255,255,0.10)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#d4b06a] animate-pulse"></span>
             GECE SEANSI // ÖNE ÇIKAN DOSYA
           </div>
 
@@ -337,11 +341,11 @@
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               <span>OYNAT</span>
             </button>
-            <button id="hero-info" class="kf-btn kf-btn-ghost px-6 py-3.5 text-xl md:text-2xl !border-purple-400/35 hover:!border-purple-400">
+            <button id="hero-info" class="kf-btn kf-btn-ghost px-6 py-3.5 text-xl md:text-2xl !border-white/25 hover:!border-purple-400">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
               <span>DOSYAYI AÇ</span>
             </button>
-            <button onclick="playRandom()" class="kf-btn kf-btn-ghost px-4 py-3.5 text-lg !text-purple-200 !border-purple-500/30 hover:!border-fuchsia-400" title="Rastgele Film Öner">
+            <button onclick="playRandom()" class="kf-btn kf-btn-ghost px-4 py-3.5 text-lg !text-zinc-200 !border-white/15 hover:!border-[#d4b06a]/70" title="Rastgele Film Öner">
               <span>🎲 ZAR AT</span>
             </button>
           </div>
@@ -354,14 +358,14 @@
         <div class="hidden lg:flex lg:col-span-5 xl:col-span-4 justify-end">
           <div class="hero-poster-stage rounded-2xl p-4 w-full max-w-[360px]">
             <div class="flex gap-4 items-center mb-4">
-              <div class="w-24 aspect-[2/3] rounded-xl overflow-hidden border border-purple-400/35 bg-black/80 shrink-0 shadow-[0_14px_30px_rgba(0,0,0,0.85)]">
+              <div class="w-24 aspect-[2/3] rounded-xl overflow-hidden border border-white/25 bg-black/80 shrink-0 shadow-[0_14px_30px_rgba(0,0,0,0.85)]">
                 <img id="hero-poster-img" src="" alt="" class="w-full h-full object-cover" />
               </div>
               <div class="min-w-0 flex-1">
-                <p class="font-mono text-[9px] tracking-[0.28em] text-purple-300 uppercase mb-1">AKTİF GÖSTERİM</p>
+                <p class="font-mono text-[9px] tracking-[0.28em] text-zinc-300 uppercase mb-1">AKTİF GÖSTERİM</p>
                 <p id="hero-poster-title" class="font-display text-2xl text-white tracking-wider leading-tight line-clamp-2"></p>
                 <div class="flex items-center gap-2 mt-2 font-mono text-[11px]">
-                  <span id="hero-poster-rating" class="text-fuchsia-300 font-bold">★ –</span>
+                  <span id="hero-poster-rating" class="text-[#e2caa0] font-bold">★ –</span>
                   <span class="text-zinc-600">·</span>
                   <span id="hero-poster-year" class="text-zinc-400">—</span>
                 </div>
@@ -370,7 +374,7 @@
             <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
               <button onclick="switchView('club')" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
                 <span class="text-base">🎭</span>
-                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">KULÜP</p><p class="font-mono text-[9px] text-purple-300 truncate">SEANS & ARENA</p></div>
+                <div class="min-w-0"><p class="font-display text-base text-white tracking-wider leading-none">KULÜP</p><p class="font-mono text-[9px] text-zinc-300 truncate">SEANS & ARENA</p></div>
               </button>
               <button onclick="openWatchPartyLobby()" class="club-bento-btn px-3 py-2 text-left flex items-center gap-2">
                 <span class="text-base">🍿</span>
@@ -402,7 +406,8 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
           <button onclick="openQuoteSuggestModal()" class="px-2.5 py-1.5 rounded border border-white/10 hover:border-white/30 font-mono text-[10px] text-zinc-400 hover:text-white transition-colors">+ REPLİK ÖNER</button>
-          <button onclick="switchView('club')" class="px-3 py-1.5 rounded bg-purple-600/20 hover:bg-purple-600/35 border border-purple-400/40 font-mono text-[10px] font-bold text-purple-200 transition-colors">🎭 KULÜP SALONU →</button>
+          <button onclick="openPersonalityQuizzesModal()" class="px-3 py-1.5 rounded bg-[#c8a96e]/15 hover:bg-[#c8a96e]/25 border border-[#c8a96e]/40 font-mono text-[10px] font-bold text-[#e2caa0] transition-colors">🧪 54 TEST</button>
+          <button onclick="switchView('club')" class="px-3 py-1.5 rounded bg-white/[0.08] hover:bg-white/[0.14] border border-white/25 font-mono text-[10px] font-bold text-zinc-200 transition-colors">🎭 KULÜP SALONU →</button>
           <button onclick="openWrapped2026Modal()" class="px-3 py-1.5 rounded bg-white/[0.06] hover:bg-white text-white hover:text-black border border-white/20 font-mono text-[10px] font-bold transition-colors">2026 WRAPPED</button>
         </div>
       </section>
@@ -423,10 +428,10 @@
       </section>
 
       <!-- ALGORİTMİK KİŞİSEL ÖNERİ MOTORU -->
-      <section id="recommended-section" class="hidden rounded-2xl border border-purple-500/20 bg-white/[0.02] p-4 sm:p-6">
+      <section id="recommended-section" class="hidden rounded-2xl border border-white/15 bg-white/[0.02] p-4 sm:p-6">
         <div class="section-header flex-wrap">
           <h2 class="section-title">SANA ÖZEL <span>SEÇKİLER</span></h2>
-          <span id="recommended-reason" class="font-mono text-[10px] text-purple-300/90 tracking-widest uppercase"></span>
+          <span id="recommended-reason" class="font-mono text-[10px] text-zinc-300/90 tracking-widest uppercase"></span>
         </div>
         <div id="recommended-row" class="slider-track"></div>
       </section>
@@ -437,14 +442,14 @@
       </section>
 
       <!-- KULÜBÜN PUANLADIKLARI VİTRİN ŞERİDİ -->
-      <section id="club-rated-section" class="hidden rounded-2xl border border-fuchsia-500/20 bg-white/[0.018] p-4 sm:p-6">
+      <section id="club-rated-section" class="hidden rounded-2xl border border-white/15 bg-white/[0.018] p-4 sm:p-6">
         <div class="section-header flex-wrap">
           <div>
-            <p class="font-mono text-[10px] tracking-[0.28em] text-fuchsia-300 uppercase mb-0.5">KADAVRAFLIX ÜYE PUANLAMALARI</p>
+            <p class="font-mono text-[10px] tracking-[0.28em] text-[#e2caa0] uppercase mb-0.5">KADAVRAFLIX ÜYE PUANLAMALARI</p>
             <h2 class="section-title">KULÜBÜN <span>PUANLADIKLARI</span></h2>
           </div>
           <div class="flex items-center gap-1 bg-black/45 p-1 rounded-lg border border-white/10">
-            <button type="button" id="club-rated-sort-top" onclick="setClubRatedSort('top')" class="px-2.5 py-1 rounded font-mono text-[10px] font-bold bg-purple-600/35 border border-purple-400/60 text-white cursor-pointer">★ EN YÜKSEK</button>
+            <button type="button" id="club-rated-sort-top" onclick="setClubRatedSort('top')" class="px-2.5 py-1 rounded font-mono text-[10px] font-bold bg-white/[0.08] border border-white/25 text-white cursor-pointer">★ EN YÜKSEK</button>
             <button type="button" id="club-rated-sort-recent" onclick="setClubRatedSort('recent')" class="px-2.5 py-1 rounded font-mono text-[10px] text-zinc-400 hover:text-white border border-transparent cursor-pointer">🕒 EN YENİ</button>
           </div>
         </div>
@@ -470,7 +475,7 @@
       <section id="sagas-shelf-section" class="pt-4 border-t border-white/10">
         <div class="section-header">
           <h2 class="section-title">SERİ KOLEKSİYONLARI & <span>MARATONLAR</span></h2>
-          <button onclick="openSagaCollectionsModal()" class="font-mono text-[11px] text-fuchsia-300 hover:text-white tracking-widest uppercase transition-colors">TÜM KOLEKSİYONLAR →</button>
+          <button onclick="openSagaCollectionsModal()" class="font-mono text-[11px] text-[#e2caa0] hover:text-white tracking-widest uppercase transition-colors">TÜM KOLEKSİYONLAR →</button>
         </div>
         <div id="home-sagas-row" class="slider-track"></div>
       </section>
@@ -479,7 +484,7 @@
       <section id="members-preview-section" class="pt-4 border-t border-white/10">
         <div class="section-header">
           <h2 class="section-title">YERALTI <span>ÜYELERİ</span></h2>
-          <button onclick="switchView('members')" class="font-mono text-[11px] text-zinc-400 hover:text-purple-300 tracking-widest uppercase transition-colors">TÜM PROFİLLER →</button>
+          <button onclick="switchView('members')" class="font-mono text-[11px] text-zinc-400 hover:text-zinc-300 tracking-widest uppercase transition-colors">TÜM PROFİLLER →</button>
         </div>
         <div id="members-preview-row" class="slider-track"></div>
       </section>
@@ -489,31 +494,32 @@
     <div id="view-club" class="space-y-8 hidden pt-24">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-          <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300 uppercase mb-1">KAPALI SİNEMA TOPLULUĞU · CANLI ETKİNLİK & SEZON MERKEZİ</p>
+          <p class="font-mono text-[10px] tracking-[0.35em] text-[#e2caa0] uppercase mb-1">KAPALI SİNEMA TOPLULUĞU · CANLI ETKİNLİK & SEZON MERKEZİ</p>
           <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Kadavra Kulüp Salonu</h2>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openWatchPartyLobby()" class="kf-btn kf-btn-primary px-4 py-2 text-sm">🍿 BİRLİKTE İZLE</button>
+          <button onclick="openPersonalityQuizzesModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-[#e2caa0] !border-[#c8a96e]/40">🧪 54 KİŞİLİK TESTİ</button>
           <button onclick="openVetoDrawModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-rose-300">🎯 ORTAK ÇEKİLİŞ</button>
           <button onclick="openSagaCollectionsModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-amber-300">📚 SERİ KOLEKSİYONLARI</button>
           <button onclick="openKarmaMarket()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">🛒 KARA BORSA</button>
           <button onclick="openAchievementsModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs">🏆 KUPALAR</button>
-          <button onclick="openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-fuchsia-300">💎 VIP</button>
+          <button onclick="openVipModal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-[#e2caa0]">💎 VIP</button>
           <button onclick="openWrapped2026Modal()" class="kf-btn kf-btn-ghost px-3.5 py-2 text-xs text-white">2026 WRAPPED</button>
         </div>
       </div>
 
       <!-- 1. SATIR: GECENİN SEANSI (SOL) + KÖR GÖSTERİM & PLANLI GALALAR (SAĞ) -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section id="movie-night-section" class="xl:col-span-7 rounded-2xl border border-purple-500/25 bg-white/[0.02] p-5 sm:p-6">
+        <section id="movie-night-section" class="xl:col-span-7 rounded-2xl border border-white/15 bg-white/[0.02] p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <p class="font-mono text-[10px] tracking-[0.28em] text-fuchsia-300 uppercase mb-0.5">KULÜP OYLAMASI · KAZANAN FİLMDE 2X KARMA</p>
+              <p class="font-mono text-[10px] tracking-[0.28em] text-[#e2caa0] uppercase mb-0.5">KULÜP OYLAMASI · KAZANAN FİLMDE 2X KARMA</p>
               <h3 class="section-title !text-2xl sm:!text-3xl">GECENİN <span>SEANSI</span></h3>
             </div>
             <div class="flex items-center gap-2">
-              <span id="movie-night-vip-hint" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200">💎 VIP OYU = 2X</span>
-              <button id="movie-night-admin-btn" onclick="adminStartNewMovieNightRound()" class="hidden kf-btn kf-btn-ghost px-3 py-1.5 text-xs !border-fuchsia-400/50 !text-fuchsia-200">🎲 YENİ TUR</button>
+              <span id="movie-night-vip-hint" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/25 text-zinc-200">💎 VIP OYU = 2X</span>
+              <button id="movie-night-admin-btn" onclick="adminStartNewMovieNightRound()" class="hidden kf-btn kf-btn-ghost px-3 py-1.5 text-xs !border-[#d4b06a]/45 !text-zinc-200">🎲 YENİ TUR</button>
             </div>
           </div>
           <div id="movie-night-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -553,9 +559,9 @@
             <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-amber-300">KADAVRA ARENA</p>
             <p class="font-mono text-[9px] text-zinc-400 mt-1">8'li Turnuva · +5K ⚡</p>
           </button>
-          <button onclick="openCuratedListsModal()" class="kf-surface p-4 text-left hover:border-purple-400/55 transition-all group cursor-pointer">
+          <button onclick="openCuratedListsModal()" class="kf-surface p-4 text-left hover:border-white/25 transition-all group cursor-pointer">
             <span class="text-2xl block mb-2">📼</span>
-            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-purple-300">SEÇKİLER</p>
+            <p class="font-display text-xl text-white tracking-wider leading-none group-hover:text-zinc-300">SEÇKİLER</p>
             <p class="font-mono text-[9px] text-zinc-400 mt-1">Özel Film Listeleri</p>
           </button>
           <button onclick="openMojaveCasino()" class="kf-surface p-4 text-left hover:border-amber-500/55 transition-all group cursor-pointer">
@@ -604,7 +610,7 @@
             <button id="club-os-notif-btn" onclick="requestSystemNotifPermission()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>🔔 Masaüstü & Mobil Bildirimleri Aç</span><span class="text-xs text-amber-300">AÇ →</span></button>
             <button onclick="openObserverModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>👁️ Observer Duyuruları</span><span class="text-xs opacity-50">→</span></button>
             <button onclick="openDailyModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>📅 Günlük Racon & Seri</span><span class="text-xs opacity-50">→</span></button>
-            <button onclick="openGiftCosmeticModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-fuchsia-200"><span>🎁 Kozmetik Hediye Et</span><span class="text-xs opacity-50">→</span></button>
+            <button onclick="openGiftCosmeticModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-zinc-200"><span>🎁 Kozmetik Hediye Et</span><span class="text-xs opacity-50">→</span></button>
             <button onclick="openGraveyardModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 text-zinc-200 !border-zinc-700/60 hover:!border-zinc-400"><span>🪦 Yeraltı Mezarlığı</span><span id="club-graveyard-count" class="font-mono text-[10px] text-zinc-400">BOŞ</span></button>
             <button onclick="openRanksModal()" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4"><span>📜 Sicil & Yol Rehberi</span><span class="text-xs opacity-50">→</span></button>
           </div>
@@ -750,7 +756,7 @@
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
                 <span id="modal-play-label">OYNAT</span>
               </button>
-              <button onclick="createWatchPartyFromModal()" class="kf-btn kf-btn-ghost flex-1 sm:flex-none px-3.5 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-xl !text-fuchsia-200 !border-purple-400/50 hover:!border-fuchsia-400">
+              <button onclick="createWatchPartyFromModal()" class="kf-btn kf-btn-ghost flex-1 sm:flex-none px-3.5 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-xl !text-zinc-200 !border-white/25 hover:!border-[#d4b06a]/70">
                 <span>🍿 BİRLİKTE İZLE</span>
               </button>
               <button id="modal-watchlist-btn" onclick="toggleWatchlist()" class="kf-btn kf-btn-outline-accent flex-1 sm:flex-none px-3.5 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-xl">
@@ -767,7 +773,7 @@
             </div>
 
             <!-- Kadavraflix Kulüp Ortalaması & Tek Tık 1-5★ Puanlama -->
-            <div id="modal-club-rating-bar" class="mb-5 px-3.5 sm:px-4 py-3 rounded-xl bg-white/[0.03] border border-purple-500/25 flex flex-wrap items-center justify-between gap-2.5 max-w-3xl"></div>
+            <div id="modal-club-rating-bar" class="mb-5 px-3.5 sm:px-4 py-3 rounded-xl bg-white/[0.03] border border-white/15 flex flex-wrap items-center justify-between gap-2.5 max-w-3xl"></div>
 
             <p id="modal-desc" class="text-zinc-300 text-sm md:text-base leading-relaxed mb-5 max-w-3xl"></p>
 
@@ -798,7 +804,7 @@
             <div id="movie-reviews-section" class="w-full pt-8 border-t border-white/10 text-left">
               <div class="flex items-center justify-between mb-5">
                 <h3 class="section-title !text-2xl">YERALTINDAN <span>NOTLAR</span></h3>
-                <span class="font-mono text-[11px] text-purple-300">+150 KARMA · ŞUKU BAŞINA +75</span>
+                <span class="font-mono text-[11px] text-zinc-300">+150 KARMA · ŞUKU BAŞINA +75</span>
               </div>
 
               <div class="kf-surface p-5 mb-6">
@@ -838,7 +844,7 @@
 
       <div id="player-ep-nav" class="player-ep-nav hidden">
         <button type="button" id="player-ep-prev-btn" onclick="playerStepEpisode(-1)" class="player-ep-btn" title="Önceki Bölüm">⏮️ <span class="hidden sm:inline">ÖNCEKİ</span></button>
-        <span id="player-ep-label" class="font-mono text-[11px] font-bold text-fuchsia-200 px-2 tracking-wider select-none">S1 · B1</span>
+        <span id="player-ep-label" class="font-mono text-[11px] font-bold text-zinc-200 px-2 tracking-wider select-none">S1 · B1</span>
         <button type="button" id="player-ep-next-btn" onclick="playerStepEpisode(1)" class="player-ep-btn" title="Sonraki Bölüm"><span class="hidden sm:inline">SONRAKİ</span> ⏭️</button>
         <button type="button" id="player-ep-mark-btn" onclick="playerMarkCurrentEpisodeWatched()" class="player-ep-btn !bg-emerald-950/50 !border-emerald-500/35 hover:!bg-emerald-600/40" title="Bu bölümü izlendi olarak işaretle">✓ İŞARETLE</button>
       </div>
@@ -921,7 +927,7 @@
       <!-- Üst Başlık & Sekme Şeridi -->
       <div class="px-6 pt-6 pb-4 border-b border-white/10 shrink-0 relative">
         <button onclick="closeSettings()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
-        <p class="font-mono text-[10px] tracking-[0.32em] text-fuchsia-300 uppercase mb-1">KADAVRAFLIX · KİŞİSEL STÜDYO</p>
+        <p class="font-mono text-[10px] tracking-[0.32em] text-[#e2caa0] uppercase mb-1">KADAVRAFLIX · KİŞİSEL STÜDYO</p>
         <h2 class="font-editorial italic text-3xl sm:text-4xl text-white leading-none pr-10">Lejyon Ayarları</h2>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
@@ -940,7 +946,7 @@
           <div id="settings-preview-bg" class="rounded-xl border border-white/15 p-4 flex items-center gap-3.5 bg-cover bg-center relative overflow-hidden">
             <img id="settings-preview-pp" src="" alt="" class="w-14 h-14 rounded-xl object-cover border-2 border-[#0e0a1a] bg-zinc-900 shadow-xl shrink-0" />
             <div class="min-w-0 flex-1">
-              <p class="font-mono text-[9px] tracking-[0.26em] text-fuchsia-300 uppercase">CANLI PROFİL ÖNİZLEMESİ</p>
+              <p class="font-mono text-[9px] tracking-[0.26em] text-[#e2caa0] uppercase">CANLI PROFİL ÖNİZLEMESİ</p>
               <p id="settings-preview-name" class="font-display text-2xl text-white tracking-wider truncate leading-tight">—</p>
               <p id="settings-preview-sub" class="font-mono text-[10px] text-zinc-300 truncate mt-0.5">📍 Yeraltı</p>
             </div>
@@ -1010,11 +1016,11 @@
             </select>
           </div>
 
-          <div id="vip-settings-container" class="hidden rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 p-4 space-y-3">
-            <p class="text-[10px] text-fuchsia-300 font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP KİMLİK ÖZELLEŞTİRME</p>
+          <div id="vip-settings-container" class="hidden rounded-xl border border-white/15 bg-fuchsia-950/20 p-4 space-y-3">
+            <p class="text-[10px] text-[#e2caa0] font-mono uppercase tracking-widest font-bold">💎 KADAVRA VIP KİMLİK ÖZELLEŞTİRME</p>
             <div class="flex gap-2">
               <input type="text" id="vip-prefix-input" placeholder="İKON (💎)" class="kf-input w-1/3 text-xs" />
-              <input type="text" id="vip-color-input" placeholder="text-fuchsia-300" class="kf-input flex-1 text-xs" />
+              <input type="text" id="vip-color-input" placeholder="text-[#e2caa0]" class="kf-input flex-1 text-xs" />
             </div>
             <input type="text" id="vip-custom-tag-input" maxlength="16" placeholder="Özel VIP Mührün (1 kelime, örn: KÜLT)" class="kf-input text-xs" />
             <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none">
@@ -1023,7 +1029,7 @@
             </label>
           </div>
 
-          <button type="button" onclick="closeSettings(); openKarmaMarket();" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 !text-purple-300 !border-purple-500/40">
+          <button type="button" onclick="closeSettings(); openKarmaMarket();" class="kf-btn kf-btn-ghost w-full py-2.5 text-sm justify-between px-4 !text-zinc-300 !border-white/15">
             <span>🛒 Kara Borsa — Temalar, Çerçeveler & Giriş Şovları</span>
             <span>AÇ →</span>
           </button>
@@ -1054,10 +1060,10 @@
 
           <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <label class="text-[10px] text-purple-300 font-mono uppercase tracking-widest font-bold">🎛️ SES MİKSERİ (SFX)</label>
+              <label class="text-[10px] text-zinc-300 font-mono uppercase tracking-widest font-bold">🎛️ SES MİKSERİ (SFX)</label>
               <div class="flex items-center gap-2">
                 <span id="sfx-volume-pct" class="font-mono text-[10px] text-zinc-200 font-bold">75%</span>
-                <button type="button" onclick="playSfx('notif')" class="font-mono text-[9px] px-2.5 py-1 rounded bg-white/10 hover:bg-purple-600 text-zinc-200 cursor-pointer">🔊 TEST</button>
+                <button type="button" onclick="playSfx('notif')" class="font-mono text-[9px] px-2.5 py-1 rounded bg-white/10 hover:bg-zinc-700 text-zinc-200 cursor-pointer">🔊 TEST</button>
               </div>
             </div>
             <input type="range" id="sfx-volume-slider" min="0" max="100" value="75" oninput="onMixerVolChange(this.value)" class="w-full accent-purple-500 cursor-pointer" />
@@ -1146,7 +1152,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button onclick="adminSetInfiniteKarma()" class="kf-btn py-2 text-sm bg-amber-400 text-black hover:bg-amber-300">∞ SONSUZ KARMA</button>
-                <button onclick="adminToggleVipGrant(true)" class="kf-btn py-2 text-sm bg-fuchsia-600 text-white hover:bg-fuchsia-500">💎 VIP VER</button>
+                <button onclick="adminToggleVipGrant(true)" class="kf-btn py-2 text-sm bg-zinc-700 text-white hover:bg-fuchsia-500">💎 VIP VER</button>
                 <button onclick="adminToggleVipGrant(false)" class="kf-btn kf-btn-ghost py-2 text-sm">VIP AL</button>
               </div>
               <div class="border-t border-white/10 pt-3.5 flex gap-2">
@@ -1157,13 +1163,13 @@
             </div>
 
             <div class="rounded-2xl border border-white/10 bg-white/[0.025] p-5 space-y-3">
-              <p class="font-mono text-[10px] text-purple-300 tracking-[0.26em] uppercase font-bold">🏆 BAŞARIM & KARA BORSA YÖNETİMİ</p>
+              <p class="font-mono text-[10px] text-zinc-300 tracking-[0.26em] uppercase font-bold">🏆 BAŞARIM & KARA BORSA YÖNETİMİ</p>
               <select id="admin-ach-select" class="kf-input text-xs bg-[#121218] cursor-pointer"></select>
               <div class="grid grid-cols-2 gap-2">
                 <button onclick="adminGrantAchievement()" class="kf-btn py-2 text-sm bg-emerald-600 text-white hover:bg-emerald-500">+ BAŞARIMI VER</button>
                 <button onclick="adminRevokeAchievement()" class="kf-btn kf-btn-ghost py-2 text-sm">− BAŞARIMI AL</button>
               </div>
-              <button onclick="adminGrantFounderToAll()" class="kf-btn w-full py-2 text-xs bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/45">🏛️ SEZON 1 KURUCU MİRASINI TÜM ÜYELERE VER</button>
+              <button onclick="adminGrantFounderToAll()" class="kf-btn w-full py-2 text-xs bg-zinc-700/25 hover:bg-zinc-700 text-zinc-100 border border-[#d4b06a]/45">🏛️ SEZON 1 KURUCU MİRASINI TÜM ÜYELERE VER</button>
               <div class="grid grid-cols-2 gap-2 pt-1">
                 <button onclick="adminResetUserAchievements()" class="kf-btn kf-btn-outline-accent py-2 text-xs">HEDEF KUPA SIFIRLA</button>
                 <button onclick="adminResetAllAchievements()" class="kf-btn kf-btn-ghost py-2 text-xs !border-red-700/60 !text-red-400 hover:!bg-red-950/40">⚠️ TÜM KUPALARI SIFIRLA</button>
@@ -1280,7 +1286,7 @@
        KARMA MARKETİ (KARA BORSA) — LÜKS EDİTORYAL KOLEKSİYON VİTRİNİ
        ====================================================================== -->
   <div id="karma-market-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeKarmaMarket()">
-    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-0 max-h-[91vh] flex flex-col overflow-hidden border-purple-400/25">
+    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-0 max-h-[91vh] flex flex-col overflow-hidden border-white/25">
       <!-- Lüks Üst Başlık & Cüzdan Kapsülü -->
       <div class="px-6 sm:px-8 pt-6 pb-5 border-b border-white/[0.08] bg-gradient-to-b from-purple-950/30 via-transparent to-transparent shrink-0 relative">
         <button onclick="closeKarmaMarket()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9 z-20">✕</button>
@@ -1523,10 +1529,10 @@
        SİCİL REHBERİ (MODERN KARMA & FRAKSİYON REHBERİ)
        ====================================================================== -->
   <div id="ranks-modal" class="kf-modal-backdrop z-[4500] hidden" onclick="if(event.target===this) closeRanksModal()">
-    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-6 md:p-8 max-h-[91vh] flex flex-col overflow-hidden border-purple-500/30">
+    <div class="kf-modal-panel w-full max-w-6xl mx-4 p-6 md:p-8 max-h-[91vh] flex flex-col overflow-hidden border-white/15">
       <button onclick="closeRanksModal()" class="kf-icon-btn absolute top-5 right-5 !w-9 !h-9">✕</button>
       <div class="border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
-        <p class="font-mono text-[10px] tracking-[0.34em] text-fuchsia-300 uppercase mb-1">12 FRAKSİYON · KARMA SİSTEMİ & 1M ZİRVE ÖDÜLLERİ</p>
+        <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-1">12 FRAKSİYON · KARMA SİSTEMİ & 1M ZİRVE ÖDÜLLERİ</p>
         <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Yeraltı Sicil Rehberi</h2>
       </div>
       <div class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-5">
@@ -1594,10 +1600,10 @@
 
   <!-- KADAVRA VIP MERKEZİ MODALI (ÜCRETSİZ, EMEĞE DAYALI) -->
   <div id="vip-modal" class="kf-modal-backdrop z-[5200] hidden" onclick="if(event.target===this) closeVipModal()">
-    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 md:p-8 max-h-[88vh] flex flex-col border-fuchsia-500/40">
+    <div class="kf-modal-panel w-full max-w-2xl mx-4 p-6 md:p-8 max-h-[88vh] flex flex-col border-white/15">
       <button onclick="closeVipModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
-      <div class="border-b border-purple-500/25 pb-4 mb-5 pr-10 shrink-0">
-        <p class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300 uppercase mb-1">PARA İLE SATILMAZ · EMEKLE KAZANILIR</p>
+      <div class="border-b border-white/15 pb-4 mb-5 pr-10 shrink-0">
+        <p class="font-mono text-[10px] tracking-[0.35em] text-[#e2caa0] uppercase mb-1">PARA İLE SATILMAZ · EMEKLE KAZANILIR</p>
         <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Kadavra VIP</h2>
       </div>
       <div id="vip-modal-body" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-5"></div>
@@ -1610,11 +1616,11 @@
       <button onclick="closeAchievementsModal()" class="kf-icon-btn absolute top-4 right-4 !w-9 !h-9">✕</button>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 mb-4 pr-10 shrink-0">
         <div>
-          <p class="font-mono text-[10px] tracking-[0.34em] text-purple-300 uppercase mb-1">KALICI BAŞARIMLAR & SEZON MİRASLARI</p>
+          <p class="font-mono text-[10px] tracking-[0.34em] text-zinc-300 uppercase mb-1">KALICI BAŞARIMLAR & SEZON MİRASLARI</p>
           <h2 class="font-editorial italic text-4xl sm:text-5xl text-white leading-none">Kupa Vitrini</h2>
         </div>
-        <div class="bg-black/60 border border-purple-400/35 rounded-full px-4 py-1.5 font-mono text-xs text-purple-200 self-start sm:self-auto">
-          AÇILAN: <strong id="ach-count-display" class="text-fuchsia-300">0 / 82</strong>
+        <div class="bg-black/60 border border-white/25 rounded-full px-4 py-1.5 font-mono text-xs text-zinc-200 self-start sm:self-auto">
+          AÇILAN: <strong id="ach-count-display" class="text-[#e2caa0]">0 / 82</strong>
         </div>
       </div>
       <div id="ach-milestones-bar" class="mb-3.5 shrink-0"></div>
@@ -1647,7 +1653,7 @@
       </button>
 
       <!-- KADAVRAFLIX SYNC EKLENTİSİ İNDİRME & 30 SANİYELİK KURULUM REHBERİ -->
-      <div class="rounded-xl p-3.5 sm:p-4 mb-4 bg-gradient-to-br from-purple-950/60 via-[#120a24] to-fuchsia-950/35 border border-fuchsia-500/40 shrink-0">
+      <div class="rounded-xl p-3.5 sm:p-4 mb-4 bg-gradient-to-br from-purple-950/60 via-[#120a24] to-fuchsia-950/35 border border-white/15 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xl">🧩</span>
@@ -1662,24 +1668,24 @@
         <div class="flex flex-wrap items-center gap-2 mt-3">
           <a href="downloads/kadavraflix-sync-eklenti.zip" download="kadavraflix-sync-eklenti.zip" class="kf-btn kf-btn-primary px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">⬇️ EKLENTİYİ İNDİR (.ZIP)</a>
           <button type="button" onclick="wpCopyExtensionsUrl()" class="kf-btn kf-btn-ghost px-3 py-2 text-xs">📋 chrome://extensions KOPYALA</button>
-          <button type="button" onclick="wpToggleLobbyTutorial()" id="wp-lobby-tutorial-btn" class="kf-btn kf-btn-ghost px-3 py-2 text-xs text-purple-200">📖 KURULUM ADIMLARI ▾</button>
+          <button type="button" onclick="wpToggleLobbyTutorial()" id="wp-lobby-tutorial-btn" class="kf-btn kf-btn-ghost px-3 py-2 text-xs text-zinc-200">📖 KURULUM ADIMLARI ▾</button>
         </div>
 
         <div id="wp-lobby-tutorial-steps" class="mt-3 pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-zinc-300 leading-snug">
           <div class="bg-black/45 rounded-lg p-2.5 border border-white/10">
-            <span class="font-mono text-[10px] font-bold text-fuchsia-300 block mb-0.5">1. İNDİR VE KLASÖRE ÇIKAR</span>
+            <span class="font-mono text-[10px] font-bold text-[#e2caa0] block mb-0.5">1. İNDİR VE KLASÖRE ÇIKAR</span>
             <strong>Eklentiyi İndir</strong> butonuna bas. İnen <code>.zip</code> dosyasına sağ tıklayıp <strong>"Tümünü Ayıkla"</strong> (Extract All) diyerek klasöre çıkar.
           </div>
           <div class="bg-black/45 rounded-lg p-2.5 border border-white/10">
-            <span class="font-mono text-[10px] font-bold text-fuchsia-300 block mb-0.5">2. EKLENTİLER SAYFASINI AÇ</span>
+            <span class="font-mono text-[10px] font-bold text-[#e2caa0] block mb-0.5">2. EKLENTİLER SAYFASINI AÇ</span>
             Yukarıdan <strong>chrome://extensions Kopyala</strong>'ya bas, tarayıcıda yeni sekme açıp adres çubuğuna yapıştır ve Enter'a bas <em>(Chrome, Edge, Opera, Brave)</em>.
           </div>
           <div class="bg-black/45 rounded-lg p-2.5 border border-white/10">
-            <span class="font-mono text-[10px] font-bold text-fuchsia-300 block mb-0.5">3. GELİŞTİRİCİ MODUNU AÇ</span>
+            <span class="font-mono text-[10px] font-bold text-[#e2caa0] block mb-0.5">3. GELİŞTİRİCİ MODUNU AÇ</span>
             Açılan sayfanın sağ üst köşesindeki <strong>"Geliştirici modu"</strong> (Developer mode) anahtarını AÇIK konuma getir.
           </div>
           <div class="bg-black/45 rounded-lg p-2.5 border border-white/10">
-            <span class="font-mono text-[10px] font-bold text-fuchsia-300 block mb-0.5">4. KLASÖRÜ YÜKLE VE YENİLE</span>
+            <span class="font-mono text-[10px] font-bold text-[#e2caa0] block mb-0.5">4. KLASÖRÜ YÜKLE VE YENİLE</span>
             Sol üstte beliren <strong>"Paketlenmemiş öğe yükle"</strong>ye bas, çıkardığın klasörü seç ve bu sayfayı yenile (<code>F5</code>). Hepsi bu kadar!
           </div>
         </div>
@@ -1700,12 +1706,12 @@
     <!-- Sol/Üst: Senkron Video & Kontrol Şeridi -->
     <div class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-black">
       <!-- Üst Oda HUD Barı -->
-      <div class="px-3 sm:px-4 py-2.5 bg-[#0a0714]/95 border-b border-purple-500/25 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+      <div class="px-3 sm:px-4 py-2.5 bg-[#0a0714]/95 border-b border-white/15 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
         <div class="flex items-center gap-2 min-w-0">
           <button onclick="leaveWatchParty()" class="kf-btn kf-btn-outline-accent px-3 py-1.5 text-sm shrink-0">← ODADAN ÇIK</button>
           <div class="min-w-0">
             <p id="wp-room-title" class="font-display text-lg sm:text-xl text-white tracking-wider truncate leading-none">SEANS ODASI</p>
-            <p class="font-mono text-[10px] text-purple-300 flex items-center gap-2 mt-0.5">
+            <p class="font-mono text-[10px] text-zinc-300 flex items-center gap-2 mt-0.5">
               <span>KOD: <strong id="wp-room-code" class="text-white">—</strong></span>
               <span>·</span>
               <span id="wp-member-count">1 KİŞİ</span>
@@ -1713,8 +1719,8 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <span id="wp-sync-timer" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-purple-950/60 border border-purple-400/40 text-fuchsia-200">00:00:00</span>
-          <button onclick="wpToggleExtGuide()" id="wp-ext-status-btn" class="kf-btn px-3 py-1.5 text-xs sm:text-sm bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/55" title="Otomatik iframe senkron eklentisi durumu ve kurulum rehberi">🧩 EKLENTİ KUR</button>
+          <span id="wp-sync-timer" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-zinc-950/60 border border-white/25 text-zinc-200">00:00:00</span>
+          <button onclick="wpToggleExtGuide()" id="wp-ext-status-btn" class="kf-btn px-3 py-1.5 text-xs sm:text-sm bg-zinc-700/25 hover:bg-zinc-700 text-zinc-100 border border-[#d4b06a]/45" title="Otomatik iframe senkron eklentisi durumu ve kurulum rehberi">🧩 EKLENTİ KUR</button>
           <button onclick="wpTriggerSyncStart()" id="wp-countdown-btn" class="kf-btn kf-btn-primary px-3 py-1.5 text-xs sm:text-sm" title="Eklentisiz/mobil kullanıcılar için 3-2-1 senkron geri sayım başlatır">▶ 3-2-1</button>
           <button onclick="wpToggleSyncPause()" id="wp-pause-btn" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-xs">⏸ MOLA</button>
           <button onclick="wpCopyRoomLink()" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-xs">📋 DAVET</button>
@@ -1723,7 +1729,7 @@
       </div>
 
       <!-- Oda İçi Hızlı Eklenti İndirme & Kurulum Rehberi Çekmecesi -->
-      <div id="wp-ext-guide-bar" class="hidden px-3 sm:px-4 py-3 bg-[#110a20] border-b border-fuchsia-500/35 shrink-0 z-30">
+      <div id="wp-ext-guide-bar" class="hidden px-3 sm:px-4 py-3 bg-[#110a20] border-b border-white/15 shrink-0 z-30">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2">
             <span class="text-lg">🧩</span>
@@ -1736,41 +1742,41 @@
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 font-mono text-[10px] text-zinc-300">
-          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-fuchsia-300">1.</strong> İndir → ZIP'e sağ tıkla → <strong>Tümünü Ayıkla</strong>.</div>
-          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-fuchsia-300">2.</strong> Yeni sekmede <code>chrome://extensions</code> aç.</div>
-          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-fuchsia-300">3.</strong> Sağ üstten <strong>Geliştirici Modu</strong>'nu aç.</div>
-          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-fuchsia-300">4.</strong> <strong>Paketlenmemiş öğe yükle</strong> → klasörü seç → <code>F5</code>!</div>
+          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-[#e2caa0]">1.</strong> İndir → ZIP'e sağ tıkla → <strong>Tümünü Ayıkla</strong>.</div>
+          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-[#e2caa0]">2.</strong> Yeni sekmede <code>chrome://extensions</code> aç.</div>
+          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-[#e2caa0]">3.</strong> Sağ üstten <strong>Geliştirici Modu</strong>'nu aç.</div>
+          <div class="bg-black/45 rounded p-2 border border-white/10"><strong class="text-[#e2caa0]">4.</strong> <strong>Paketlenmemiş öğe yükle</strong> → klasörü seç → <code>F5</code>!</div>
         </div>
       </div>
 
       <!-- Video Alanı: Standart Katalog Iframe (Eklenti Kuruluysa Otomatik Senkron!) -->
       <div class="flex-1 relative min-h-[240px] bg-black overflow-hidden">
         <div id="wp-countdown-banner" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center text-center pointer-events-none">
-          <p class="font-mono text-xs tracking-[0.4em] text-purple-300 uppercase mb-2">SENKRON BAŞLATMA — OYNAT TUŞUNA HAZIR OL!</p>
-          <div id="wp-countdown-digit" class="font-display text-9xl text-white" style="text-shadow:0 0 42px #c084fc;">3</div>
+          <p class="font-mono text-xs tracking-[0.4em] text-zinc-300 uppercase mb-2">SENKRON BAŞLATMA — OYNAT TUŞUNA HAZIR OL!</p>
+          <div id="wp-countdown-digit" class="font-display text-9xl text-white" style="text-shadow:0 0 42px #e2caa0;">3</div>
         </div>
         <iframe id="wp-player-frame" src="" class="w-full h-full border-none" allowfullscreen allow="autoplay; fullscreen"></iframe>
       </div>
 
       <!-- Canlı Tepki Barı -->
-      <div class="px-3 py-2 bg-[#080510] border-t border-purple-500/20 flex items-center justify-between gap-2 shrink-0">
+      <div class="px-3 py-2 bg-[#080510] border-t border-white/15 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-1.5 overflow-x-auto">
           <span class="font-mono text-[9px] text-zinc-500 uppercase mr-1 hidden sm:inline">TEPKİ:</span>
-          <button onclick="wpSendReaction('🔥')" class="px-2 py-1 rounded bg-white/5 hover:bg-purple-500/25 text-base transition-colors">🔥</button>
-          <button onclick="wpSendReaction('😂')" class="px-2 py-1 rounded bg-white/5 hover:bg-purple-500/25 text-base transition-colors">😂</button>
-          <button onclick="wpSendReaction('😱')" class="px-2 py-1 rounded bg-white/5 hover:bg-purple-500/25 text-base transition-colors">😱</button>
-          <button onclick="wpSendReaction('💀')" class="px-2 py-1 rounded bg-white/5 hover:bg-purple-500/25 text-base transition-colors">💀</button>
-          <button onclick="wpSendReaction('👏')" class="px-2 py-1 rounded bg-white/5 hover:bg-purple-500/25 text-base transition-colors">👏</button>
-          <button onclick="wpSendReaction('🩸')" class="px-2 py-1 rounded bg-white/5 hover:bg-purple-500/25 text-base transition-colors">🩸</button>
+          <button onclick="wpSendReaction('🔥')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">🔥</button>
+          <button onclick="wpSendReaction('😂')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">😂</button>
+          <button onclick="wpSendReaction('😱')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">😱</button>
+          <button onclick="wpSendReaction('💀')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">💀</button>
+          <button onclick="wpSendReaction('👏')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">👏</button>
+          <button onclick="wpSendReaction('🩸')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/[0.06] text-base transition-colors">🩸</button>
         </div>
         <div id="wp-members-pills" class="flex items-center gap-1 overflow-x-auto"></div>
       </div>
     </div>
 
     <!-- Sağ/Alt: Canlı Oda Sohbeti -->
-    <aside id="wp-chat-pane" class="w-full lg:w-80 xl:w-96 h-[42dvh] lg:h-full min-h-0 overflow-hidden bg-[#090612] border-t lg:border-t-0 lg:border-l border-purple-500/25 flex flex-col shrink-0">
+    <aside id="wp-chat-pane" class="w-full lg:w-80 xl:w-96 h-[42dvh] lg:h-full min-h-0 overflow-hidden bg-[#090612] border-t lg:border-t-0 lg:border-l border-white/15 flex flex-col shrink-0">
       <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between bg-black/40 shrink-0">
-        <span class="font-display text-xl text-purple-200 tracking-widest">🍿 ODA SOHBETİ</span>
+        <span class="font-display text-xl text-zinc-200 tracking-widest">🍿 ODA SOHBETİ</span>
         <span id="wp-sync-status-pill" class="font-mono text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">HAZIR</span>
       </div>
       <div id="wp-chat-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 scrollbar-thin">
@@ -1786,7 +1792,7 @@
   <!-- ======================================================================
        KULÜP SOHBETİ DRAWER (GENEL + GİZLİ VIP SALONU)
        ====================================================================== -->
-  <aside id="chat-sidebar" class="fixed inset-y-0 right-0 h-[100dvh] w-96 max-w-[95vw] bg-[#090612] border-l border-purple-500/25 z-[2000] translate-x-full transition-transform duration-300 flex flex-col overflow-hidden shadow-[-20px_0_60px_rgba(0,0,0,0.9)]">
+  <aside id="chat-sidebar" class="fixed inset-y-0 right-0 h-[100dvh] w-96 max-w-[95vw] bg-[#090612] border-l border-white/15 z-[2000] translate-x-full transition-transform duration-300 flex flex-col overflow-hidden shadow-[-20px_0_60px_rgba(0,0,0,0.9)]">
     <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-black/40 shrink-0">
       <div class="flex items-center gap-2.5">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -1795,8 +1801,8 @@
       <button onclick="toggleChat()" class="kf-icon-btn !w-8 !h-8">✕</button>
     </div>
     <div class="grid grid-cols-2 gap-1.5 p-2.5 bg-black/45 border-b border-white/10 shrink-0">
-      <button id="chat-room-general" onclick="switchChatRoom('general')" class="py-1.5 rounded font-mono text-[11px] font-bold bg-purple-600/30 border border-purple-400/60 text-white">💬 GENEL</button>
-      <button id="chat-room-vip" onclick="switchChatRoom('vip')" class="py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-fuchsia-300/80 hover:text-white">💎 VIP SALONU</button>
+      <button id="chat-room-general" onclick="switchChatRoom('general')" class="py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.08] border border-white/25 text-white">💬 GENEL</button>
+      <button id="chat-room-vip" onclick="switchChatRoom('vip')" class="py-1.5 rounded font-mono text-[11px] font-bold bg-white/[0.03] border border-white/10 text-[#e2caa0]/80 hover:text-white">💎 VIP SALONU</button>
     </div>
     <div id="chat-online-strip" class="px-3 py-2 bg-black/60 border-b border-white/10 shrink-0"></div>
     <div id="chat-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 scrollbar-thin">
@@ -1804,7 +1810,7 @@
     </div>
     <div id="chat-sticker-bar" class="hidden px-3 py-2 border-t border-white/10 bg-black/70 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0"></div>
     <div class="p-3.5 border-t border-white/10 bg-black/50 flex gap-2 shrink-0">
-      <button type="button" onclick="toggleChatStickerBar()" title="Sinema Meme Sticker'ları (/cinema, /tbc, /weide...)" class="kf-icon-btn !w-10 !h-10 shrink-0 hover:!border-fuchsia-400">🎭</button>
+      <button type="button" onclick="toggleChatStickerBar()" title="Sinema Meme Sticker'ları (/cinema, /tbc, /weide...)" class="kf-icon-btn !w-10 !h-10 shrink-0 hover:!border-[#d4b06a]/70">🎭</button>
       <input type="text" id="chat-input" placeholder="Yaz... (@nick · /cinema · ||spoiler||)" class="kf-input text-xs flex-1" onkeydown="if(event.key==='Enter') sendChatMessage()" />
       <button onclick="sendChatMessage()" class="kf-btn kf-btn-primary px-4 text-lg">AT</button>
     </div>
@@ -1828,14 +1834,16 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w24"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w24"></script>
-  <script src="js/app.js?v=2026w24"></script>
-  <script src="js/wrapped.js?v=2026w24"></script>
-  <script src="js/features.js?v=2026w24"></script>
-  <script src="js/cinema_studio.js?v=2026w24"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w24"></script>
-  <script src="js/memes_and_qol.js?v=2026w24"></script>
-  <script src="js/veto_and_diary.js?v=2026w24"></script>
+  <script src="js/core.js?v=2026w25"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w25"></script>
+  <script src="js/app.js?v=2026w25"></script>
+  <script src="js/wrapped.js?v=2026w25"></script>
+  <script src="js/features.js?v=2026w25"></script>
+  <script src="js/cinema_studio.js?v=2026w25"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w25"></script>
+  <script src="js/memes_and_qol.js?v=2026w25"></script>
+  <script src="js/veto_and_diary.js?v=2026w25"></script>
+  <script src="js/personality_quizzes_data.js?v=2026w25"></script>
+  <script src="js/personality_quizzes.js?v=2026w25"></script>
 </body>
 </html>
