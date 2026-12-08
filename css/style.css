@@ -1323,3 +1323,65 @@ body.watching-movie #mobile-bottom-nav {
 .trophy-showcase-card:hover {
   transform: translateY(-3px);
 }
+
+/* ==========================================================================
+   SPOILER PERDESİ (||metin||), 2026 WRAPPED STORY, FILM RULETİ & ARENA
+   ========================================================================== */
+
+.kf-spoiler {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: transparent;
+  text-shadow: 0 0 11px rgba(244, 244, 245, 0.85);
+  filter: blur(5px);
+  cursor: pointer;
+  user-select: none;
+  transition: filter 220ms ease, color 220ms ease, text-shadow 220ms ease, background 220ms ease;
+}
+
+.kf-spoiler:hover {
+  border-color: rgba(232, 121, 249, 0.7);
+}
+
+.kf-spoiler.revealed {
+  color: inherit;
+  text-shadow: none;
+  filter: none;
+  background: rgba(168, 85, 247, 0.12);
+  user-select: text;
+}
+
+/* 2026 Kadavra Wrapped Vertical 9:16 Story Stage */
+.wrapped-story-shell {
+  width: min(410px, 95vw);
+  height: min(740px, 90dvh);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(232, 121, 249, 0.45);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.96), 0 0 80px -15px rgba(192, 38, 211, 0.45);
+}
+
+@keyframes wrappedSlideIn {
+  0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wrapped-slide-anim {
+  animation: wrappedSlideIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Film Roulette Slot Spin Pulse */
+@keyframes roulettePulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(192, 132, 252, 0.35); }
+  50% { transform: scale(1.02); box-shadow: 0 0 46px rgba(244, 63, 94, 0.55); }
+}
+
+.roulette-spinning {
+  animation: roulettePulse 260ms ease-in-out infinite;
+}

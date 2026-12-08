@@ -555,6 +555,7 @@ function bootProfilePage() {
 
   attachWallListener(targetSafeNick);
   attachCollectionsListener(targetSafeNick);
+  if (typeof renderProfileCuratedLists === 'function') renderProfileCuratedLists(targetSafeNick);
 }
 
 function renderProfileUI(data, isMe) {
@@ -742,15 +743,24 @@ function renderProfileUI(data, isMe) {
 
   // Action Buttons
   const actionsDiv = document.getElementById('up-actions');
+  const newListBtn = document.getElementById('up-new-list-btn');
+  if (newListBtn) newListBtn.classList.toggle('hidden', !isMe);
+
   if (isMe) {
-    actionsDiv.innerHTML = `<button onclick="openProfileSettings()" class="kf-btn kf-btn-white px-5 py-2.5 text-lg">PROFİLİ DÜZENLE</button>`;
+    actionsDiv.innerHTML = `
+      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn px-4 py-2.5 text-base bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white hover:brightness-110 shadow-[0_0_20px_rgba(217,70,239,0.45)]">✨ 2026 WRAPPED</button>
+      <button onclick="openProfileSettings()" class="kf-btn kf-btn-white px-5 py-2.5 text-lg">PROFİLİ DÜZENLE</button>
+    `;
   } else if (myUser) {
     const isFollowing = !!(data.followers && data.followers[mySafeNick]);
     actionsDiv.innerHTML = `
-      <button onclick="toggleFollow()" class="kf-btn ${isFollowing ? 'kf-btn-ghost' : 'kf-btn-primary'} px-5 py-2.5 text-lg">
+      <button onclick="toggleFollow()" class="kf-btn ${isFollowing ? 'kf-btn-ghost' : 'kf-btn-primary'} px-4 py-2.5 text-base">
         ${isFollowing ? '✓ TAKİP EDİLİYOR' : '+ TAKİP ET'}
       </button>
-      <button onclick="giveProfileSuku()" class="kf-btn kf-btn-outline-accent px-5 py-2.5 text-lg">ŞUKULA</button>
+      <button onclick="giveProfileSuku()" class="kf-btn kf-btn-outline-accent px-4 py-2.5 text-base">ŞUKULA</button>
+      <button onclick="openTipModal('${escapeAttr(targetNick)}')" class="kf-btn px-3.5 py-2.5 text-sm bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-black border border-amber-400/50">⚡ BAHŞİŞ</button>
+      <button onclick="openGiftCosmeticModal('${escapeAttr(targetNick)}')" class="kf-btn px-3.5 py-2.5 text-sm bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/50">🎁 HEDİYE</button>
+      <button onclick="openWrapped2026Modal('${escapeAttr(targetNick)}')" class="kf-btn kf-btn-ghost px-3.5 py-2.5 text-sm !border-purple-400/45 text-purple-200">✨ 2026</button>
     `;
   } else {
     actionsDiv.innerHTML = `<a href="index.html" class="kf-btn kf-btn-primary px-5 py-2.5 text-lg">GİRİŞ YAP</a>`;
@@ -899,7 +909,7 @@ function attachWallListener(safeNick) {
               ${canDelete ? `<button onclick="deleteWallPost('${escapeAttr(msg.key)}')" class="text-zinc-500 hover:text-red-500 font-mono text-xs" title="Sil">✕</button>` : ''}
             </div>
           </div>
-          <p class="text-sm text-zinc-200 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(msg.mesaj || '')}</p>
+          <p class="text-sm text-zinc-200 whitespace-pre-wrap break-words leading-relaxed">${formatSpoilerText(msg.mesaj || '')}</p>
         </div>`;
     });
   });

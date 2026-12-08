@@ -57,7 +57,9 @@ function getCurrentUser() {
 
 function isAdminUser(nick) {
   if (!nick) return false;
-  return adminler.includes(String(nick).toLowerCase());
+  const low = String(nick).trim().toLowerCase();
+  const safe = toSafeNick(nick);
+  return adminler.includes(low) || adminler.includes(safe);
 }
 
 function escapeHtml(str) {
@@ -95,6 +97,16 @@ async function tmdb(path, params = {}) {
   const r = await fetch(`${BASE_URL}${path}?${q}`);
   if (!r.ok) throw new Error(`TMDB ${r.status}`);
   return r.json();
+}
+
+/* ==========================================================================
+   SPOILER PERDESİ FORMATTER (||spoiler metni|| — XSS-SAFE)
+   ========================================================================== */
+
+function formatSpoilerText(rawText) {
+  if (!rawText) return '';
+  const escaped = escapeHtml(rawText);
+  return escaped.replace(/\|\|([^|\n]+?)\|\|/g, '<span class="kf-spoiler" onclick="event.stopPropagation(); this.classList.toggle(\'revealed\'); if(typeof playSfx===\'function\') playSfx(\'tick\', 0.3);" title="Spoiler\'ı görmek için tıkla">$1</span>');
 }
 
 /* ==========================================================================
@@ -6208,12 +6220,13 @@ function evaluateAndUnlockAchievements(userData, nick = null, silent = false) {
   if (!user || !userData) return [];
   const safeNick = toSafeNick(user);
   const existing = userData.achievements || {};
+  const revoked = userData.revokedAchievements || {};
   const ctx = buildAchievementContext(userData, user);
   const newlyUnlocked = [];
   const updates = {};
 
   for (const ach of ACHIEVEMENTS_CATALOG) {
-    if (!existing[ach.id] && ach.check(ctx)) {
+    if (!existing[ach.id] && !revoked[ach.id] && !ach.adminOnly && ach.check(ctx)) {
       newlyUnlocked.push(ach);
       updates[`achievements/${ach.id}`] = { unlockedAt: Date.now() };
     }

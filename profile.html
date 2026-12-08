@@ -32,8 +32,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026w10" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w10" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -198,6 +198,14 @@
           </div>
           <p id="up-compat-verdict" class="font-mono text-[11px] text-zinc-300 mb-3"></p>
           <div id="up-compat-shared" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="kf-surface p-5 border-fuchsia-500/20">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="section-title !text-xl">KİŞİSEL <span>SEÇKİLER</span></h3>
+            <button id="up-new-list-btn" type="button" onclick="openCreateListModal()" class="hidden font-mono text-[10px] px-2.5 py-1 rounded bg-fuchsia-600/30 hover:bg-fuchsia-600 border border-fuchsia-400/50 text-fuchsia-100">+ OLUŞTUR</button>
+          </div>
+          <div id="up-curated-lists" class="space-y-2"></div>
         </div>
 
         <div class="kf-surface p-5">
@@ -378,7 +386,9 @@
     </div>
   </div>
 
-  <script src="js/core.js"></script>
-  <script src="js/profile.js"></script>
+  <script src="js/core.js?v=2026w10"></script>
+  <script src="js/profile.js?v=2026w10"></script>
+  <script src="js/wrapped.js?v=2026w10"></script>
+  <script src="js/features.js?v=2026w10"></script>
 </body>
 </html>

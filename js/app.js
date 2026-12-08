@@ -2269,15 +2269,24 @@ function loadMovieReviews(movieId) {
               ${delBtn}
             </div>
           </div>
-          <p class="text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(rev.text)}</p>
+          <p class="text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap break-words">${formatSpoilerText(rev.text)}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-white/5">
-            <p class="text-[10px] text-zinc-500 font-mono">${date}</p>
-            <button type="button" onclick="toggleReviewVote('${movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors ${
-              votedByMe
-                ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200 font-bold'
-                : 'bg-white/[0.03] border-white/15 text-zinc-300 hover:border-purple-400/60 hover:text-white'
-            }">👍 ŞUKU ${voters.length > 0 ? `[${voters.length}]` : '(+75)'}</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-[10px] text-zinc-500 font-mono">${date}</p>
+              <button type="button" onclick="toggleReviewRepliesBox('${movieId}', '${escapeAttr(rev._key)}')" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.04] hover:bg-purple-600/25 border border-white/10 hover:border-purple-400/50 text-zinc-300 transition-colors">💬 YORUMLAR (${rev.replies ? Object.keys(rev.replies).length : 0})</button>
+              <button type="button" onclick="toggleReviewQuickReact('${movieId}', '${escapeAttr(rev._key)}', 'agree')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${mySafe && rev.reactions && rev.reactions.agree && rev.reactions.agree[mySafe] ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}">🔥 ${rev.reactions && rev.reactions.agree ? Object.keys(rev.reactions.agree).length : 0}</button>
+              <button type="button" onclick="toggleReviewQuickReact('${movieId}', '${escapeAttr(rev._key)}', 'hotTake')" class="font-mono text-[10px] px-2 py-0.5 rounded border transition-colors ${mySafe && rev.reactions && rev.reactions.hotTake && rev.reactions.hotTake[mySafe] ? 'bg-rose-500/20 border-rose-400/60 text-rose-200' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white'}">🤡 ${rev.reactions && rev.reactions.hotTake ? Object.keys(rev.reactions.hotTake).length : 0}</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${mySafe && rev.authorSafe !== mySafe ? `<button type="button" onclick="openTipModal('${escapeAttr(rev.author)}')" class="font-mono text-[10px] px-2 py-1 rounded border bg-amber-500/10 border-amber-400/40 text-amber-300 hover:bg-amber-500 hover:text-black transition-colors" title="Yazara Karma bahşişi at">⚡ BAHŞİŞ</button>` : ''}
+              <button type="button" onclick="toggleReviewVote('${movieId}', '${escapeAttr(rev._key)}', '${escapeAttr(rev.author)}', '${escapeAttr(rev.authorSafe)}')" class="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors ${
+                votedByMe
+                  ? 'bg-purple-600/30 border-purple-400 text-fuchsia-200 font-bold'
+                  : 'bg-white/[0.03] border-white/15 text-zinc-300 hover:border-purple-400/60 hover:text-white'
+              }">👍 ŞUKU ${voters.length > 0 ? `[${voters.length}]` : '(+75)'}</button>
+            </div>
           </div>
+          <div id="rev-replies-${movieId}-${escapeAttr(rev._key)}" class="hidden mt-3 pt-3 border-t border-white/10 space-y-2"></div>
         </div>
       `;
       listDiv.appendChild(card);
@@ -2601,7 +2610,7 @@ function listenChat() {
                 ${canDelete ? `<button onclick="deleteChatMessage('${escapeAttr(msg._key)}')" class="text-zinc-500 hover:text-red-500 text-xs font-mono">✕</button>` : ''}
               </div>
             </div>
-            <p class="text-sm text-zinc-100 break-words leading-snug">${escapeHtml(msg.text || '')}</p>
+            <p class="text-sm text-zinc-100 break-words leading-snug">${formatSpoilerText(msg.text || '')}</p>
             <div class="mt-2 flex items-center justify-end gap-2">
               <button onclick="likeChatMessage('${escapeAttr(msg._key)}')" class="text-[10px] font-mono px-2 py-0.5 rounded border border-white/15 hover:border-purple-400/70 transition-colors ${likeCount > 0 ? 'text-fuchsia-300' : 'text-zinc-400 opacity-0 group-hover:opacity-100'}">ŞUKU ${likeCount > 0 ? `[${likeCount}]` : ''}</button>
             </div>
@@ -3313,11 +3322,19 @@ function renderMarketItems(tab) {
         actionBtn = `<button disabled class="kf-btn kf-btn-ghost w-full py-2.5 text-xs font-mono tracking-wider !border-amber-600/35 !text-amber-300/80">🔒 ${escapeHtml(item.exclusiveRankLabel)} · SATIN ALINAMAZ</button>`;
       }
     } else if (owned) {
-      actionBtn = isActive
-        ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent w-full py-2.5 text-lg">SÖK</button>`
-        : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn w-full py-2.5 text-lg bg-purple-600 text-white hover:bg-purple-500">KUŞAN</button>`;
+      actionBtn = `
+        <div class="flex gap-1.5">
+          ${isActive
+            ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent flex-1 py-2.5 text-lg">SÖK</button>`
+            : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-lg bg-purple-600 text-white hover:bg-purple-500">KUŞAN</button>`}
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-base !border-fuchsia-500/40 hover:!border-fuchsia-300">🎁</button>
+        </div>`;
     } else {
-      actionBtn = `<button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn ${canAfford ? 'kf-btn-white' : 'kf-btn-ghost'} w-full py-2.5 text-lg">⚡ ${item.price.toLocaleString('tr-TR')} KARMA</button>`;
+      actionBtn = `
+        <div class="flex gap-1.5">
+          <button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn ${canAfford ? 'kf-btn-white' : 'kf-btn-ghost'} flex-1 py-2.5 text-lg">⚡ ${item.price.toLocaleString('tr-TR')} KARMA</button>
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-base !border-fuchsia-500/40 hover:!border-fuchsia-300">🎁</button>
+        </div>`;
     }
 
     let badge = '';
@@ -4775,29 +4792,84 @@ function listenAnnouncements() {
   });
 }
 
-/* Admin Panel (Fixed HTML & Click-to-Select Target) */
+/* Admin Panel — Exact Key Resolution + Live Trophy Strip + Fixed VIP/Trophy Revoke */
+async function _adminResolveUserKey(rawNick) {
+  const trimmed = String(rawNick || '').trim();
+  if (!trimmed) return null;
+  const inp = document.getElementById('admin-target-nick');
+  const cachedKey = inp && inp.dataset ? inp.dataset.exactKey : '';
+  const cachedLabel = inp && inp.dataset ? inp.dataset.exactLabel : '';
+  if (cachedKey && cachedLabel === trimmed) {
+    const s = await database.ref('kullanicilar/' + cachedKey).once('value');
+    if (s.exists()) return { key: cachedKey, data: s.val() || {} };
+  }
+  const safe = toSafeNick(trimmed);
+  const direct = await database.ref('kullanicilar/' + safe).once('value');
+  if (direct.exists()) return { key: safe, data: direct.val() || {} };
+  // Fallback case-insensitive & punctuation-normalized scan (handles legacy uppercase keys!)
+  const allSnap = await database.ref('kullanicilar').once('value');
+  if (allSnap.exists()) {
+    let found = null;
+    allSnap.forEach(c => {
+      if (found) return;
+      const k = c.key;
+      if (k === trimmed || k.toLowerCase() === trimmed.toLowerCase() || toSafeNick(k) === safe || toSafeNick(k.replace(/_/g, '.')) === safe) {
+        found = { key: k, data: c.val() || {} };
+      }
+    });
+    if (found) return found;
+  }
+  return null;
+}
+
+window._adminSelectTarget = function(exactKey, displayNick) {
+  const detay = document.getElementById('admin-detay-' + exactKey);
+  if (detay) detay.classList.toggle('hidden');
+  const inp = document.getElementById('admin-target-nick');
+  if (inp) {
+    inp.value = displayNick;
+    inp.dataset.exactKey = exactKey;
+    inp.dataset.exactLabel = displayNick;
+  }
+};
+
 function openAdminPanel() {
   database.ref('kullanicilar').once('value').then(snap => {
     let html = '';
     snap.forEach(child => {
       const u = child.val() || {};
-      const nick = child.key.replace(/_/g, '.');
+      const exactKey = child.key;
+      const nick = exactKey.replace(/_/g, '.');
       const date = u.sonGiris ? new Date(u.sonGiris).toLocaleString('tr-TR') : 'Bilinmiyor';
-      const vipBadge = getVipStatus(u, nick).isVip ? '<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200">💎 VIP</span>' : '';
-      const achCount = Object.keys(u.achievements || {}).length;
+      const vipSt = getVipStatus(u, nick);
+      const vipBadge = vipSt.isVip
+        ? `<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200">💎 VIP ${vipSt.allThreeDone ? '(3/3)' : '(ADMİN)'}</span>`
+        : (u.vipRevoked ? '<span class="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-950/60 border border-red-500/40 text-red-300">VIP İPTAL</span>' : '');
+      const achIds = Object.keys(u.achievements || {});
+      const achCount = achIds.length;
+      const unlockedPills = achIds.length
+        ? achIds.map(aid => {
+            const cat = (typeof ACHIEVEMENTS_CATALOG !== 'undefined') ? ACHIEVEMENTS_CATALOG.find(a => a.id === aid) : null;
+            const lbl = cat ? `${cat.icon} ${cat.name}` : aid;
+            return `<button type="button" onclick="event.stopPropagation(); adminQuickRevokeAchievement('${escapeAttr(exactKey)}', '${escapeAttr(aid)}', '${escapeAttr(nick)}')" title="Tıkla: Bu başarımı kullanıcıdan anında al" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/60 border border-purple-500/35 hover:border-red-400 hover:bg-red-950/50 text-[10px] text-purple-200 hover:text-red-200 transition-colors">${escapeHtml(lbl)} <span class="text-red-400 font-bold">✕</span></button>`;
+          }).join('')
+        : '<span class="text-zinc-500">Açık başarım yok.</span>';
       html += `
         <div class="kf-surface p-3.5">
-          <div class="flex justify-between items-center cursor-pointer" onclick="document.getElementById('admin-detay-${escapeAttr(child.key)}').classList.toggle('hidden'); document.getElementById('admin-target-nick').value='${escapeAttr(nick)}';">
-            <span class="font-display text-xl text-white tracking-wider">${escapeHtml(nick)} ▾${vipBadge}</span>
-            <span class="font-mono text-xs text-amber-400 font-bold">🏆 ${achCount} · ⚡ ${formatKarma(u.karma, u.infiniteKarma)}</span>
+          <div class="flex justify-between items-center cursor-pointer gap-2" onclick="_adminSelectTarget('${escapeAttr(exactKey)}', '${escapeAttr(nick)}')">
+            <span class="font-display text-xl text-white tracking-wider truncate">${escapeHtml(nick)} ▾${vipBadge}</span>
+            <span class="font-mono text-xs text-amber-400 font-bold shrink-0">🏆 ${achCount} · ⚡ ${formatKarma(u.karma, u.infiniteKarma)}</span>
           </div>
           <p class="font-mono text-[10px] text-zinc-500 mt-1">Son giriş: ${date}</p>
-          <div id="admin-detay-${escapeAttr(child.key)}" class="hidden mt-3 pt-3 border-t border-white/10 space-y-1 text-xs font-mono text-zinc-400">
-            <p><span class="text-red-400">ŞİFRE:</span> ${escapeHtml(u.sifre || 'Yok')}</p>
-            <p><span class="text-red-400">REF:</span> ${escapeHtml(u.refKodu || 'Yok')}</p>
+          <div id="admin-detay-${escapeAttr(exactKey)}" class="hidden mt-3 pt-3 border-t border-white/10 space-y-1.5 text-xs font-mono text-zinc-400">
+            <p><span class="text-red-400">ANAHTAR:</span> ${escapeHtml(exactKey)} · <span class="text-red-400">ŞİFRE:</span> ${escapeHtml(u.sifre || 'Yok')}</p>
+            <p><span class="text-red-400">REF:</span> ${escapeHtml(u.refKodu || 'Yok')} · <span class="text-red-400">YOL:</span> ${escapeHtml(u.yol || 'Seçilmemiş')}</p>
             <p><span class="text-red-400">IP:</span> ${escapeHtml(u.ip || 'Bilinmiyor')}</p>
-            <p><span class="text-red-400">YOL:</span> ${escapeHtml(u.yol || 'Seçilmemiş')}</p>
             <p class="truncate"><span class="text-red-400">CİHAZ:</span> ${escapeHtml(u.cihaz || 'Bilinmiyor')}</p>
+            <div class="pt-2 border-t border-white/10">
+              <p class="text-[10px] text-purple-300 mb-1.5">AÇIK BAŞARIMLAR (Kaldırmak için üstüne tıkla):</p>
+              <div class="flex flex-wrap gap-1">${unlockedPills}</div>
+            </div>
             <button onclick="openProfilePage('${escapeAttr(nick)}')" class="mt-2 font-mono text-[10px] text-sky-400 hover:underline">→ Profilini Aç</button>
           </div>
         </div>
@@ -4870,23 +4942,21 @@ function adminSetInfiniteKarma() {
   });
 }
 
-window.adminToggleVipGrant = function(grant) {
+window.adminToggleVipGrant = async function(grant) {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   const nick = document.getElementById('admin-target-nick').value.trim();
-  if (!nick) { showToast('Önce hedef kod adını seç.'); return; }
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    const u = snap.val() || {};
-    const curVip = getVipStatus(u, nick);
-    const payload = grant
-      ? { vipGranted: true, vipRevoked: null }
-      : { vipGranted: false, vipRevoked: curVip.allThreeDone ? true : null };
-    database.ref('kullanicilar/' + safeNick).update(payload).then(() => {
-      showToast(grant ? `💎 ${nick} artık KADAVRA VIP!` : `${nick} VIP statüsü kaldırıldı.`, true);
-      if (grant) sendNotification(nick, 'like', '<strong>İstihbarat Merkezi</strong> sana 💎 <strong>KADAVRA VIP</strong> statüsü tanımladı!');
-      openAdminPanel();
-    });
-  });
+  if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast(`"${nick}" kullanıcısı bulunamadı.`, true); return; }
+  const u = target.data || {};
+  const curVip = getVipStatus(u, nick);
+  const payload = grant
+    ? { vipGranted: true, vipRevoked: null }
+    : { vipGranted: false, vipRevoked: curVip.allThreeDone ? true : null };
+  await database.ref('kullanicilar/' + target.key).update(payload);
+  showToast(grant ? `💎 ${nick} artık KADAVRA VIP!` : `✓ ${nick} VIP statüsü kaldırıldı!`, true);
+  if (grant) sendNotification(nick, 'like', '<strong>İstihbarat Merkezi</strong> sana 💎 <strong>KADAVRA VIP</strong> statüsü tanımladı!');
+  openAdminPanel();
 };
 
 function adminSetCustomRole() {
@@ -4911,7 +4981,7 @@ function adminClearCustomRole() {
   openAdminPanel();
 }
 
-window.adminGrantAchievement = function() {
+window.adminGrantAchievement = async function() {
   if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   const nick = document.getElementById('admin-target-nick').value.trim();
   const achId = document.getElementById('admin-ach-select')?.value;
@@ -4919,35 +4989,45 @@ window.adminGrantAchievement = function() {
   if (!achId) { showToast('Verilecek başarımı seç.'); return; }
   const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
   if (!ach) return;
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    database.ref(`kullanicilar/${safeNick}/achievements/${achId}`).set({
-      unlockedAt: Date.now(),
-      grantedByAdmin: true
-    }).then(() => {
-      sendNotification(nick, 'like', `<strong>İstihbarat Merkezi</strong> sana <strong>${ach.icon} ${escapeHtml(ach.name)}</strong> başarımını takdim etti!`);
-      showToast(`🏆 "${ach.name}" başarımı ${nick} dosyasına verildi!`, true);
-      openAdminPanel();
-    });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast(`"${nick}" kullanıcısı bulunamadı.`, true); return; }
+  await database.ref(`kullanicilar/${target.key}`).update({
+    [`achievements/${achId}`]: { unlockedAt: Date.now(), grantedByAdmin: true },
+    [`revokedAchievements/${achId}`]: null
   });
+  sendNotification(nick, 'like', `<strong>İstihbarat Merkezi</strong> sana <strong>${ach.icon} ${escapeHtml(ach.name)}</strong> başarımını takdim etti!`);
+  showToast(`🏆 "${ach.name}" başarımı ${nick} dosyasına verildi!`, true);
+  openAdminPanel();
 };
 
-window.adminRevokeAchievement = function() {
+window.adminRevokeAchievement = async function() {
   if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   const nick = document.getElementById('admin-target-nick').value.trim();
   const achId = document.getElementById('admin-ach-select')?.value;
   if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
   if (!achId) return;
   const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    database.ref(`kullanicilar/${safeNick}/achievements/${achId}`).remove().then(() => {
-      showToast(`"${ach ? ach.name : achId}" başarımı ${nick} dosyasından alındı.`);
-      openAdminPanel();
-    });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast(`"${nick}" kullanıcısı bulunamadı.`, true); return; }
+  // Hem başarımı sil hem revokedAchievements içine yaz ki sayfayı yenileyince otomatik geri açılmasın!
+  await database.ref(`kullanicilar/${target.key}`).update({
+    [`achievements/${achId}`]: null,
+    [`revokedAchievements/${achId}`]: true
   });
+  showToast(`✓ "${ach ? ach.name : achId}" başarımı ${nick} dosyasından kalıcı olarak alındı!`, true);
+  openAdminPanel();
+};
+
+window.adminQuickRevokeAchievement = async function(exactKey, achId, nick) {
+  if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
+  const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
+  if (!confirm(`"${nick}" kullanıcısından "${ach ? ach.name : achId}" başarımı alınsın mı?`)) return;
+  await database.ref(`kullanicilar/${exactKey}`).update({
+    [`achievements/${achId}`]: null,
+    [`revokedAchievements/${achId}`]: true
+  });
+  showToast(`✓ "${ach ? ach.name : achId}" başarımı ${nick} dosyasından alındı!`, true);
+  openAdminPanel();
 };
 
 window.adminGrantFounderToAll = function() {
@@ -4960,6 +5040,7 @@ window.adminGrantFounderToAll = function() {
     const now = Date.now();
     snap.forEach(c => {
       updates[`${c.key}/achievements/ach_season1`] = { unlockedAt: now, grantedByAdmin: true };
+      updates[`${c.key}/revokedAchievements/ach_season1`] = null;
       count++;
     });
     database.ref('kullanicilar').update(updates).then(() => {
@@ -4969,25 +5050,23 @@ window.adminGrantFounderToAll = function() {
   });
 };
 
-window.adminResetUserAchievements = function() {
+window.adminResetUserAchievements = async function() {
   if (!isAdminUser(getCurrentUser())) { showToast('SADECE ADMİNLER ERİŞEBİLİR.', true); return; }
   const nick = document.getElementById('admin-target-nick').value.trim();
   if (!nick) { showToast('Önce soldan hedef kod adını seç.'); return; }
   if (!confirm(`"${nick}" kullanıcısının TÜM başarımları, kupa eşiği ödül kayıtları, istatistik sayaçları ve seans oy sayacı sıfırlanacak. Emin misin?`)) return;
-  const safeNick = toSafeNick(nick);
-  database.ref('kullanicilar/' + safeNick).once('value').then(snap => {
-    if (!snap.exists()) { showToast('Kullanıcı bulunamadı.'); return; }
-    database.ref('kullanicilar/' + safeNick).update({
-      achievements: null,
-      milestoneClaims: null,
-      stats: null,
-      votedMovieRounds: null
-    }).then(() => {
-      if (safeNick === toSafeNick(getCurrentUser())) _initialAchSynced = true;
-      showToast(`🏆 ${nick} başarımları ve sayaçları sıfırlandı!`, true);
-      openAdminPanel();
-    });
+  const target = await _adminResolveUserKey(nick);
+  if (!target) { showToast(`"${nick}" kullanıcısı bulunamadı.`, true); return; }
+  await database.ref('kullanicilar/' + target.key).update({
+    achievements: null,
+    revokedAchievements: null,
+    milestoneClaims: null,
+    stats: null,
+    votedMovieRounds: null
   });
+  if (target.key === toSafeNick(getCurrentUser())) _initialAchSynced = true;
+  showToast(`🏆 ${nick} başarımları ve sayaçları sıfırlandı!`, true);
+  openAdminPanel();
 };
 
 window.adminResetAllAchievements = function() {
@@ -4999,6 +5078,7 @@ window.adminResetAllAchievements = function() {
     const updates = {};
     snap.forEach(c => {
       updates[`${c.key}/achievements`] = null;
+      updates[`${c.key}/revokedAchievements`] = null;
       updates[`${c.key}/milestoneClaims`] = null;
       updates[`${c.key}/stats`] = null;
       updates[`${c.key}/votedMovieRounds`] = null;
@@ -5777,11 +5857,12 @@ window.openAchievementsModal = function() {
     const d = snap.val() || {};
     _liveUserData = d;
     evaluateAndUnlockAchievements(d, user, true);
-    // Re-read slightly merged state so newly unlocked appear immediately
+    // Re-read slightly merged state so newly unlocked appear immediately (respecting admin revokes!)
     const unlockedMap = { ...(d.achievements || {}) };
+    const revokedMap = d.revokedAchievements || {};
     const ctx = buildAchievementContext(d, user);
     ACHIEVEMENTS_CATALOG.forEach(a => {
-      if (!unlockedMap[a.id] && !a.adminOnly && a.check(ctx)) unlockedMap[a.id] = { unlockedAt: Date.now() };
+      if (!unlockedMap[a.id] && !revokedMap[a.id] && !a.adminOnly && a.check(ctx)) unlockedMap[a.id] = { unlockedAt: Date.now() };
     });
     _liveUserData = { ...d, achievements: unlockedMap };
     _activeAchCategory = 'all';
@@ -6526,7 +6607,7 @@ window.enterWatchPartyRoom = function(rawCode) {
                 </span>
                 <span class="font-mono text-[9px] text-zinc-400 shrink-0">${dt}</span>
               </div>
-              <p class="text-xs text-zinc-100 break-words leading-snug">${escapeHtml(msg.text || '')}</p>
+              <p class="text-xs text-zinc-100 break-words leading-snug">${formatSpoilerText(msg.text || '')}</p>
             </div>`);
         } catch (e) {}
       });
