@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w19" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w19" />
+  <link rel="stylesheet" href="css/style.css?v=2026w20" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w20" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -803,14 +803,11 @@
        IFRAME PLAYER EKRANI (SOL ÜSTTE "SİSTEMDEN ÇIK" — KULLANICI REVİZYONU)
        ====================================================================== -->
   <div id="player-overlay" class="hidden flex-col items-center justify-center">
-    <!-- SOL ÜST ÇIKIŞ & SEKME KALKANI ALANI (İframe'i engellemez, her zaman erişilir) -->
-    <div class="player-exit-zone flex items-center gap-2 flex-wrap">
+    <!-- SOL ÜST ÇIKIŞ ALANI (İframe'i engellemez, her zaman rahatça erişilir) -->
+    <div class="player-exit-zone">
       <button onclick="closePlayer()" class="player-exit-btn">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
         <span>SİSTEMDEN ÇIK</span>
-      </button>
-      <button type="button" id="player-shield-btn" onclick="togglePlayerPopupShield()" class="player-exit-btn !border-emerald-500/60 !text-emerald-200 !text-xs sm:!text-sm !font-mono" title="Yeni sekme / popup reklamlarını engeller. Video açılmazsa tek tıkla kapatabilirsin.">
-        🛡️ KALKAN: AÇIK
       </button>
     </div>
 
@@ -1521,7 +1518,6 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <span id="wp-sync-timer" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-purple-950/60 border border-purple-400/40 text-fuchsia-200">00:00:00</span>
-          <button type="button" id="wp-shield-btn" onclick="togglePlayerPopupShield()" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-[11px] !border-emerald-500/50 !text-emerald-300" title="Yeni sekme / popup reklam engelleyici (video açılmazsa tıkla kapat)">🛡️ KALKAN</button>
           <button onclick="wpToggleExtGuide()" id="wp-ext-status-btn" class="kf-btn px-3 py-1.5 text-xs sm:text-sm bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-100 border border-fuchsia-400/55" title="Otomatik iframe senkron eklentisi durumu ve kurulum rehberi">🧩 EKLENTİ KUR</button>
           <button onclick="wpTriggerSyncStart()" id="wp-countdown-btn" class="kf-btn kf-btn-primary px-3 py-1.5 text-xs sm:text-sm" title="Eklentisiz/mobil kullanıcılar için 3-2-1 senkron geri sayım başlatır">▶ 3-2-1</button>
           <button onclick="wpToggleSyncPause()" id="wp-pause-btn" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-xs">⏸ MOLA</button>
@@ -1636,14 +1632,14 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w19"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w19"></script>
-  <script src="js/app.js?v=2026w19"></script>
-  <script src="js/wrapped.js?v=2026w19"></script>
-  <script src="js/features.js?v=2026w19"></script>
-  <script src="js/cinema_studio.js?v=2026w19"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w19"></script>
-  <script src="js/memes_and_qol.js?v=2026w19"></script>
-  <script src="js/veto_and_diary.js?v=2026w19"></script>
+  <script src="js/core.js?v=2026w20"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w20"></script>
+  <script src="js/app.js?v=2026w20"></script>
+  <script src="js/wrapped.js?v=2026w20"></script>
+  <script src="js/features.js?v=2026w20"></script>
+  <script src="js/cinema_studio.js?v=2026w20"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w20"></script>
+  <script src="js/memes_and_qol.js?v=2026w20"></script>
+  <script src="js/veto_and_diary.js?v=2026w20"></script>
 </body>
 </html>

@@ -1616,7 +1616,7 @@ function openPlayer(item, episode) {
     skipPlayerLoader();
   }, 2450);
 
-  // EXACT ORIGINAL IFRAME EMBED URLS (UNTOUCHED) + POPUP / NEW-TAB SHIELD
+  // EXACT ORIGINAL IFRAME EMBED URLS (UNTOUCHED)
   let url = '';
   if (item.media_type === 'tv') {
     const s = episode ? episode.season_number : 1;
@@ -1625,8 +1625,7 @@ function openPlayer(item, episode) {
   } else {
     url = `https://streamimdb.ru/embed/movie?imdb=${imdb}`;
   }
-  _currentSoloEmbedUrl = url;
-  _applyPlayerIframeSrc('player-frame', url);
+  document.getElementById('player-frame').src = url;
 
   const user = getCurrentUser();
   if (user) {
@@ -1683,69 +1682,8 @@ function openPlayer(item, episode) {
   }
 }
 
-let _popupShieldEnabled = localStorage.getItem('kadavra_popup_shield') !== '0';
-let _currentSoloEmbedUrl = '';
-let _currentWpEmbedUrl = '';
-
-function _syncPopupShieldButtons() {
-  const soloBtn = document.getElementById('player-shield-btn');
-  const wpBtn = document.getElementById('wp-shield-btn');
-  if (soloBtn) {
-    soloBtn.textContent = _popupShieldEnabled ? '🛡️ KALKAN: AÇIK' : '⚠️ KALKAN: KAPALI';
-    soloBtn.classList.toggle('!border-emerald-500/60', _popupShieldEnabled);
-    soloBtn.classList.toggle('!text-emerald-200', _popupShieldEnabled);
-    soloBtn.classList.toggle('!border-amber-500/60', !_popupShieldEnabled);
-    soloBtn.classList.toggle('!text-amber-200', !_popupShieldEnabled);
-  }
-  if (wpBtn) {
-    wpBtn.textContent = _popupShieldEnabled ? '🛡️ KALKAN' : '⚠️ KALKAN KAPALI';
-    wpBtn.classList.toggle('!border-emerald-500/50', _popupShieldEnabled);
-    wpBtn.classList.toggle('!text-emerald-300', _popupShieldEnabled);
-    wpBtn.classList.toggle('!border-amber-500/50', !_popupShieldEnabled);
-    wpBtn.classList.toggle('!text-amber-300', !_popupShieldEnabled);
-  }
-}
-
-function _applyPlayerIframeSrc(frameId, url) {
-  const oldFrame = document.getElementById(frameId);
-  if (!oldFrame) return;
-  const newFrame = document.createElement('iframe');
-  newFrame.id = oldFrame.id;
-  newFrame.className = oldFrame.className;
-  newFrame.setAttribute('allowfullscreen', '');
-  newFrame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
-  newFrame.setAttribute('referrerpolicy', 'origin');
-  if (_popupShieldEnabled && url) {
-    newFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
-  }
-  newFrame.src = url || '';
-  if (oldFrame.parentNode) oldFrame.parentNode.replaceChild(newFrame, oldFrame);
-  _syncPopupShieldButtons();
-}
-
-window.togglePlayerPopupShield = function() {
-  _popupShieldEnabled = !_popupShieldEnabled;
-  localStorage.setItem('kadavra_popup_shield', _popupShieldEnabled ? '1' : '0');
-  _syncPopupShieldButtons();
-  const soloOpen = !document.getElementById('player-overlay')?.classList.contains('hidden');
-  const wpOpen = !document.getElementById('watch-party-overlay')?.classList.contains('hidden');
-  if (soloOpen && _currentSoloEmbedUrl) {
-    _applyPlayerIframeSrc('player-frame', _currentSoloEmbedUrl);
-  }
-  if (wpOpen && _currentWpEmbedUrl) {
-    _applyPlayerIframeSrc('wp-player-frame', _currentWpEmbedUrl);
-  }
-  showToast(
-    _popupShieldEnabled
-      ? '🛡️ Sekme Kalkanı AÇILDI — yeni sekme reklamları engellendi!'
-      : '⚠️ Sekme Kalkanı KAPATILDI — video açılmıyorsa bu modda dene.',
-    true
-  );
-};
-
 function closePlayer() {
   _isDemoFilmIntro = false;
-  _currentSoloEmbedUrl = '';
   const overlay = document.getElementById('player-overlay');
   if (!overlay) return;
   overlay.classList.add('hidden');
@@ -6784,14 +6722,13 @@ window.enterWatchPartyRoom = function(rawCode) {
     if (titleEl) titleEl.textContent = (room.title || 'SEANS ODASI') + epTag;
     if (codeEl) codeEl.textContent = code;
 
-    // Load EXACT untouched streamimdb.ru embed URL (+ popup shield)
+    // Load EXACT untouched streamimdb.ru embed URL
     const frame = document.getElementById('wp-player-frame');
     if (frame) {
       const embedUrl = room.media_type === 'tv'
         ? `https://streamimdb.ru/embed/tv?imdb=${room.imdb_id}&season=${room.season || 1}&episode=${room.episode || 1}`
         : `https://streamimdb.ru/embed/movie?imdb=${room.imdb_id}`;
-      _currentWpEmbedUrl = embedUrl;
-      _applyPlayerIframeSrc('wp-player-frame', embedUrl);
+      frame.src = embedUrl;
     }
 
     // Track achievement stat & midnight watch
@@ -7203,7 +7140,6 @@ window.leaveWatchParty = function(silent = false) {
     overlay.classList.remove('flex');
   }
   const frame = document.getElementById('wp-player-frame');
-  _currentWpEmbedUrl = '';
   if (frame) frame.src = '';
   document.getElementById('wp-countdown-banner')?.classList.add('hidden');
   document.body.style.overflow = '';
