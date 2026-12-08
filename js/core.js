@@ -89,7 +89,7 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w18`;
 }
 
 async function tmdb(path, params = {}) {
@@ -6298,27 +6298,27 @@ const ACHIEVEMENTS_CATALOG = [
   { id: 'ach_easter', cat: 'sadakat', tier: 'legendary', icon: '🥚', name: 'Gizli Protokol Avcısı', desc: 'Sitedeki gizli Easter Egg\'lerden birini keşfet.', check: c => c.stats.easterEggs >= 1 },
   { id: 'ach_season1', cat: 'sadakat', tier: 'mythic', icon: '🏛️', name: 'Sezon 1 Kurucu Mirası', desc: 'Kadavraflix Sezon 1 kurucu üyelerine özel kalıcı miras kupası (Admin tarafından verilir).', adminOnly: true, check: () => false },
 
-  // 🕵️ 20 GİZLİ BAŞARIM (KİLİTLİYKEN ??? + GİZEMLİ İPUCU GÖSTERİR!)
-  { id: 'sec_enclave', cat: 'gizli', tier: 'epic', secret: true, icon: '🦅', name: 'Enclave Frekansı 104.5', desc: 'Arama kutusundan Enclave gizli yayınını yakaladın.', hint: 'Çorak topraklarda 104.5 frekansından yayın yapan o eski hükümeti ara...', check: () => false },
-  { id: 'sec_wou', cat: 'gizli', tier: 'legendary', secret: true, icon: '🎩', name: 'Felaketin Akışı', desc: 'Arama kutusunda Wonder of U felaketini uyandırdın.', hint: 'Arkasından baktığında felaketi üzerine çeken o Stand\'ın adını fısılda...', check: () => false },
-  { id: 'sec_fightclub', cat: 'gizli', tier: 'rare', secret: true, icon: '🧼', name: 'İlk Kural İhlali', desc: 'Kadavraflix hakkında konuşmama kuralını arama kutusunda bozdun.', hint: 'Hakkında asla konuşulmaması gereken kulübün adını arama kutusuna yaz...', check: () => false },
-  { id: 'sec_matrix', cat: 'gizli', tier: 'epic', secret: true, icon: '💊', name: 'Kırmızı Hap', desc: 'Matrix simülasyonundan uyanıp tavşan deliğine indin.', hint: 'Gerçeği görmek için arama kutusunda meşhur kırmızı hapı ya da simülasyonu ara...', check: () => false },
-  { id: 'sec_order66', cat: 'gizli', tier: 'epic', secret: true, icon: '⚔️', name: 'Emir 66', desc: 'Coruscant hologramından gizli 66 numaralı emri verdin.', hint: 'Galaktik Cumhuriyet\'te Jedi\'ların sonunu getiren numaralı emri arama kutusuna yaz...', check: () => false },
-  { id: 'sec_hellothere', cat: 'gizli', tier: 'rare', secret: true, icon: '🌌', name: 'General Kenobi!', desc: 'Yüksek zemin protokolünü iki kelimelik selamla tetikledin.', hint: 'Yukarıdan atlayıp centilmence o iki kelimelik İngilizce selamı ver...', check: () => false },
-  { id: 'sec_barrelroll', cat: 'gizli', tier: 'rare', secret: true, icon: '🌀', name: 'Do A Barrel Roll!', desc: 'Tüm Kadavraflix ekranına 360 derece takla attırdın.', hint: 'Klasik arama hilesini unutmayanlara: ekranı 360° döndüren o meşhur komutu yaz...', check: () => false },
-  { id: 'sec_scorsese', cat: 'gizli', tier: 'epic', secret: true, icon: '🙌', name: 'Hakiki Sinema', desc: 'Arama kutusunda Martin Scorsese onaylı 35mm mührünü açtın.', hint: 'İki elini havaya kaldıran efsane yönetmenin ya da iki kelimelik o memenin adını ara...', check: () => false },
-  { id: 'sec_heisenberg', cat: 'gizli', tier: 'epic', secret: true, icon: '🧪', name: 'Adımı Söyle', desc: '%99.1 saflıktaki Albuquerque sırrını arama kutusunda çözdün.', hint: 'Çölde adını söylemeni isteyen kimyagerin meydan okumasını ya da lakabını yaz...', check: () => false },
-  { id: 'sec_konami', cat: 'gizli', tier: 'mythic', secret: true, icon: '🕹️', name: 'Konami Efsanesi', desc: '1986\'dan kalma ↑↑↓↓←→←→BA şifresini klavyede kusursuz tuşladın!', hint: '1986\'dan kalma efsanevi on tuşluk oyun hilesini klavyede tuşla...', check: () => false },
-  { id: 'sec_press_f', cat: 'gizli', tier: 'rare', secret: true, icon: '🫡', name: 'Saygı Duruşu [F]', desc: 'Kadavra Mezarlığı\'nda fişi çekilen bir ruh için F bıraktın.', hint: 'Karanlık mezarlıkta bir taşın başında o malum harfe bas...', check: () => false },
-  { id: 'sec_candle', cat: 'gizli', tier: 'common', secret: true, icon: '🕯️', name: 'Mezarlık Bekçisi', desc: 'Yeraltı Mezarlığı\'nda bir taşın başına mum yaktın.', hint: 'Mezarlıkta unutulmuş bir ruhun taşına titrek bir ışık yak...', check: () => false },
-  { id: 'sec_wasted', cat: 'gizli', tier: 'epic', secret: true, icon: '💀', name: 'WASTED / YOU DIED', desc: 'Mojave masalarında kırmızı ekranla yüzleştin.', hint: 'Mojave\'de şansını fazla zorla ve ağır çekim kırmızı sonla tanış...', check: () => false },
-  { id: 'sec_absolute_5', cat: 'gizli', tier: 'rare', secret: true, icon: '🎞️', name: 'Başyapıt Mührü (5★)', desc: 'Bir yapıma eksiksiz 5 yıldız verip Absolute Cinema damgasını patlattın.', hint: 'Bir filme ya da diziye tam 5 yıldız vererek başyapıt ilan et...', check: () => false },
-  { id: 'sec_weide_1', cat: 'gizli', tier: 'rare', secret: true, icon: '🎺', name: 'Robert B. Weide', desc: 'Bir yapıma acımadan 1 yıldız basıp jenerik müziğini çaldırdın.', hint: 'Bir yapıma en düşük notu verip o meşhur komedi jeneriğini tetikle...', check: () => false },
-  { id: 'sec_cmd_palette', cat: 'gizli', tier: 'common', secret: true, icon: '⌨️', name: 'Terminal Korsanı', desc: 'Ctrl+K hızlı komut çubuğunu kullanarak arayüze hükmettin.', hint: 'Farenin pabucunu dama atan iki tuşluk hızlı komut kısayolunu kullan...', check: () => false },
-  { id: 'sec_chat_sticker', cat: 'gizli', tier: 'common', secret: true, icon: '🎭', name: 'Meme Efendisi', desc: 'Kulüp sohbetine ilk sinema meme sticker\'ını bıraktın.', hint: 'Kulüp sohbetinde eğik çizgiyle başlayan gizli bir sinema tepkisi yolla...', check: () => false },
-  { id: 'sec_spoiler_ninja', cat: 'gizli', tier: 'common', secret: true, icon: '🕵️', name: 'Spoiler Ninjası', desc: 'Kulüp sohbetinde ilk kez ||spoiler perdesi|| kullandın.', hint: 'Sohbette sözlerini iki dikey çizginin arkasına gizle...', check: () => false },
-  { id: 'sec_3am_demon', cat: 'gizli', tier: 'legendary', secret: true, icon: '🩸', name: '03:00 Şeytan Saati', desc: 'Gece 03:00–03:59 arasında yeraltına sızdın.', hint: 'Şeytan saatinde, gece üç ile dört arasında mekana adım at...', check: () => false },
-  { id: 'sec_logo_spam', cat: 'gizli', tier: 'epic', secret: true, icon: '👁️', name: 'Kadavra\'nın Nabzı', desc: 'Sol üstteki K amblemine arka arkaya 7 kez basıp nabzını uyandırdın.', hint: 'Sol üstteki K ambleminin sabrını arka arkaya yedi kez zorla...', check: () => false }
+  // 🕵️ 20 GİZLİ BAŞARIM (KİLİTLİYKEN ??? + İNCE RİDDLE GÖSTERİR; BAŞKASININ PROFİLİNDE TAMAMEN GİZLİ!)
+  { id: 'sec_enclave', cat: 'gizli', tier: 'epic', secret: true, icon: '🦅', name: 'Enclave Frekansı 104.5', desc: 'Arama kutusundan Enclave gizli yayınını yakaladın.', hint: 'Çorak topraklardan gelen eski bir radyo frekansı...', check: () => false },
+  { id: 'sec_wou', cat: 'gizli', tier: 'legendary', secret: true, icon: '🎩', name: 'Felaketin Akışı', desc: 'Arama kutusunda Wonder of U felaketini uyandırdın.', hint: 'Arkasından bakma, takip etme; felaket yaklaşır...', check: () => false },
+  { id: 'sec_fightclub', cat: 'gizli', tier: 'rare', secret: true, icon: '🧼', name: 'İlk Kural İhlali', desc: 'Kadavraflix hakkında konuşmama kuralını arama kutusunda bozdun.', hint: 'Birinci kuralı bozmanın bir bedeli var...', check: () => false },
+  { id: 'sec_matrix', cat: 'gizli', tier: 'epic', secret: true, icon: '💊', name: 'Kırmızı Hap', desc: 'Matrix simülasyonundan uyanıp tavşan deliğine indin.', hint: 'Mavi mi, kırmızı mı? Beyaz tavşanı takip et...', check: () => false },
+  { id: 'sec_order66', cat: 'gizli', tier: 'epic', secret: true, icon: '⚔️', name: 'Emir 66', desc: 'Coruscant hologramından gizli 66 numaralı emri verdin.', hint: 'Cumhuriyetin karanlık gecesinde verilen o emir...', check: () => false },
+  { id: 'sec_hellothere', cat: 'gizli', tier: 'rare', secret: true, icon: '🌌', name: 'General Kenobi!', desc: 'Yüksek zemin protokolünü iki kelimelik selamla tetikledin.', hint: 'Yüksek zeminden gelen centilmen bir selam...', check: () => false },
+  { id: 'sec_barrelroll', cat: 'gizli', tier: 'rare', secret: true, icon: '🌀', name: 'Do A Barrel Roll!', desc: 'Tüm Kadavraflix ekranına 360 derece takla attırdın.', hint: 'Dünya bazen kendi etrafında tam tur döner...', check: () => false },
+  { id: 'sec_scorsese', cat: 'gizli', tier: 'epic', secret: true, icon: '🙌', name: 'Hakiki Sinema', desc: 'Arama kutusunda Martin Scorsese onaylı 35mm mührünü açtın.', hint: 'İki el havada, siyah-beyaz bir sinema onayı...', check: () => false },
+  { id: 'sec_heisenberg', cat: 'gizli', tier: 'epic', secret: true, icon: '🧪', name: 'Adımı Söyle', desc: '%99.1 saflıktaki Albuquerque sırrını arama kutusunda çözdün.', hint: 'Çölün ortasında %99.1 saflıkta bir soru...', check: () => false },
+  { id: 'sec_konami', cat: 'gizli', tier: 'mythic', secret: true, icon: '🕹️', name: 'Konami Efsanesi', desc: '1986\'dan kalma ↑↑↓↓←→←→BA şifresini klavyede kusursuz tuşladın!', hint: '1986 atari salonlarından kalma ölümsüz sekans...', check: () => false },
+  { id: 'sec_press_f', cat: 'gizli', tier: 'rare', secret: true, icon: '🫡', name: 'Saygı Duruşu [F]', desc: 'Kadavra Mezarlığı\'nda fişi çekilen bir ruh için F bıraktın.', hint: 'Gidenlerin ardından sessiz bir saygı duruşu...', check: () => false },
+  { id: 'sec_candle', cat: 'gizli', tier: 'common', secret: true, icon: '🕯️', name: 'Mezarlık Bekçisi', desc: 'Yeraltı Mezarlığı\'nda bir taşın başına mum yaktın.', hint: 'Karanlık taşların başında titrek bir alev...', check: () => false },
+  { id: 'sec_wasted', cat: 'gizli', tier: 'epic', secret: true, icon: '💀', name: 'WASTED / YOU DIED', desc: 'Mojave masalarında kırmızı ekranla yüzleştin.', hint: 'Şansını fazla zorlarsan ekran kararır...', check: () => false },
+  { id: 'sec_absolute_5', cat: 'gizli', tier: 'rare', secret: true, icon: '🎞️', name: 'Başyapıt Mührü (5★)', desc: 'Bir yapıma eksiksiz 5 yıldız verip Absolute Cinema damgasını patlattın.', hint: 'Kusursuzluk nadirdir ama ödüllendirilir...', check: () => false },
+  { id: 'sec_weide_1', cat: 'gizli', tier: 'rare', secret: true, icon: '🎺', name: 'Robert B. Weide', desc: 'Bir yapıma acımadan 1 yıldız basıp jenerik müziğini çaldırdın.', hint: 'Bazen tek bir yıldız bile fazla gelir...', check: () => false },
+  { id: 'sec_cmd_palette', cat: 'gizli', tier: 'common', secret: true, icon: '⌨️', name: 'Terminal Korsanı', desc: 'Ctrl+K hızlı komut çubuğunu kullanarak arayüze hükmettin.', hint: 'Klavye kısayollarını sevenlerin gizli geçidi...', check: () => false },
+  { id: 'sec_chat_sticker', cat: 'gizli', tier: 'common', secret: true, icon: '🎭', name: 'Meme Efendisi', desc: 'Kulüp sohbetine ilk sinema meme sticker\'ını bıraktın.', hint: 'Sohbette söz yetmediğinde sahne konuşur...', check: () => false },
+  { id: 'sec_spoiler_ninja', cat: 'gizli', tier: 'common', secret: true, icon: '🕵️', name: 'Spoiler Ninjası', desc: 'Kulüp sohbetinde ilk kez ||spoiler perdesi|| kullandın.', hint: 'Büyük sürprizler perdenin arkasında saklanır...', check: () => false },
+  { id: 'sec_3am_demon', cat: 'gizli', tier: 'legendary', secret: true, icon: '🩸', name: '03:00 Şeytan Saati', desc: 'Gece 03:00–03:59 arasında yeraltına sızdın.', hint: 'Herkes uyurken, gecenin en karanlık saatinde...', check: () => false },
+  { id: 'sec_logo_spam', cat: 'gizli', tier: 'epic', secret: true, icon: '👁️', name: 'Kadavra\'nın Nabzı', desc: 'Sol üstteki K amblemine arka arkaya 7 kez basıp nabzını uyandırdın.', hint: 'Kulübün simgesinin de bir sabrı var...', check: () => false }
 ];
 
 function buildAchievementContext(userData, nick = '') {

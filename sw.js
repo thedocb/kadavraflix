@@ -3,7 +3,7 @@
    Zero stale-cache risk for GitHub Pages · Enables real PWA install & alerts
    ========================================================================== */
 
-const SW_VERSION = 'kadavraflix-sw-2026w17';
+const SW_VERSION = 'kadavraflix-sw-2026w18';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -17,13 +17,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Pure network-first passthrough so GitHub Pages updates are always instant
+// Pure network-first passthrough (revalidates HTML navigations immediately so updates never stall)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url || '';
   if (!url.startsWith('http')) return;
+  const isNav = event.request.mode === 'navigate' || url.includes('profile.html') || url.includes('index.html');
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    (isNav ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request))
+      .catch(() => caches.match(event.request))
   );
 });
 

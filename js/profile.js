@@ -13,10 +13,21 @@ let _vipBannerShown = false;
 let _musicIsVip = false;
 let _profileAchCat = 'all';
 let _viewerAchievementsMap = {};
+let _viewerAchRef = null;
+
+function _isViewingOwnProfile() {
+  const me = getCurrentUser();
+  if (!me || !targetNick) return false;
+  return toSafeNick(me) === toSafeNick(targetNick);
+}
+
+function _isSecretAch(ach) {
+  return !!(ach && (ach.secret === true || ach.cat === 'gizli'));
+}
 
 function _canRevealSecretTrophy(ach, isMeProfile) {
-  if (!ach || !ach.secret) return true;
-  if (isMeProfile) return true;
+  if (!_isSecretAch(ach)) return true;
+  if (isMeProfile === true) return true;
   return !!(_viewerAchievementsMap && _viewerAchievementsMap[ach.id]);
 }
 
@@ -542,25 +553,27 @@ function bootProfilePage() {
   targetSafeNick = toSafeNick(targetNick);
   document.title = `${targetNick} | Kadavraflix Profil`;
 
-  // Load viewer's own unlocked achievements so secret trophies on other profiles NEVER spoil!
+  // Load viewer's own unlocked achievements live so secret trophies on other profiles NEVER spoil!
   _viewerAchievementsMap = {};
-  if (me && me.toLowerCase() !== targetNick.toLowerCase()) {
-    database.ref(`kullanicilar/${toSafeNick(me)}/achievements`).once('value').then(vSnap => {
+  if (_viewerAchRef) { try { _viewerAchRef.off('value'); } catch (e) {} _viewerAchRef = null; }
+  if (me && toSafeNick(me) !== targetSafeNick) {
+    _viewerAchRef = database.ref(`kullanicilar/${toSafeNick(me)}/achievements`);
+    _viewerAchRef.on('value', vSnap => {
       _viewerAchievementsMap = vSnap.exists() ? (vSnap.val() || {}) : {};
       if (targetUserData) {
-        renderProfileUI(targetUserData, false);
+        renderProfileUI(targetUserData, _isViewingOwnProfile());
         if (!document.getElementById('profile-trophies-modal')?.classList.contains('hidden')) {
           renderProfileTrophiesModal();
         }
       }
-    }).catch(() => {});
+    });
   }
 
   if (_profileRef) _profileRef.off('value');
   _profileRef = database.ref('kullanicilar/' + targetSafeNick);
 
   _profileRef.on('value', snap => {
-    const isMe = me && me.toLowerCase() === targetNick.toLowerCase();
+    const isMe = _isViewingOwnProfile();
     if (!snap.exists() && !isMe) {
       document.getElementById('profile-root').classList.add('hidden');
       document.getElementById('profile-state-box').classList.remove('hidden');
@@ -1282,23 +1295,25 @@ function renderProfileTrophiesModal() {
     return (PROFILE_RARITY_ORDER[b.tier] || 0) - (PROFILE_RARITY_ORDER[a.tier] || 0);
   });
 
-  const isMeProfile = !!(getCurrentUser() && getCurrentUser().toLowerCase() === targetNick.toLowerCase());
+  const isMeProfile = _isViewingOwnProfile();
   grid.innerHTML = list.map(a => {
     const info = unlockedMap[a.id];
     const isUnlocked = !!info;
+    const isSec = _isSecretAch(a);
     const canReveal = _canRevealSecretTrophy(a, isMeProfile);
-    const isSecretSpoilerShield = !!(a.secret && isUnlocked && !canReveal);
-    const isSecretLocked = !!(a.secret && !isUnlocked && !canReveal);
+    const isSecretSpoilerShield = !!(isSec && isUnlocked && !canReveal);
+    const isSecretLocked = !!(isSec && !isUnlocked && !canReveal);
     const [tLbl, tCol] = PROFILE_TIER_META[a.tier] || PROFILE_TIER_META.common;
     const dt = (isUnlocked && info.unlockedAt)
       ? new Date(info.unlockedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
       : 'KİLİTLİ';
     const shownIcon = isUnlocked ? (canReveal ? a.icon : '🕵️') : (isSecretLocked ? '❓' : '🔒');
     const shownName = (isSecretSpoilerShield || isSecretLocked) ? 'GİZLİ BAŞARIM' : a.name;
+    // Başkasının profilinde hem açılmış hem kilitli gizli kupalarda ipucu bile gösterilmez (eleme yoluyla spoiler önlenir!)
     const shownDesc = isSecretSpoilerShield
-      ? '🔒 Spoiler koruması: Bu üye gizli başarımı çözdü. Nasıl açıldığını görmek için önce kendin keşfet!'
+      ? '🔒 Spoiler koruması: Bu üye gizli bir başarım açtı. Ne olduğunu görmek için önce kendin keşfet!'
       : isSecretLocked
-        ? `🕵️ İpucu: ${a.hint || 'Keşfedilmeyi bekliyor...'}`
+        ? (isMeProfile ? `🕵️ İpucu: ${a.hint || 'Keşfedilmeyi bekliyor...'}` : '🔒 Gizli başarım — yalnızca kilidini açanlar içeriğini görebilir.')
         : a.desc;
     return `
       <div class="rounded-xl p-3.5 border transition-all flex gap-3 items-start ${
