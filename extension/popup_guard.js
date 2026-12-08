@@ -47,7 +47,17 @@
     };
   } catch (e) {}
 
-  // 3. Block transparent full-screen click-hijack anchor links inside the embed
+  // 3. Block programmatic <form target="_blank">.submit() popunders
+  try {
+    const origSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function guardedFormSubmit() {
+      const target = String(this.target || '').toLowerCase();
+      if (target === '_blank') return;
+      return origSubmit.apply(this, arguments);
+    };
+  } catch (e) {}
+
+  // 4. Block transparent full-screen click-hijack anchor links inside the embed
   try {
     document.addEventListener('click', (ev) => {
       const a = ev.target && ev.target.closest ? ev.target.closest('a[target="_blank"]') : null;

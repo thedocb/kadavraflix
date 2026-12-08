@@ -4,8 +4,22 @@
    and nested player iframes (player_sync.js) inside that exact same tab.
    ========================================================================== */
 
-const hostPorts = new Map();   // tabId -> Port
-const playerPorts = new Map(); // tabId -> Set<Port>
+const hostPorts = new Map();       // tabId -> Port
+const playerPorts = new Map();     // tabId -> Set<Port>
+const activeWatchPartyTabs = new Set(); // tabIds currently inside Watch Party
+const allowTabUntil = new Map();   // tabId -> timestamp (for legitimate top-frame links)
+
+// Layer 2 Popup Shield: instantly close rogue ad tabs spawned from an active Watch Party tab
+if (chrome.tabs && chrome.tabs.onCreated) {
+  chrome.tabs.onCreated.addListener((tab) => {
+    if (!tab || !tab.id || !tab.openerTabId) return;
+    if (!activeWatchPartyTabs.has(tab.openerTabId)) return;
+    if (Date.now() < (allowTabUntil.get(tab.openerTabId) || 0)) return;
+    const url = String(tab.pendingUrl || tab.url || '');
+    if (/kadavraflix\.xyz|chrome:\/\//i.test(url)) return;
+    try { chrome.tabs.remove(tab.id); } catch (e) {}
+  });
+}
 
 function getPlayers(tabId) {
   let set = playerPorts.get(tabId);
@@ -36,6 +50,14 @@ chrome.runtime.onConnect.addListener((port) => {
 
     port.onMessage.addListener((msg) => {
       if (!msg || msg.type === 'KEEPALIVE') return;
+      if (msg.type === 'ROOM_STATE') {
+        if (msg.active) activeWatchPartyTabs.add(tabId);
+        else activeWatchPartyTabs.delete(tabId);
+      }
+      if (msg.type === 'ALLOW_NEXT_TAB') {
+        allowTabUntil.set(tabId, Date.now() + 2000);
+        return;
+      }
       const targets = playerPorts.get(tabId);
       if (!targets || !targets.size) return;
       targets.forEach((p) => {
@@ -47,6 +69,8 @@ chrome.runtime.onConnect.addListener((port) => {
       if (hostPorts.get(tabId) === port) {
         hostPorts.delete(tabId);
       }
+      activeWatchPartyTabs.delete(tabId);
+      allowTabUntil.delete(tabId);
       const targets = playerPorts.get(tabId);
       if (targets) {
         targets.forEach((p) => {

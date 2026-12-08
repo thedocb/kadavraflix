@@ -5,7 +5,7 @@
   // Activate ONLY on Kadavraflix pages that contain the Watch Party overlay
   if (!document.getElementById('watch-party-overlay')) return;
 
-  const EXT_VERSION = '1.0.0';
+  const EXT_VERSION = '1.1.0';
   document.documentElement.dataset.kdfSyncExt = EXT_VERSION;
 
   let port = null;
@@ -53,6 +53,14 @@
   connectPort();
   announceReady();
   setTimeout(announceReady, 800);
+
+  // Allow legitimate top-frame <a target="_blank"> links clicked directly on Kadavraflix
+  document.addEventListener('click', (ev) => {
+    const a = ev.target && ev.target.closest ? ev.target.closest('a[target="_blank"]') : null;
+    if (a && port) {
+      try { port.postMessage({ type: 'ALLOW_NEXT_TAB' }); } catch (e) {}
+    }
+  }, true);
 
   window.addEventListener('message', (ev) => {
     if (ev.source !== window) return;
