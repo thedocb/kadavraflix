@@ -55,15 +55,28 @@ let _musicSynthGain = null;
 let _musicSynthTimer = null;
 let _musicVolume = 45;
 
+function _syncBodyModalLock() {
+  const anyOpen = !!document.querySelector('.kf-modal-backdrop.open');
+  document.body.classList.toggle('kf-modal-open', anyOpen);
+}
+
 function openBackdropModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove('hidden');
+  document.body.classList.add('kf-modal-open');
   requestAnimationFrame(() => {
     el.classList.add('open');
     const panel = el.querySelector('.kf-modal-panel');
     if (window.gsap && panel) {
-      gsap.fromTo(panel, { y: 24, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' });
+      const isMob = window.innerWidth <= 767;
+      gsap.fromTo(
+        panel,
+        isMob ? { y: 44, opacity: 0.4 } : { y: 24, scale: 0.94, opacity: 0 },
+        isMob
+          ? { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
+          : { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
     }
   });
 }
@@ -72,7 +85,11 @@ function closeBackdropModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove('open');
-  setTimeout(() => { if (!el.classList.contains('open')) el.classList.add('hidden'); }, 240);
+  _syncBodyModalLock();
+  setTimeout(() => {
+    if (!el.classList.contains('open')) el.classList.add('hidden');
+    _syncBodyModalLock();
+  }, 240);
 }
 
 function goToMyProfile() {

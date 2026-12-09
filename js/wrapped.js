@@ -945,7 +945,7 @@ function _renderWrappedSlide() {
                     : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center opacity-50 font-mono text-[9px]">+ FİLM SEÇ</div>`}
                   <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 font-mono text-[8px] font-bold bg-black/80 text-white">0${idx + 1}</span>
                   ${us > 0 ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 font-mono text-[8px] font-bold bg-black/80" style="color:${us <= 2 ? '#f87171' : '#f59e0b'};">★${us}</span>` : ''}
-                  <span class="absolute inset-x-0 bottom-0 py-1 text-center font-mono text-[8px] bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity">DEĞİŞTİR</span>
+                  <span class="wrapped-touch-swap absolute inset-x-0 bottom-0 py-1 text-center font-mono text-[8px] bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity">DEĞİŞTİR</span>
                 </div>
                 <p class="font-mono text-[9px] font-bold truncate mt-1.5 uppercase">${m ? escapeHtml(m.title) : 'SEÇİLMEDİ'}</p>
               </button>`;
@@ -1046,7 +1046,7 @@ function _renderWrappedSlide() {
         <button type="button" onclick="wrappedOpenPosterPicker(0)" class="px-2 py-1 rounded border border-current/25 hover:border-current font-mono text-[9px] cursor-pointer" title="Afişleri değiştir">AFİŞ SEÇ</button>
       </div>
 
-      <div class="relative rounded-lg overflow-hidden border border-current/25 shadow-[0_18px_52px_rgba(0,0,0,0.65)] bg-black shrink-0" style="width:236px;height:420px;">
+      <div id="wrapped-story-canvas-wrap" class="relative rounded-lg overflow-hidden border border-current/25 shadow-[0_18px_52px_rgba(0,0,0,0.65)] bg-black shrink-0" style="width:236px;height:420px;">
         <canvas id="wrapped-story-canvas" width="1080" height="1920" class="w-full h-full block"></canvas>
       </div>
 

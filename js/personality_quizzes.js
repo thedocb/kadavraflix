@@ -106,6 +106,7 @@ function _renderQuizCrestSvg(crest, color, icon, size = 44, withGlow = false) {
 
 function _bindPqCollectorTilt(cardEl) {
   if (!cardEl || cardEl.dataset.tiltBound) return;
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
   cardEl.dataset.tiltBound = '1';
   cardEl.addEventListener('mousemove', (e) => {
     const r = cardEl.getBoundingClientRect();
@@ -152,7 +153,7 @@ function _ensurePersonalityQuizModalDom() {
   wrap.className = 'kf-modal-backdrop fixed inset-0 z-[2650] p-3 sm:p-5';
   wrap.onclick = (e) => { if (e.target === wrap) closePersonalityQuizzesModal(); };
   wrap.innerHTML = `
-    <div class="kf-modal-panel w-full max-w-5xl max-h-[90dvh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+    <div class="kf-modal-panel p-0 w-full max-w-5xl max-h-[90dvh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
       <div class="kf-modal-header flex items-center justify-between gap-3 px-5 sm:px-6 py-4">
         <div class="min-w-0">
           <span class="kf-eyebrow">KİMLİK TESTLERİ · ${(window.PERSONALITY_QUIZZES || []).length} TEST</span>
@@ -175,7 +176,7 @@ function _ensureQuizInspectModalDom() {
   wrap.className = 'kf-modal-backdrop fixed inset-0 z-[2700] p-3 sm:p-5';
   wrap.onclick = (e) => { if (e.target === wrap) closeBackdropModal('quiz-inspect-modal'); };
   wrap.innerHTML = `
-    <div class="kf-modal-panel w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+    <div class="kf-modal-panel p-0 w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
       <div class="kf-modal-header flex items-center justify-between gap-3 px-5 py-4">
         <div class="min-w-0">
           <span id="qi-eyebrow" class="kf-eyebrow">KİMLİK KARTI</span>
@@ -384,11 +385,11 @@ function _renderPqModal() {
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto scrollbar-none pb-0.5 -mx-1 px-1">
           ${cats.map(c => {
             const active = _pqState.category === c.id;
             return `
-              <button type="button" onclick="pqSetCategory('${c.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] tracking-wider uppercase border transition-all cursor-pointer ${
+              <button type="button" onclick="pqSetCategory('${c.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] tracking-wider uppercase border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 active
                   ? 'bg-white text-black border-white font-bold shadow-[0_4px_14px_rgba(255,255,255,0.18)]'
                   : 'bg-white/[0.03] text-zinc-400 border-white/10 hover:text-white hover:border-white/25'

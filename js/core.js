@@ -90,7 +90,7 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w30`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w31`;
 }
 
 /* ==========================================================================
@@ -245,7 +245,7 @@ function _ensureNickChangeModalDom() {
   wrap.className = 'kf-modal-backdrop fixed inset-0 z-[6500] p-4';
   wrap.onclick = (e) => { if (e.target === wrap) closeBackdropModal('nick-change-modal'); };
   wrap.innerHTML = `
-    <div class="kf-modal-panel w-full max-w-md overflow-hidden" onclick="event.stopPropagation()">
+    <div class="kf-modal-panel p-0 w-full max-w-md overflow-hidden" onclick="event.stopPropagation()">
       <div class="kf-modal-header flex items-center justify-between gap-3 px-5 py-4">
         <div>
           <span class="kf-eyebrow">KARA BORSA HİZMETİ</span>

@@ -34,15 +34,28 @@ let _activeAchCategory = 'all';
    MODAL HELPERS & KEYBOARD SHORTCUTS
    ========================================================================== */
 
+function _syncBodyModalLock() {
+  const anyOpen = !!document.querySelector('.kf-modal-backdrop.open');
+  document.body.classList.toggle('kf-modal-open', anyOpen);
+}
+
 function openBackdropModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove('hidden');
+  document.body.classList.add('kf-modal-open');
   requestAnimationFrame(() => {
     el.classList.add('open');
     const panel = el.querySelector('.kf-modal-panel, .mojave-panel');
     if (window.gsap && panel) {
-      gsap.fromTo(panel, { y: 26, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' });
+      const isMob = window.innerWidth <= 767;
+      gsap.fromTo(
+        panel,
+        isMob ? { y: 44, opacity: 0.4 } : { y: 26, scale: 0.94, opacity: 0 },
+        isMob
+          ? { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
+          : { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
     }
   });
 }
@@ -51,8 +64,10 @@ function closeBackdropModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove('open');
+  _syncBodyModalLock();
   setTimeout(() => {
     if (!el.classList.contains('open')) el.classList.add('hidden');
+    _syncBodyModalLock();
   }, 240);
 }
 
@@ -389,10 +404,12 @@ function girisBasarili(user, pass, isAuto = false) {
     applyBodyTheme(s.exists() ? s.val() : null);
   });
 
-  // Broadcast entrance ONLY on explicit manual login OR genuinely fresh session (>6h cooldown), NEVER when returning from profile.html!
+  // Broadcast & play entrance reliably on explicit manual login OR genuinely fresh tab/visit
+  // (NEVER when returning from profile.html; short 45s anti-spam guard instead of 6h lock;
+  // plays locally immediately so clock-skew or Firebase listener timing NEVER drops your own entrance!)
   const lastBcast = Number(localStorage.getItem('kadavra_last_entrance_bcast') || 0);
-  const shouldBroadcastEntrance = !isAuto || (!fromInternalNav && (Date.now() - lastBcast > 6 * 60 * 60 * 1000));
-  if (shouldBroadcastEntrance) {
+  const shouldPlayEntrance = !isAuto || (!fromInternalNav && (Date.now() - lastBcast > 45 * 1000));
+  if (shouldPlayEntrance) {
     localStorage.setItem('kadavra_last_entrance_bcast', String(Date.now()));
     database.ref(`kullanicilar/${safeNick}/marketAktif/entrances`).once('value').then(entrSnap => {
       let activeEntrance = entrSnap.val() || null;
@@ -401,10 +418,22 @@ function girisBasarili(user, pass, isAuto = false) {
         else if (['kadavra', 'doc_b', 'arda'].includes(safeNick)) activeEntrance = 'matrix';
       }
       if (activeEntrance) {
+        const displayName = getDisplayNick(user);
+        const nonce = `${safeNick}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        _myEntranceNonces.add(nonce);
+        // Play locally right away (zero race condition / zero clock skew!)
+        setTimeout(() => {
+          const pOverlay = document.getElementById('player-overlay');
+          const wpOverlay = document.getElementById('watch-party-overlay');
+          const isWatching = (pOverlay && !pOverlay.classList.contains('hidden')) || (wpOverlay && !wpOverlay.classList.contains('hidden'));
+          if (!isWatching) playEntranceShow(activeEntrance, displayName);
+        }, isAuto ? 280 : 420);
+        // Broadcast to other online members
         database.ref('yeralti_girisler').push({
-          user,
+          user: displayName,
           safeNick,
           entranceId: activeEntrance,
+          clientNonce: nonce,
           timestamp: firebase.database.ServerValue.TIMESTAMP
         });
       }
@@ -457,51 +486,48 @@ function openUserProfile(nick) {
    ========================================================================== */
 
 let _entranceListenerAttached = false;
-let _firebaseServerOffset = 0;
-
-try {
-  database.ref('.info/serverTimeOffset').on('value', s => {
-    _firebaseServerOffset = Number(s.val()) || 0;
-  });
-} catch (e) {}
+const _myEntranceNonces = new Set();
 
 function listenEntrances() {
   if (_entranceListenerAttached) return;
   _entranceListenerAttached = true;
 
-  const startedAtServer = Date.now() + _firebaseServerOffset;
+  const ref = database.ref('yeralti_girisler').limitToLast(8);
   const seenKeys = new Set();
 
-  database.ref('yeralti_girisler').limitToLast(5).on('child_added', snap => {
-    if (!snap || seenKeys.has(snap.key)) return;
-    seenKeys.add(snap.key);
-    const data = snap.val();
-    if (!data || !data.user) return;
-
-    const nowServer = Date.now() + _firebaseServerOffset;
-    const evTs = Number(data.timestamp) || 0;
-    // Sadece dinleyici açıldıktan sonraki (veya son 25 sn içindeki) canlı girişleri oynat!
-    if (evTs < startedAtServer - 4000) return;
-    if (Math.abs(nowServer - evTs) > 30000) return;
-
-    const pOverlay = document.getElementById('player-overlay');
-    const wpOverlay = document.getElementById('watch-party-overlay');
-    const isWatching = (pOverlay && !pOverlay.classList.contains('hidden')) || (wpOverlay && !wpOverlay.classList.contains('hidden'));
-    if (isWatching) return;
-
-    const safeName = data.safeNick || toSafeNick(data.user);
-    if (data.entranceId) {
-      playEntranceShow(data.entranceId, data.user);
-      return;
+  // First snapshot marks existing historical records so we NEVER replay old entrances or depend on local clock offset!
+  ref.once('value').then(initSnap => {
+    if (initSnap && initSnap.exists()) {
+      initSnap.forEach(c => seenKeys.add(c.key));
     }
-    database.ref(`kullanicilar/${safeName}/marketAktif/entrances`).once('value').then(entrSnap => {
-      let activeEntrance = entrSnap.val();
-      if (!activeEntrance) {
-        if (safeName === 'fraude') activeEntrance = 'batman';
-        else if (['kadavra', 'doc_b', 'arda'].includes(safeName)) activeEntrance = 'matrix';
-        else return;
+    ref.on('child_added', snap => {
+      if (!snap || seenKeys.has(snap.key)) return;
+      seenKeys.add(snap.key);
+      const data = snap.val();
+      if (!data || !data.user) return;
+      // Skip our own broadcast (already played deterministically on login!)
+      if (data.clientNonce && _myEntranceNonces.has(data.clientNonce)) return;
+
+      const pOverlay = document.getElementById('player-overlay');
+      const wpOverlay = document.getElementById('watch-party-overlay');
+      const isWatching = (pOverlay && !pOverlay.classList.contains('hidden')) || (wpOverlay && !wpOverlay.classList.contains('hidden'));
+      if (isWatching) return;
+
+      const safeName = data.safeNick || toSafeNick(data.user);
+      const shownName = getDisplayNick(safeName) || data.user;
+      if (data.entranceId) {
+        playEntranceShow(data.entranceId, shownName);
+        return;
       }
-      playEntranceShow(activeEntrance, data.user);
+      database.ref(`kullanicilar/${safeName}/marketAktif/entrances`).once('value').then(entrSnap => {
+        let activeEntrance = entrSnap.val();
+        if (!activeEntrance) {
+          if (safeName === 'fraude') activeEntrance = 'batman';
+          else if (['kadavra', 'doc_b', 'arda'].includes(safeName)) activeEntrance = 'matrix';
+          else return;
+        }
+        playEntranceShow(activeEntrance, shownName);
+      });
     });
   });
 }

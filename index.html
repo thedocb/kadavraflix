@@ -46,8 +46,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w30" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w30" />
+  <link rel="stylesheet" href="css/style.css?v=2026w31" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w31" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -1594,9 +1594,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
       <span>Kulüp</span>
     </button>
-    <button type="button" data-mob-view="movies" onclick="switchView('movies')" class="mob-tab-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></svg>
-      <span>Film</span>
+    <button type="button" onclick="openPersonalityQuizzesModal()" class="mob-tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+      <span>Testler</span>
     </button>
     <button type="button" onclick="openKarmaMarket()" class="mob-tab-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
@@ -1735,7 +1735,7 @@
             <button type="button" id="wp-ep-next-btn" onclick="wpStepEpisode(1)" class="px-1.5 py-0.5 rounded hover:bg-white/10 font-mono text-[10px] text-zinc-200 cursor-pointer" title="Sonraki Bölüm (Oda Sahibi)">⏭️</button>
           </div>
           <span id="wp-sync-timer" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-zinc-950/60 border border-white/25 text-zinc-200">00:00:00</span>
-          <button onclick="wpToggleExtGuide()" id="wp-ext-status-btn" class="kf-btn px-3 py-1.5 text-xs sm:text-sm bg-zinc-700/25 hover:bg-zinc-700 text-zinc-100 border border-[#d4b06a]/45" title="Otomatik iframe senkron eklentisi durumu ve kurulum rehberi">🧩 EKLENTİ KUR</button>
+          <button onclick="wpToggleExtGuide()" id="wp-ext-status-btn" class="hidden lg:inline-flex kf-btn px-3 py-1.5 text-xs sm:text-sm bg-zinc-700/25 hover:bg-zinc-700 text-zinc-100 border border-[#d4b06a]/45" title="Otomatik iframe senkron eklentisi durumu ve kurulum rehberi">🧩 EKLENTİ KUR</button>
           <button onclick="wpTriggerSyncStart()" id="wp-countdown-btn" class="kf-btn kf-btn-primary px-3 py-1.5 text-xs sm:text-sm" title="Eklentisiz/mobil kullanıcılar için 3-2-1 senkron geri sayım başlatır">▶ 3-2-1</button>
           <button onclick="wpToggleSyncPause()" id="wp-pause-btn" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-xs">⏸ MOLA</button>
           <button onclick="wpCopyRoomLink()" class="kf-btn kf-btn-ghost px-2.5 py-1.5 text-xs">📋 DAVET</button>
@@ -1765,7 +1765,7 @@
       </div>
 
       <!-- Video Alanı: Standart Katalog Iframe (Eklenti Kuruluysa Otomatik Senkron!) -->
-      <div class="flex-1 relative min-h-[240px] bg-black overflow-hidden">
+      <div class="wp-video-stage flex-1 relative min-h-[240px] bg-black overflow-hidden">
         <div id="wp-countdown-banner" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center text-center pointer-events-none">
           <p class="font-mono text-xs tracking-[0.4em] text-zinc-300 uppercase mb-2">SENKRON BAŞLATMA — OYNAT TUŞUNA HAZIR OL!</p>
           <div id="wp-countdown-digit" class="font-display text-9xl text-white" style="text-shadow:0 0 42px #e2caa0;">3</div>
@@ -1849,16 +1849,16 @@
     <div id="notif-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 scrollbar-thin"></div>
   </aside>
 
-  <script src="js/core.js?v=2026w30"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w30"></script>
-  <script src="js/app.js?v=2026w30"></script>
-  <script src="js/wrapped.js?v=2026w30"></script>
-  <script src="js/features.js?v=2026w30"></script>
-  <script src="js/cinema_studio.js?v=2026w30"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w30"></script>
-  <script src="js/memes_and_qol.js?v=2026w30"></script>
-  <script src="js/veto_and_diary.js?v=2026w30"></script>
-  <script src="js/personality_quizzes_data.js?v=2026w30"></script>
-  <script src="js/personality_quizzes.js?v=2026w30"></script>
+  <script src="js/core.js?v=2026w31"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w31"></script>
+  <script src="js/app.js?v=2026w31"></script>
+  <script src="js/wrapped.js?v=2026w31"></script>
+  <script src="js/features.js?v=2026w31"></script>
+  <script src="js/cinema_studio.js?v=2026w31"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w31"></script>
+  <script src="js/memes_and_qol.js?v=2026w31"></script>
+  <script src="js/veto_and_diary.js?v=2026w31"></script>
+  <script src="js/personality_quizzes_data.js?v=2026w31"></script>
+  <script src="js/personality_quizzes.js?v=2026w31"></script>
 </body>
 </html>

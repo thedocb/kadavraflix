@@ -1001,11 +1001,11 @@ body.watching-movie #theme-ambient-canvas {
   left: 0;
   right: 0;
   z-index: 1500;
-  background: rgba(9, 6, 18, 0.95);
+  background: rgba(10, 10, 13, 0.94);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border-top: 1px solid rgba(255, 255, 255, 0.20);
-  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.88);
 }
 
@@ -1017,16 +1017,17 @@ body.watching-movie #theme-ambient-canvas {
   justify-content: center;
   gap: 3px;
   padding: 6px 4px;
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transition: color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  min-height: 44px;
 }
 
 .mob-tab-btn svg {
@@ -1036,25 +1037,35 @@ body.watching-movie #theme-ambient-canvas {
 
 .mob-tab-btn.active,
 .mob-tab-btn:active {
-  color: var(--violet-bright);
-  background: rgba(255, 255, 255, 0.08);
+  color: #e2caa0;
+  background: rgba(200, 169, 110, 0.12);
+}
+
+body.kf-modal-open {
+  overflow: hidden !important;
 }
 
 body.watching-movie #mobile-bottom-nav,
-body.modal-open #mobile-bottom-nav {
+body.modal-open #mobile-bottom-nav,
+body.kf-modal-open #mobile-bottom-nav {
   display: none !important;
 }
 
 /* ==========================================================================
-   MOBILE & TOUCH-DEVICE TUNING (NATIVE PWA EXPERIENCE)
+   MOBILE & TOUCH-DEVICE ARCHITECTURE (COMPLETE NATIVE-FEEL REWRITE < 768px)
    ========================================================================== */
 
 @media (hover: none) {
   .slider-nav-btn {
     display: none !important;
   }
-  .media-card:hover {
-    transform: none;
+  .media-card:hover,
+  .pq-hub-card:hover,
+  .pq-showcase-badge:hover,
+  .pq-option-btn:hover,
+  .kf-surface:hover,
+  .club-bento-btn:hover {
+    transform: none !important;
   }
   .media-card:hover .media-card-play {
     opacity: 0;
@@ -1063,56 +1074,174 @@ body.modal-open #mobile-bottom-nav {
     display: none !important;
   }
   .player-exit-btn {
-    opacity: 0.85;
+    opacity: 0.88;
+  }
+  .wrapped-touch-swap {
+    opacity: 0.92 !important;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   html, body {
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
   }
   body {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs/selects/textareas */
+  input.kf-input,
+  textarea.kf-input,
+  select.kf-input,
+  #search-input,
+  #chat-input,
+  #wp-chat-input {
+    font-size: 16px !important;
+  }
+
+  /* Flush Top Mobile Navbar */
   #navbar {
-    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    border-radius: 0 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px !important;
   }
-  #hero {
-    min-height: 74vh;
+  #navbar .kf-icon-btn {
+    width: 36px;
+    height: 36px;
   }
-  #hero-content {
-    padding: 6.5rem 5vw 3rem;
+  #profile-badge {
+    width: 36px !important;
+    height: 36px !important;
   }
-  .section-title {
-    font-size: 1.48rem;
+  #search-input {
+    width: 126px !important;
+    padding-top: 0.42rem !important;
+    padding-bottom: 0.42rem !important;
   }
-  .media-card {
-    width: 138px;
+  #search-input:focus {
+    width: 164px !important;
   }
   #search-results {
     position: fixed !important;
-    top: calc(106px + env(safe-area-inset-top, 0px)) !important;
-    left: 12px !important;
-    right: 12px !important;
+    top: calc(58px + env(safe-area-inset-top, 0px)) !important;
+    left: 10px !important;
+    right: 10px !important;
     width: auto !important;
     max-width: none !important;
-    max-height: 68dvh !important;
+    max-height: 70dvh !important;
+  }
+
+  /* Hero & Sliders */
+  #hero {
+    min-height: 72svh;
+  }
+  #hero-content {
+    padding: 5.5rem 4.5vw 2.25rem;
+  }
+  #hero-title {
+    font-size: clamp(2.35rem, 11vw, 3.4rem) !important;
+    line-height: 0.96 !important;
+  }
+  .section-title {
+    font-size: 1.4rem;
+  }
+  .slider-track {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    gap: 0.7rem !important;
+  }
+  .media-card {
+    width: 132px;
+    scroll-snap-align: start;
+  }
+
+  /* Native Bottom-Sheet Modals (Zero Clipping, Zero Double Padding, dvh Safe!) */
+  .kf-modal-backdrop {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
   }
   .kf-modal-panel,
   .mojave-panel {
-    width: calc(100vw - 20px) !important;
-    max-width: calc(100vw - 20px) !important;
-    margin: 10px !important;
-    max-height: 90dvh !important;
-    padding: 1.1rem !important;
-    overflow-x: hidden;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    max-height: 92dvh !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
   }
+  .kf-modal-panel:not(.p-0) {
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .kf-modal-panel.p-0 {
+    padding: 0 !important;
+  }
+  .kf-modal-panel.p-0 > .overflow-y-auto,
+  .kf-modal-panel > .overflow-y-auto,
+  #pq-modal-body,
+  #qi-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .kf-modal-header {
+    padding: 13px 14px !important;
+  }
+  .kf-modal-panel h2.font-editorial,
+  .kf-modal-panel h2.font-display {
+    font-size: 1.85rem !important;
+    line-height: 1.04 !important;
+  }
+  .kf-modal-close {
+    width: 38px !important;
+    height: 38px !important;
+    flex-shrink: 0;
+  }
+
+  /* 2026 Wrapped Mobile Fit */
+  #wrapped-story-shell {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 92dvh !important;
+    max-height: 92dvh !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #wrapped-story-canvas-wrap {
+    width: 196px !important;
+    height: 348px !important;
+  }
+
+  /* Watch Party Mobile Split Layout (Crisp 16:9 Video + Usable Live Chat!) */
+  #watch-party-overlay .wp-video-stage {
+    flex: none !important;
+    width: 100% !important;
+    aspect-ratio: 16 / 9;
+    min-height: 210px !important;
+    max-height: 44dvh;
+  }
+
+  /* Compact Tabs & Drawers */
   .market-tab,
-  .casino-tab {
-    font-size: 0.92rem !important;
-    padding: 0.45rem 0.65rem !important;
-    letter-spacing: 0.06em !important;
+  .casino-tab,
+  .kf-market-pill {
+    font-size: 0.78rem !important;
+    padding: 0.42rem 0.68rem !important;
+    letter-spacing: 0.05em !important;
     white-space: nowrap;
   }
   #toast {
@@ -1126,12 +1255,30 @@ body.modal-open #mobile-bottom-nav {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .player-exit-zone {
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px;
   }
   .player-exit-btn {
-    opacity: 0.82;
+    opacity: 0.88;
     padding: 0.48rem 0.85rem;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+  }
+  .player-ep-nav {
+    max-width: calc(100vw - 145px);
+    padding: 3px 6px !important;
+    font-size: 10px !important;
+  }
+
+  /* Profile Page Mobile Tightening */
+  .profile-cover-header {
+    height: 24vh !important;
+    min-height: 150px !important;
+  }
+  #up-pp-wrapper {
+    width: 112px !important;
+    height: 112px !important;
+  }
+  #up-name {
+    font-size: 2.35rem !important;
   }
 }
 
