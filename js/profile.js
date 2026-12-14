@@ -799,18 +799,35 @@ function renderProfileUI(data, isMe) {
   ppEl.src = data.pp || getAvatar(shownNick);
   ppEl.alt = shownNick;
 
-  const bgEl = document.getElementById('up-bg');
-  if (data.bg) {
-    bgEl.src = data.bg;
-    bgEl.classList.remove('hidden');
-  } else {
-    bgEl.classList.add('hidden');
-    bgEl.src = '';
-  }
-
   // Isolated Domain Expansion Theme Engine + Matching Themed Avatar Frame
   const aktifTema = (data.marketAktif && data.marketAktif.themes) ? data.marketAktif.themes : null;
   const aktifCerceve = (data.marketAktif && data.marketAktif.frames) ? data.marketAktif.frames : null;
+
+  // Auto Profile Cover Fallback: custom cover -> active theme backdrop -> highest-rated movie backdrop -> 35mm booth
+  const bgEl = document.getElementById('up-bg');
+  const _pickAutoCover = () => {
+    const themeCover = aktifTema && typeof window.getThemeArtUrl === 'function' ? window.getThemeArtUrl(aktifTema) : '';
+    if (themeCover) return themeCover;
+    const ratingsList = Object.values(data.ratings || {}).filter(r => r && r.backdrop_path).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.ratedAt || 0) - (a.ratedAt || 0));
+    if (ratingsList.length) return `https://image.tmdb.org/t/p/w1280${ratingsList[0].backdrop_path}`;
+    const histList = Object.values(data.history || {}).filter(h => h && h.backdrop_path).sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
+    if (histList.length) return `https://image.tmdb.org/t/p/w1280${histList[0].backdrop_path}`;
+    return 'assets/art/banner-arsiv.jpg';
+  };
+  const fallbackCoverUrl = _pickAutoCover();
+  if (bgEl) {
+    bgEl.onerror = () => {
+      if (bgEl.dataset.fallbackApplied === '1') {
+        bgEl.classList.add('hidden');
+        return;
+      }
+      bgEl.dataset.fallbackApplied = '1';
+      bgEl.src = fallbackCoverUrl;
+    };
+    bgEl.dataset.fallbackApplied = data.bg ? '0' : '1';
+    bgEl.src = data.bg || fallbackCoverUrl;
+    bgEl.classList.remove('hidden');
+  }
 
   profileThemeId = aktifTema;
   const themePill = document.getElementById('profile-theme-pill');

@@ -412,12 +412,10 @@ function girisBasarili(user, pass, isAuto = false) {
     applyBodyTheme(s.exists() ? s.val() : null);
   });
 
-  // Broadcast & play entrance reliably on explicit manual login OR genuinely fresh tab/visit
-  // (NEVER when returning from profile.html; short 45s anti-spam guard instead of 6h lock;
-  // plays locally immediately so clock-skew or Firebase listener timing NEVER drops your own entrance!)
+  // Broadcast entrance ONLY to OTHER online members (never play locally to yourself, and never spam on page return)
   const lastBcast = Number(localStorage.getItem('kadavra_last_entrance_bcast') || 0);
-  const shouldPlayEntrance = !isAuto || (!fromInternalNav && (Date.now() - lastBcast > 45 * 1000));
-  if (shouldPlayEntrance) {
+  const shouldBroadcastEntrance = !isAuto || (!fromInternalNav && (Date.now() - lastBcast > 5 * 60 * 1000));
+  if (shouldBroadcastEntrance) {
     localStorage.setItem('kadavra_last_entrance_bcast', String(Date.now()));
     database.ref(`kullanicilar/${safeNick}/marketAktif/entrances`).once('value').then(entrSnap => {
       let activeEntrance = entrSnap.val() || null;
@@ -429,14 +427,7 @@ function girisBasarili(user, pass, isAuto = false) {
         const displayName = getDisplayNick(user);
         const nonce = `${safeNick}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         _myEntranceNonces.add(nonce);
-        // Play locally right away (zero race condition / zero clock skew!)
-        setTimeout(() => {
-          const pOverlay = document.getElementById('player-overlay');
-          const wpOverlay = document.getElementById('watch-party-overlay');
-          const isWatching = (pOverlay && !pOverlay.classList.contains('hidden')) || (wpOverlay && !wpOverlay.classList.contains('hidden'));
-          if (!isWatching) playEntranceShow(activeEntrance, displayName);
-        }, isAuto ? 280 : 420);
-        // Broadcast to other online members
+        // Broadcast strictly to other currently-online members
         database.ref('yeralti_girisler').push({
           user: displayName,
           safeNick,
@@ -495,6 +486,11 @@ function openUserProfile(nick) {
 
 let _entranceListenerAttached = false;
 const _myEntranceNonces = new Set();
+let _fbServerOffset = 0;
+try {
+  database.ref('.info/serverTimeOffset').on('value', s => { _fbServerOffset = Number(s.val()) || 0; });
+} catch (e) {}
+function _getServerNow() { return Date.now() + _fbServerOffset; }
 
 function listenEntrances() {
   if (_entranceListenerAttached) return;
@@ -503,8 +499,10 @@ function listenEntrances() {
   const ref = database.ref('yeralti_girisler').limitToLast(8);
   const seenKeys = new Set();
 
-  // First snapshot marks existing historical records so we NEVER replay old entrances or depend on local clock offset!
+  // First snapshot marks existing records + captures server boot timestamp so newly joining users
+  // NEVER see stale entrances from already-online users, and entering users NEVER see their own!
   ref.once('value').then(initSnap => {
+    const listenerBootServerTs = _getServerNow();
     if (initSnap && initSnap.exists()) {
       initSnap.forEach(c => seenKeys.add(c.key));
     }
@@ -513,15 +511,20 @@ function listenEntrances() {
       seenKeys.add(snap.key);
       const data = snap.val();
       if (!data || !data.user) return;
-      // Skip our own broadcast (already played deterministically on login!)
       if (data.clientNonce && _myEntranceNonces.has(data.clientNonce)) return;
+
+      const mySafe = toSafeNick(getCurrentUser() || '');
+      const safeName = data.safeNick || toSafeNick(data.user);
+      // Never play your own entrance to yourself!
+      if (mySafe && safeName === mySafe) return;
+      // Ignore any stale historical entrance recorded before this tab started listening
+      if (typeof data.timestamp === 'number' && data.timestamp < (listenerBootServerTs - 8000)) return;
 
       const pOverlay = document.getElementById('player-overlay');
       const wpOverlay = document.getElementById('watch-party-overlay');
       const isWatching = (pOverlay && !pOverlay.classList.contains('hidden')) || (wpOverlay && !wpOverlay.classList.contains('hidden'));
       if (isWatching) return;
 
-      const safeName = data.safeNick || toSafeNick(data.user);
       const shownName = getDisplayNick(safeName) || data.user;
       if (data.entranceId) {
         playEntranceShow(data.entranceId, shownName);
@@ -2034,16 +2037,35 @@ function openPlayer(item, episode, opts = {}) {
     if (hr >= 0 && hr < 5) incrementUserStat('midnightWatch', 1);
     if (typeof checkDemonHourSecret === 'function') checkDemonHourSecret();
     const safeNick = toSafeNick(user);
+    const activeTitle = item.title || item.name || 'Sinema Seansı';
     watchTicksSession = 0;
     isAFK = false;
+    window._watchKarmaPendingAmt = 0;
+    window._watchKarmaPendingMins = 0;
+    window._watchKarmaPendingTitle = activeTitle;
+    window._watchBonus45Given = false;
+    window._watchBonus90Given = false;
     clearInterval(karmaTimer);
     if (window.episodeWatchInterval) clearInterval(window.episodeWatchInterval);
 
+    const flushWatchKarmaLog = (customTitle) => {
+      const amt = Math.round(window._watchKarmaPendingAmt || 0);
+      const mins = Math.round(window._watchKarmaPendingMins || 0);
+      if (amt > 0) {
+        const lbl = customTitle || window._watchKarmaPendingTitle || 'Sinema Seansı';
+        logKarmaEvent('izleme', amt, `İzleme: ${lbl} (${mins} dk)`);
+        window._watchKarmaPendingAmt = 0;
+        window._watchKarmaPendingMins = 0;
+      }
+    };
+    window._flushWatchKarmaLog = flushWatchKarmaLog;
+
     // Unified 1-second watch tracker:
-    // - 45s: broadcasts to Tayfa (prevents 1-second test-click spam)
-    // - 120s (2 min): commits real watch to History (keeps Home, Profile, Diary & Wrapped 100% clean!)
+    // - 45s: broadcasts to Tayfa
+    // - 120s (2 min): commits real watch to History
     // - every 60s after: updates real durationWatchedSec
-    // - 600s (10 min): auto-marks TV episode watched
+    // - 600s (10 min): auto-marks TV episode watched + awards +2.500 Bölüm Bonusu
+    // - 2700s (45 min) & 5400s (90 min): Movie/Marathon Milestone Bonuses (+5.000 & +10.000)
     window.episodeWatchInterval = setInterval(() => {
       if (isAFK) return;
       _playerSessionSeconds++;
@@ -2065,19 +2087,59 @@ function openPlayer(item, episode, opts = {}) {
       if (_playerActiveItem.media_type === 'tv' && _playerActiveEpisode && _playerSessionSeconds === 600) {
         const epKey = `S${_playerActiveEpisode.season_number}E${_playerActiveEpisode.episode_number}`;
         database.ref(`kullanicilar/${safeNick}/watchedEpisodes/${_playerActiveItem.id}/${epKey}`).set(Date.now());
-        showToast('BÖLÜM OTOMATİK İZLENDİ İŞARETLENDİ', true);
+        // Award +2.500 Episode Completion Bonus (scaled by VIP/MovieNight)
+        database.ref(`kullanicilar/${safeNick}`).once('value').then(uSnap => {
+          if (uSnap.exists() && !uSnap.val().infiniteKarma) {
+            const u = uSnap.val();
+            const isMN = !!(_movieNightWinnerId && String(_playerActiveItem.id) === String(_movieNightWinnerId));
+            const epBonus = Math.round(2500 * getKarmaMultiplier(u, user, isMN));
+            database.ref(`kullanicilar/${safeNick}`).update({ karma: (u.karma || 0) + epBonus });
+            logKarmaEvent('izleme', epBonus, `Bölüm Bonusu: ${activeTitle} ${epKey}`);
+            showToast(`BÖLÜM İZLENDİ · +${epBonus.toLocaleString('tr-TR')} KARMA`, true);
+          } else {
+            showToast('BÖLÜM OTOMATİK İZLENDİ İŞARETLENDİ', true);
+          }
+        });
         _updatePlayerEpisodeBarUI();
         const activeTab = document.querySelector('.season-tab.active');
         if (activeTab && activeTab.dataset.season && currentItem && String(currentItem.id) === String(_playerActiveItem.id)) {
           loadEpisodes(_playerActiveItem.id, parseInt(activeTab.dataset.season, 10));
         }
       }
+      if (!window._watchBonus45Given && _playerCumulativeItemSec >= 2700) {
+        window._watchBonus45Given = true;
+        database.ref(`kullanicilar/${safeNick}`).once('value').then(uSnap => {
+          if (uSnap.exists() && !uSnap.val().infiniteKarma) {
+            const u = uSnap.val();
+            const isMN = !!(_movieNightWinnerId && String(item.id) === String(_movieNightWinnerId));
+            const bonus = Math.round(5000 * getKarmaMultiplier(u, user, isMN));
+            database.ref(`kullanicilar/${safeNick}`).update({ karma: (u.karma || 0) + bonus });
+            logKarmaEvent('izleme', bonus, `45 Dk Seans Bonusu: ${activeTitle}`);
+          }
+        });
+      }
+      if (!window._watchBonus90Given && _playerCumulativeItemSec >= 5400) {
+        window._watchBonus90Given = true;
+        database.ref(`kullanicilar/${safeNick}`).once('value').then(uSnap => {
+          if (uSnap.exists() && !uSnap.val().infiniteKarma) {
+            const u = uSnap.val();
+            const isMN = !!(_movieNightWinnerId && String(item.id) === String(_movieNightWinnerId));
+            const bonus = Math.round(10000 * getKarmaMultiplier(u, user, isMN));
+            database.ref(`kullanicilar/${safeNick}`).update({ karma: (u.karma || 0) + bonus });
+            logKarmaEvent('izleme', bonus, `90 Dk Tam Film Maraton Bonusu: ${activeTitle}`);
+          }
+        });
+      }
     }, 1000);
 
+    // Rebalanced Primary Watch Karma Engine: ticks every 2 minutes (120,000ms)
+    // Base: 450 -> 750 Karma per 2 min (~27K-45K + 15K bonuses per 2-hour movie!)
+    // AFK Switch triggers only every 64 minutes (32 ticks) and exits fullscreen cleanly so it's NEVER missed!
     karmaTimer = setInterval(() => {
       if (isAFK) return;
       watchTicksSession++;
-      if (watchTicksSession % 4 === 0) {
+      if (watchTicksSession % 32 === 0) {
+        flushWatchKarmaLog(activeTitle);
         isAFK = true;
         showAFKCheck();
         return;
@@ -2086,15 +2148,21 @@ function openPlayer(item, episode, opts = {}) {
         if (snap.exists() && !snap.val().infiniteKarma) {
           const u = snap.val();
           const isMovieNight = !!(_movieNightWinnerId && String(item.id) === String(_movieNightWinnerId));
-          const baseGain = Math.min(300, 10 + ((u.watchTicks || 0) * 2));
+          const baseGain = Math.min(750, 450 + Math.floor((u.watchTicks || 0) * 3));
           const gain = Math.round(baseGain * getKarmaMultiplier(u, user, isMovieNight));
           database.ref(`kullanicilar/${safeNick}`).update({
             karma: (u.karma || 0) + gain,
             watchTicks: (u.watchTicks || 0) + 1
           });
+          window._watchKarmaPendingAmt = (window._watchKarmaPendingAmt || 0) + gain;
+          window._watchKarmaPendingMins = (window._watchKarmaPendingMins || 0) + 2;
+          // Log first tick right away so Hesap Dökümü immediately shows watch income, then batch every 10 min (5 ticks)
+          if (watchTicksSession === 1 || watchTicksSession % 5 === 0) {
+            flushWatchKarmaLog(activeTitle);
+          }
         }
       });
-    }, 300000);
+    }, 120000);
   }
 }
 
@@ -2159,6 +2227,9 @@ function closePlayer(opts = {}) {
     }
   }
 
+  if (typeof window._flushWatchKarmaLog === 'function') {
+    window._flushWatchKarmaLog(finishedItem ? (finishedItem.title || finishedItem.name) : null);
+  }
   clearInterval(karmaTimer);
   if (window.episodeWatchInterval) clearInterval(window.episodeWatchInterval);
   if (_playerLoaderTimer1) clearTimeout(_playerLoaderTimer1);
@@ -2179,16 +2250,41 @@ function closePlayer(opts = {}) {
 function showAFKCheck() {
   const overlay = document.getElementById('player-overlay');
   if (!overlay || document.getElementById('afk-check-box')) return;
+
+  // CRITICAL FULLSCREEN FIX: An <iframe allowfullscreen> covers DOM overlays in fullscreen!
+  // Exit browser fullscreen cleanly so the user ALWAYS sees the check and never loses karma silently.
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  } catch (e) {}
+
+  try { playSfx('notif', 0.65); } catch (e) {}
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('Kadavraflix — Hayatta mısın Lejyoner?', {
+        body: '64 dakikadır izliyorsun. Karma akışının devamı için onay butonuna bas.',
+        icon: 'assets/art/club-emblem.jpg'
+      });
+    }
+  } catch (e) {}
+
   const afkDiv = document.createElement('div');
   afkDiv.id = 'afk-check-box';
-  afkDiv.className = 'absolute inset-0 z-[11000] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center';
+  afkDiv.className = 'fixed inset-0 z-[11000] bg-black/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center';
   afkDiv.innerHTML = `
-    <div class="w-20 h-20 rounded-full bg-red-600/20 border border-red-500/50 flex items-center justify-center text-4xl mb-5 animate-pulse">💀</div>
+    <div class="w-20 h-20 rounded-2xl bg-[#c93b3b]/15 border border-[#c93b3b]/50 flex items-center justify-center text-[#c93b3b] mb-5 shadow-[0_0_32px_rgba(201,59,59,0.28)]">
+      <i data-lucide="shield-alert" class="w-9 h-9"></i>
+    </div>
+    <p class="font-mono text-[10px] tracking-[0.34em] text-[#e2caa0] uppercase mb-2">64 DAKİKALIK SEANS KONTROLÜ</p>
     <h2 class="text-4xl md:text-6xl font-display text-white tracking-widest uppercase mb-3">HAYATTA MISIN LEJYONER?</h2>
-    <p class="text-zinc-400 font-mono text-sm mb-8 max-w-md leading-relaxed">Uzun süredir hareketsizlik tespit edildi. Karma akışının sürmesi için burada olduğunu onayla.</p>
+    <p class="text-zinc-400 font-mono text-xs sm:text-sm mb-8 max-w-md leading-relaxed">Uzun süreli izleme tespit edildi. Karma akışının kesintisiz devam etmesi için burada olduğunu onayla.</p>
     <button onclick="resolveAFK()" class="kf-btn kf-btn-primary px-9 py-4 text-2xl">BURADAYIM, DEVAM ET</button>
   `;
   overlay.appendChild(afkDiv);
+  if (typeof window.kfRefreshIcons === 'function') window.kfRefreshIcons(afkDiv);
 }
 
 function resolveAFK() {
@@ -3721,30 +3817,37 @@ function renderMarketItems(tab) {
 
       let previewHtml = '';
       if (slot === 'themes') {
+        const themeImg = typeof window.getThemeArtUrl === 'function' ? window.getThemeArtUrl(item.id) : '';
         previewHtml = `
-          <div class="kf-boutique-stage h-32 p-4 flex flex-col justify-between" style="background:${item.previewGradient};">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}66;">${item.tag}</span>
-              <span class="text-2xl drop-shadow">${item.icon}</span>
+          <div class="kf-boutique-stage h-36 p-4 flex flex-col justify-between relative overflow-hidden" style="background:${item.previewGradient};">
+            ${themeImg ? `<img src="${themeImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-[#09090b]/35 pointer-events-none"></div>
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}66;">${item.tag}</span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${item.accentHex};box-shadow:0 0 12px ${item.accentHex};"></span>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} BARON</div>
-              <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/75 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer">▶ ÖNİZLE</button>
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">BARON</div>
+              <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="inline-flex items-center gap-1 font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>ÖNİZLE</span></button>
             </div>
           </div>`;
       } else if (slot === 'frames') {
         previewHtml = `
           <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
-            <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
+            <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.82);">
               <i data-lucide="user" class="w-9 h-9 text-zinc-600"></i>
               <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
             </div>
           </div>`;
       } else {
+        const entImg = typeof window.getEntranceArtUrl === 'function' ? window.getEntranceArtUrl(item.id) : '';
         previewHtml = `
-          <div class="kf-boutique-stage h-32 bg-gradient-to-b from-black/75 to-[#090711] flex flex-col items-center justify-center gap-2.5">
-            <span class="text-4xl drop-shadow-lg">${item.icon}</span>
-            <button type="button" onclick="previewEntranceShow('${item.id}')" class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 hover:bg-white hover:text-black text-white border border-white/20 transition-colors cursor-pointer">▶ ÖNİZLE</button>
+          <div class="kf-boutique-stage h-36 bg-[#07060b] relative overflow-hidden flex flex-col items-center justify-center gap-2.5">
+            ${entImg ? `<img src="${entImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-48" />` : ''}
+            <div class="absolute inset-x-0 top-0 h-3 bg-black/90 border-b border-white/10 z-10"></div>
+            <div class="absolute inset-x-0 bottom-0 h-3 bg-black/90 border-t border-white/10 z-10"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/70 z-0"></div>
+            <button type="button" onclick="previewEntranceShow('${item.id}')" class="relative z-20 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest px-4 py-1.5 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/30 backdrop-blur transition-colors cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>JENERİĞİ İZLE</span></button>
           </div>`;
       }
 
@@ -3855,21 +3958,24 @@ function renderMarketItems(tab) {
 
     let previewHtml = '';
     if (tab === 'themes') {
+      const themeImg = typeof window.getThemeArtUrl === 'function' ? window.getThemeArtUrl(item.id) : '';
       previewHtml = `
-        <div class="kf-boutique-stage h-32 p-4 flex flex-col justify-between" style="background:${item.previewGradient};">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}55;">${item.tag}</span>
-            <span class="text-2xl drop-shadow">${item.icon}</span>
+        <div class="kf-boutique-stage h-36 p-4 flex flex-col justify-between relative overflow-hidden" style="background:${item.previewGradient};">
+          ${themeImg ? `<img src="${themeImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-58 transition-transform duration-500" />` : ''}
+          <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-[#09090b]/35 pointer-events-none"></div>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}55;">${item.tag}</span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.accentHex};box-shadow:0 0 12px ${item.accentHex};"></span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} ${demoUserNick}</div>
-            <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/75 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer">▶ ÖNİZLE</button>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${demoUserNick}</div>
+            <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="inline-flex items-center gap-1 font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>ÖNİZLE</span></button>
           </div>
         </div>`;
     } else if (tab === 'frames') {
       previewHtml = `
         <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
-          <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
+          <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.82);">
             <i data-lucide="user" class="w-9 h-9 text-zinc-600"></i>
             <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
           </div>
@@ -3882,9 +3988,9 @@ function renderMarketItems(tab) {
         </div>`;
     } else if (tab === 'clickFx') {
       previewHtml = `
-        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="kf-boutique-stage h-32 bg-[#07060e] hover:border-[#c8a96e]/45 flex flex-col items-center justify-center gap-2 cursor-pointer select-none transition-colors">
-          <span class="text-3xl drop-shadow">${item.icon}</span>
-          <span class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-white border border-white/15">▶ DOKUN & TEST ET</span>
+        <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="kf-boutique-stage h-32 bg-[#07060e] hover:border-[#c8a96e]/45 flex flex-col items-center justify-center gap-2.5 cursor-pointer select-none transition-colors">
+          <span class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/15 flex items-center justify-center" style="color:${item.accentHex || '#d4b06a'};box-shadow:0 0 22px -6px ${item.accentHex || '#d4b06a'};"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+          <span class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-white border border-white/15">DOKUN &amp; TEST ET</span>
         </div>`;
     } else if (tab === 'badges') {
       previewHtml = `
@@ -3900,17 +4006,22 @@ function renderMarketItems(tab) {
         <div class="kf-boutique-stage h-32 bg-[#06040b] p-3.5 flex items-center justify-center">
           <div class="w-full p-2.5 rounded-xl ${item.cssClass}">
             <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
-              <span class="font-bold text-white">${item.icon} ${demoUserNick}</span>
+              <span class="font-bold text-white">${demoUserNick}</span>
               <span class="text-zinc-400">23:59</span>
             </div>
             <p class="text-[11px] text-zinc-100 truncate">Gece seansına hazır mıyız tayfa?</p>
           </div>
         </div>`;
     } else {
+      const entImg = typeof window.getEntranceArtUrl === 'function' ? window.getEntranceArtUrl(item.id) : '';
       previewHtml = `
-        <div class="kf-boutique-stage h-32 bg-gradient-to-b from-black/80 to-[#090711] flex flex-col items-center justify-center gap-2.5">
-          <span class="text-4xl drop-shadow-lg">${item.icon}</span>
-          <button type="button" onclick="previewEntranceShow('${item.id}')" class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 hover:bg-white hover:text-black text-white border border-white/20 transition-colors cursor-pointer">▶ ÖNİZLE</button>
+        <div class="kf-boutique-stage h-36 bg-[#07060b] relative overflow-hidden flex flex-col items-center justify-center gap-2">
+          ${entImg ? `<img src="${entImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-50" />` : ''}
+          <div class="absolute inset-x-0 top-0 h-3 bg-black/90 border-b border-white/10 z-10"></div>
+          <div class="absolute inset-x-0 bottom-0 h-3 bg-black/90 border-t border-white/10 z-10"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/70 z-0"></div>
+          <span class="relative z-20 w-24 h-[1px]" style="background:linear-gradient(90deg,transparent,${item.displayColor || '#d4b06a'},transparent);"></span>
+          <button type="button" onclick="previewEntranceShow('${item.id}')" class="relative z-20 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest px-4 py-1.5 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/30 backdrop-blur transition-colors cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>JENERİĞİ İZLE</span></button>
         </div>`;
     }
 
@@ -3937,13 +4048,13 @@ function renderMarketItems(tab) {
           ${isActive
             ? `<button onclick="unequipMarketItem('${tab}')" class="kf-btn kf-btn-outline-accent flex-1 py-2.5 text-base rounded-xl">AKTİF · SÖK</button>`
             : `<button onclick="activateMarketItem('${tab}', '${item.id}')" class="kf-btn flex-1 py-2.5 text-base rounded-xl bg-[#c8a96e] text-black font-bold hover:brightness-110">KUŞAN</button>`}
-          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45">🎁</button>
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45"><i data-lucide="gift" class="w-4 h-4 text-[#d4b06a]"></i></button>
         </div>`;
     } else {
       actionBtn = `
         <div class="flex gap-2">
-          <button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn kf-boutique-price-btn flex-1 py-2.5 text-lg rounded-xl">⚡ ${item.price.toLocaleString('tr-TR')}</button>
-          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45">🎁</button>
+          <button ${canAfford ? `onclick="buyMarketItem('${tab}', '${item.id}', ${item.price})"` : 'disabled'} class="kf-btn kf-boutique-price-btn flex-1 py-2.5 text-lg rounded-xl"><i data-lucide="zap" class="w-4 h-4"></i><span>${item.price.toLocaleString('tr-TR')}</span></button>
+          <button type="button" onclick="openGiftCosmeticModal('', '${tab}', '${item.id}')" title="Bu ürünü arkadaşına hediye et" class="kf-btn kf-btn-ghost px-3 py-2.5 text-sm rounded-xl !border-white/15 hover:!border-[#c8a96e]/45"><i data-lucide="gift" class="w-4 h-4 text-[#d4b06a]"></i></button>
         </div>`;
     }
 
@@ -6038,10 +6149,10 @@ window.openTestStudioModal = function() {
   if (!body) return;
 
   const systemTests = [
-    { icon: '🧰', title: 'Yeraltı Zulası Sandığı', code: '/test zula', desc: 'Hidrolik kilit açılışı, hologram çark ve ödül patlaması', fn: 'runDemoKasaTest()', cls: 'border-emerald-500/40 hover:border-emerald-400 bg-emerald-950/15' },
-    { icon: '📅', title: 'Günlük Görev & 7. Gün', code: '/test gorev', desc: '7. gün altın konfeti şelalesi, damga ve görev dolumu', fn: 'runDemoDailyTest()', cls: 'border-sky-500/40 hover:border-sky-400 bg-sky-950/15' },
-    { icon: '🪙', title: '3D Yazı Tura Düellosu', code: '/test yazitura', desc: 'Kabartmalı altın NCR / Lucky 38 3D para atışı ve konfeti', fn: 'runDemoCoinFlipTest()', cls: 'border-white/15 hover:border-[#c8a96e]/45 bg-zinc-900/15' },
-    { icon: '🎞️', title: '35mm Film Açılış Perdesi', code: '/test film', desc: 'Sinema projektörü geri sayım radarı ve ikiz perde açılışı', fn: 'runDemoFilmIntroTest()', cls: 'border-rose-500/40 hover:border-rose-400 bg-rose-950/15' }
+    { icon: 'vault', title: 'Yeraltı Zulası Sandığı', code: '/test zula', desc: 'Hidrolik kilit açılışı, hologram çark ve ödül patlaması', fn: 'runDemoKasaTest()', cls: 'border-emerald-500/40 hover:border-emerald-400 bg-emerald-950/15' },
+    { icon: 'calendar-check', title: 'Günlük Görev & 7. Gün', code: '/test gorev', desc: '7. gün altın konfeti şelalesi, damga ve görev dolumu', fn: 'runDemoDailyTest()', cls: 'border-sky-500/40 hover:border-sky-400 bg-sky-950/15' },
+    { icon: 'coins', title: '3D Yazı Tura Düellosu', code: '/test yazitura', desc: 'Kabartmalı altın NCR / Lucky 38 3D para atışı ve konfeti', fn: 'runDemoCoinFlipTest()', cls: 'border-white/15 hover:border-[#c8a96e]/45 bg-zinc-900/15' },
+    { icon: 'clapperboard', title: '35mm Film Açılış Perdesi', code: '/test film', desc: 'Sinema projektörü geri sayım radarı ve ikiz perde açılışı', fn: 'runDemoFilmIntroTest()', cls: 'border-rose-500/40 hover:border-rose-400 bg-rose-950/15' }
   ];
 
   const newAndTopEntrances = [
@@ -6087,13 +6198,18 @@ window.openTestStudioModal = function() {
     ['🐍 Big Boss Codec (1M)', 'mgs']
   ];
 
+  const allThemesForStudio = [
+    ...(karmaMarketItems.themes || []),
+    ...(karmaMarketItems.top3 || []).filter(i => i.slot === 'themes')
+  ];
+
   body.innerHTML = `
     <div>
       <p class="font-mono text-[10px] tracking-[0.3em] text-sky-400 uppercase mb-3">SİSTEM ANİMASYONLARI (KARMA & SÜRE ETKİLENMEZ)</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         ${systemTests.map(t => `
           <button type="button" onclick="${t.fn}" class="text-left p-4 rounded-xl border transition-all hover:-translate-y-0.5 flex items-start gap-3.5 ${t.cls}">
-            <span class="text-3xl shrink-0">${t.icon}</span>
+            <span class="w-10 h-10 rounded-lg bg-black/50 border border-white/15 flex items-center justify-center text-[#d4b06a] shrink-0"><i data-lucide="${t.icon}" class="w-5 h-5"></i></span>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-xl text-white tracking-wider leading-none">${t.title}</h3>
@@ -6103,6 +6219,21 @@ window.openTestStudioModal = function() {
             </div>
           </button>
         `).join('')}
+      </div>
+    </div>
+
+    <div>
+      <p class="font-mono text-[10px] tracking-[0.3em] text-[#e2caa0] uppercase mb-3">36 MEGA TEMA CANLI ÖNİZLEME VİTRİNİ (10 SN)</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+        ${allThemesForStudio.map(th => {
+          const tImg = typeof window.getThemeArtUrl === 'function' ? window.getThemeArtUrl(th.id) : '';
+          return `
+            <button type="button" onclick="closeTestStudioModal(); previewThemeTemporarily('${th.id}')" class="relative h-16 rounded-lg overflow-hidden border border-white/15 hover:border-[#d4b06a] text-left p-2.5 flex flex-col justify-end transition-all cursor-pointer group">
+              ${tImg ? `<img src="${tImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
+              <span class="relative z-10 font-mono text-[9px] font-bold tracking-wider truncate" style="color:${th.accentHex || '#e2caa0'};">${escapeHtml(th.name)}</span>
+            </button>`;
+        }).join('')}
       </div>
     </div>
 
@@ -6850,7 +6981,7 @@ function renderAchievementsModalUI() {
           <p class="font-mono text-[10px] tracking-[0.22em] text-[#e2caa0] font-bold uppercase">🎁 KUPA EŞİĞİ ÖDÜLLERİ (KUPA AÇTIKÇA TOPLA)</p>
           <p class="font-mono text-[9px] text-zinc-400">Kupa Başı Anlık Karma: Sıradan +250 · Nadir +750 · Epik +2.000 · Efsanevi +5.000 · Mitik +12.000 ⚡</p>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           ${ACHIEVEMENT_MILESTONES.map(ms => {
             const reached = unlockedTotal >= ms.count;
             const claimed = !!claimsMap[ms.id];
@@ -7576,21 +7707,40 @@ window.enterWatchPartyRoom = function(rawCode) {
 
     // 6. Watch Karma Tick inside Watch Party (with VIP + Gecenin Seansı 2X!)
     if (_wpKarmaInterval) clearInterval(_wpKarmaInterval);
+    let _wpKarmaTicks = 0;
+    window._wpKarmaPendingAmt = 0;
+    window._wpKarmaPendingMins = 0;
+    window._wpKarmaPendingTitle = room.title || code;
+    window._flushWpKarmaLog = () => {
+      const amt = Math.round(window._wpKarmaPendingAmt || 0);
+      const mins = Math.round(window._wpKarmaPendingMins || 0);
+      if (amt > 0) {
+        logKarmaEvent('izleme', amt, `Birlikte İzle: ${window._wpKarmaPendingTitle || code} (${mins} dk · +25%)`);
+        window._wpKarmaPendingAmt = 0;
+        window._wpKarmaPendingMins = 0;
+      }
+    };
     _wpKarmaInterval = setInterval(() => {
       if (!_wpActiveCode) return;
+      _wpKarmaTicks++;
       database.ref(`kullanicilar/${safeNick}`).once('value').then(uSnap => {
         if (uSnap.exists() && !uSnap.val().infiniteKarma) {
           const u = uSnap.val();
           const isMovieNight = !!(_movieNightWinnerId && String(room.movieId) === String(_movieNightWinnerId));
-          const baseGain = Math.min(300, 10 + ((u.watchTicks || 0) * 2));
-          const gain = Math.round(baseGain * getKarmaMultiplier(u, user, isMovieNight));
+          const baseGain = Math.min(750, 450 + Math.floor((u.watchTicks || 0) * 3));
+          const gain = Math.round(baseGain * 1.25 * getKarmaMultiplier(u, user, isMovieNight));
           database.ref(`kullanicilar/${safeNick}`).update({
             karma: (u.karma || 0) + gain,
             watchTicks: (u.watchTicks || 0) + 1
           });
+          window._wpKarmaPendingAmt = (window._wpKarmaPendingAmt || 0) + gain;
+          window._wpKarmaPendingMins = (window._wpKarmaPendingMins || 0) + 2;
+          if (_wpKarmaTicks === 1 || _wpKarmaTicks % 5 === 0) {
+            window._flushWpKarmaLog();
+          }
         }
       });
-    }, 300000);
+    }, 120000);
   });
 };
 
@@ -7827,6 +7977,7 @@ window.leaveWatchParty = function(silent = false) {
   if (_wpReactRef) { _wpReactRef.off('child_added'); _wpReactRef = null; }
   if (_wpClockInterval) { clearInterval(_wpClockInterval); _wpClockInterval = null; }
   if (_wpCountdownInterval) { clearInterval(_wpCountdownInterval); _wpCountdownInterval = null; }
+  if (typeof window._flushWpKarmaLog === 'function') window._flushWpKarmaLog();
   if (_wpKarmaInterval) { clearInterval(_wpKarmaInterval); _wpKarmaInterval = null; }
 
   if (code && user) {
