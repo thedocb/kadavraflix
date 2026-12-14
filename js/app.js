@@ -3820,34 +3820,34 @@ function renderMarketItems(tab) {
         const themeImg = typeof window.getThemeArtUrl === 'function' ? window.getThemeArtUrl(item.id) : '';
         previewHtml = `
           <div class="kf-boutique-stage h-36 p-4 flex flex-col justify-between relative overflow-hidden" style="background:${item.previewGradient};">
-            ${themeImg ? `<img src="${themeImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" />` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-[#09090b]/35 pointer-events-none"></div>
+            ${themeImg ? `<img src="${themeImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-luminosity" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#07060b]/90 via-transparent to-black/30 pointer-events-none"></div>
             <div class="relative z-10 flex items-center justify-between gap-2">
               <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}66;">${item.tag}</span>
-              <span class="w-2.5 h-2.5 rounded-full" style="background:${item.accentHex};box-shadow:0 0 12px ${item.accentHex};"></span>
+              <span class="text-2xl drop-shadow">${item.icon}</span>
             </div>
             <div class="relative z-10 flex items-center justify-between gap-2">
-              <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">BARON</div>
+              <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} BARON</div>
               <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="inline-flex items-center gap-1 font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>ÖNİZLE</span></button>
             </div>
           </div>`;
       } else if (slot === 'frames') {
         previewHtml = `
           <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
-            <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.82);">
+            <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
               <i data-lucide="user" class="w-9 h-9 text-zinc-600"></i>
               <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
             </div>
           </div>`;
       } else {
         const entImg = typeof window.getEntranceArtUrl === 'function' ? window.getEntranceArtUrl(item.id) : '';
+        const col = item.displayColor || '#d4b06a';
         previewHtml = `
-          <div class="kf-boutique-stage h-36 bg-[#07060b] relative overflow-hidden flex flex-col items-center justify-center gap-2.5">
-            ${entImg ? `<img src="${entImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-48" />` : ''}
-            <div class="absolute inset-x-0 top-0 h-3 bg-black/90 border-b border-white/10 z-10"></div>
-            <div class="absolute inset-x-0 bottom-0 h-3 bg-black/90 border-t border-white/10 z-10"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/70 z-0"></div>
-            <button type="button" onclick="previewEntranceShow('${item.id}')" class="relative z-20 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest px-4 py-1.5 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/30 backdrop-blur transition-colors cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>JENERİĞİ İZLE</span></button>
+          <div class="kf-boutique-stage h-36 relative overflow-hidden flex flex-col items-center justify-center gap-2.5" style="background:radial-gradient(circle at 50% 35%, ${col}33 0%, #07060b 75%);">
+            ${entImg ? `<img src="${entImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-28 mix-blend-luminosity" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/60 pointer-events-none"></div>
+            <span class="relative z-10 text-4xl drop-shadow-[0_0_18px_rgba(0,0,0,0.9)]">${item.icon}</span>
+            <button type="button" onclick="previewEntranceShow('${item.id}')" class="relative z-10 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest px-4 py-1.5 rounded-full bg-black/75 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>ÖNİZLE</span></button>
           </div>`;
       }
 
@@ -3961,21 +3961,21 @@ function renderMarketItems(tab) {
       const themeImg = typeof window.getThemeArtUrl === 'function' ? window.getThemeArtUrl(item.id) : '';
       previewHtml = `
         <div class="kf-boutique-stage h-36 p-4 flex flex-col justify-between relative overflow-hidden" style="background:${item.previewGradient};">
-          ${themeImg ? `<img src="${themeImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-58 transition-transform duration-500" />` : ''}
-          <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-[#09090b]/35 pointer-events-none"></div>
+          ${themeImg ? `<img src="${themeImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-luminosity" />` : ''}
+          <div class="absolute inset-0 bg-gradient-to-t from-[#07060b]/88 via-transparent to-black/30 pointer-events-none"></div>
           <div class="relative z-10 flex items-center justify-between gap-2">
             <span class="font-mono text-[9px] tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur" style="color:${item.accentHex};border:1px solid ${item.accentHex}55;">${item.tag}</span>
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.accentHex};box-shadow:0 0 12px ${item.accentHex};"></span>
+            <span class="text-2xl drop-shadow">${item.icon}</span>
           </div>
           <div class="relative z-10 flex items-center justify-between gap-2">
-            <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${demoUserNick}</div>
+            <div class="font-mono text-xs font-bold tracking-wider truncate" style="color:${item.chatColor};">${item.chatPrefix} ${demoUserNick}</div>
             <button type="button" onclick="previewThemeTemporarily('${item.id}')" class="inline-flex items-center gap-1 font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors shrink-0 cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>ÖNİZLE</span></button>
           </div>
         </div>`;
     } else if (tab === 'frames') {
       previewHtml = `
         <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
-          <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.82);">
+          <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
             <i data-lucide="user" class="w-9 h-9 text-zinc-600"></i>
             <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
           </div>
@@ -3989,7 +3989,7 @@ function renderMarketItems(tab) {
     } else if (tab === 'clickFx') {
       previewHtml = `
         <div onclick="triggerClickVfxAt(event.clientX, event.clientY, '${item.id}')" class="kf-boutique-stage h-32 bg-[#07060e] hover:border-[#c8a96e]/45 flex flex-col items-center justify-center gap-2.5 cursor-pointer select-none transition-colors">
-          <span class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/15 flex items-center justify-center" style="color:${item.accentHex || '#d4b06a'};box-shadow:0 0 22px -6px ${item.accentHex || '#d4b06a'};"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+          <span class="text-3xl drop-shadow">${item.icon}</span>
           <span class="font-mono text-[10px] tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-white border border-white/15">DOKUN &amp; TEST ET</span>
         </div>`;
     } else if (tab === 'badges') {
@@ -4006,7 +4006,7 @@ function renderMarketItems(tab) {
         <div class="kf-boutique-stage h-32 bg-[#06040b] p-3.5 flex items-center justify-center">
           <div class="w-full p-2.5 rounded-xl ${item.cssClass}">
             <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
-              <span class="font-bold text-white">${demoUserNick}</span>
+              <span class="font-bold text-white">${item.icon} ${demoUserNick}</span>
               <span class="text-zinc-400">23:59</span>
             </div>
             <p class="text-[11px] text-zinc-100 truncate">Gece seansına hazır mıyız tayfa?</p>
@@ -4014,14 +4014,13 @@ function renderMarketItems(tab) {
         </div>`;
     } else {
       const entImg = typeof window.getEntranceArtUrl === 'function' ? window.getEntranceArtUrl(item.id) : '';
+      const col = item.displayColor || '#d4b06a';
       previewHtml = `
-        <div class="kf-boutique-stage h-36 bg-[#07060b] relative overflow-hidden flex flex-col items-center justify-center gap-2">
-          ${entImg ? `<img src="${entImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-50" />` : ''}
-          <div class="absolute inset-x-0 top-0 h-3 bg-black/90 border-b border-white/10 z-10"></div>
-          <div class="absolute inset-x-0 bottom-0 h-3 bg-black/90 border-t border-white/10 z-10"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/70 z-0"></div>
-          <span class="relative z-20 w-24 h-[1px]" style="background:linear-gradient(90deg,transparent,${item.displayColor || '#d4b06a'},transparent);"></span>
-          <button type="button" onclick="previewEntranceShow('${item.id}')" class="relative z-20 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest px-4 py-1.5 rounded-full bg-black/80 hover:bg-white hover:text-black text-white border border-white/30 backdrop-blur transition-colors cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>JENERİĞİ İZLE</span></button>
+        <div class="kf-boutique-stage h-36 relative overflow-hidden flex flex-col items-center justify-center gap-2.5" style="background:radial-gradient(circle at 50% 35%, ${col}33 0%, #07060b 75%);">
+          ${entImg ? `<img src="${entImg}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-28 mix-blend-luminosity" />` : ''}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/60 pointer-events-none"></div>
+          <span class="relative z-10 text-4xl drop-shadow-[0_0_18px_rgba(0,0,0,0.9)]">${item.icon}</span>
+          <button type="button" onclick="previewEntranceShow('${item.id}')" class="relative z-10 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest px-4 py-1.5 rounded-full bg-black/75 hover:bg-white hover:text-black text-white border border-white/25 backdrop-blur transition-colors cursor-pointer"><i data-lucide="play" class="w-3 h-3 fill-current"></i><span>ÖNİZLE</span></button>
         </div>`;
     }
 
