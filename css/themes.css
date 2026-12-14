@@ -460,9 +460,9 @@ body[data-theme="tf2-mannco"] .profile-avatar-shell {
 }
 
 .ent-font-cinzel { font-family: 'Cinzel', Georgia, serif; }
-.ent-font-godfather { font-family: 'Playfair Display', Georgia, serif; }
-.ent-font-tf2 { font-family: 'Anton', 'Black Ops One', 'Bebas Neue', sans-serif; }
-.ent-font-jp { font-family: 'Noto Serif JP', serif; }
+.ent-font-godfather { font-family: 'Instrument Serif', Georgia, serif; }
+.ent-font-tf2 { font-family: 'Bebas Neue', sans-serif; }
+.ent-font-jp { font-family: 'Cinzel', Georgia, serif; }
 
 .ent-gold-text {
   background: linear-gradient(120deg, #92400e 0%, #f59e0b 25%, #fef9c3 48%, #eab308 70%, #78350f 100%);
@@ -894,3 +894,56 @@ body[data-theme="theme-ach-platinum"] #body-theme-overlay {
 }
 
 
+
+
+/* ==========================================================================
+   AAA PHOTOGRAPHIC ATMOSPHERIC TEXTURE LAYERS (7 MEGA THEMES)
+   Low-opacity GPU-composited real artwork inside #body-theme-overlay::before
+   ========================================================================== */
+
+body[data-theme] #body-theme-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+body[data-theme="courier-6"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-courier-6.jpg');
+  opacity: 0.58;
+}
+
+body[data-theme="fringe-observer"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-fringe-observer.jpg');
+  opacity: 0.62;
+}
+
+body[data-theme="got-winter"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-got-winter.jpg');
+  opacity: 0.6;
+}
+
+body[data-theme="butcher-locker"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-butcher-locker.jpg');
+  opacity: 0.62;
+}
+
+body[data-theme="gyro-sbr"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-gyro-sbr.jpg');
+  opacity: 0.6;
+}
+
+body[data-theme="gotham-noir"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-gotham-noir.jpg');
+  opacity: 0.65;
+}
+
+body[data-theme="tf2-mannco"] #body-theme-overlay::before {
+  background-image: url('../assets/art/theme-tf2-mannco.jpg');
+  opacity: 0.6;
+}

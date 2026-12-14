@@ -90,7 +90,7 @@ function formatKarma(val, isInfinite = false) {
 
 function openProfilePage(nick) {
   if (!nick) return;
-  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w31`;
+  window.location.href = `profile.html?u=${encodeURIComponent(nick)}&v=2026w32`;
 }
 
 /* ==========================================================================
@@ -135,6 +135,52 @@ function initNickAliasesSync() {
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNickAliasesSync);
   else setTimeout(initNickAliasesSync, 50);
+}
+
+/* ==========================================================================
+   UNIFIED LUCIDE ICON HYDRATOR (THIN-STROKE EDITORIAL ICONS + AUTO-OBSERVER)
+   ========================================================================== */
+
+let _kfIconRaf = null;
+window.kfRefreshIcons = function(root) {
+  if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+  try {
+    window.lucide.createIcons({
+      root: root || document,
+      attrs: { 'stroke-width': 1.75 }
+    });
+  } catch (e) {}
+};
+
+function _initKfLucideObserver() {
+  window.kfRefreshIcons(document);
+  if (typeof MutationObserver === 'undefined' || !document.body) return;
+  const obs = new MutationObserver((mutations) => {
+    let needsHydrate = false;
+    for (let i = 0; i < mutations.length; i++) {
+      const added = mutations[i].addedNodes;
+      for (let j = 0; j < added.length; j++) {
+        const n = added[j];
+        if (n.nodeType === 1 && (n.hasAttribute?.('data-lucide') || n.querySelector?.('[data-lucide]'))) {
+          needsHydrate = true;
+          break;
+        }
+      }
+      if (needsHydrate) break;
+    }
+    if (needsHydrate && !_kfIconRaf) {
+      _kfIconRaf = requestAnimationFrame(() => {
+        _kfIconRaf = null;
+        window.kfRefreshIcons(document);
+      });
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initKfLucideObserver);
+  else setTimeout(_initKfLucideObserver, 30);
 }
 
 async function resolveAccountKeyByNick(inputNick) {

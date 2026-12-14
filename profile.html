@@ -16,9 +16,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Serif+JP:wght@900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600;700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23f4f4f2'/><stop offset='100%25' stop-color='%23c8a96e'/></linearGradient></defs><rect width='100' height='100' rx='16' fill='%2309090b'/><rect x='6' y='6' width='88' height='88' rx='12' fill='none' stroke='url(%23g)' stroke-width='6'/><text x='50' y='72' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='url(%23g)'>K</text></svg>">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <link rel="icon" type="image/jpeg" href="assets/art/club-emblem.jpg" />
 
   <script>
     tailwind.config = {
@@ -35,8 +36,8 @@
     };
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=2026w31" />
-  <link rel="stylesheet" href="css/themes.css?v=2026w31" />
+  <link rel="stylesheet" href="css/style.css?v=2026w32" />
+  <link rel="stylesheet" href="css/themes.css?v=2026w32" />
 
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
@@ -62,7 +63,7 @@
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <a href="index.html" class="kf-btn kf-btn-ghost px-3.5 py-2 text-base">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
           <span>ANA MERKEZ</span>
         </a>
         <span id="profile-theme-pill" class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded border border-white/15 bg-black/50 text-zinc-300"></span>
@@ -71,7 +72,7 @@
       <div class="flex items-center gap-2">
         <button id="toggle-theme-view-btn" onclick="toggleProfileThemeView()" class="hidden kf-btn kf-btn-ghost px-3 py-1.5 text-sm">TEMAYI GİZLE</button>
         <button onclick="copyProfileLink()" class="kf-btn kf-btn-ghost px-3 py-1.5 text-sm" title="Profil Linkini Kopyala">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">LİNK</span>
         </button>
         <button onclick="goToMyProfile()" class="kf-btn kf-btn-outline-accent px-3.5 py-1.5 text-sm">PROFİLİM</button>
@@ -89,7 +90,7 @@
 
     <!-- KAPAK BANNER -->
     <header class="profile-cover-header relative w-full h-[34vh] md:h-[42vh] bg-black/70 border-b border-white/10 overflow-hidden">
-      <img id="up-bg" src="" alt="" class="w-full h-full object-cover opacity-50 hidden" />
+      <img id="up-bg" src="" alt="" onerror="this.classList.add('hidden')" class="w-full h-full object-cover opacity-50 hidden" />
       <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg-void)] via-black/40 to-transparent"></div>
     </header>
 
@@ -104,12 +105,8 @@
         <div id="up-pp-wrapper" class="profile-avatar-shell relative w-36 h-36 md:w-48 md:h-48 rounded-xl bg-black/80 p-1.5 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] shrink-0 flex flex-col items-center justify-center">
           <img id="up-pp" src="" alt="" class="profile-avatar-img w-full h-full rounded-lg object-cover bg-[#0b0b10]" />
           <div id="up-pp-frame-overlay" class="absolute inset-0 pointer-events-none" style="overflow:visible;"></div>
-          <!-- Butcher Tema Özel Kan Damlası (Sadece butcher-locker temasında görünür) -->
-          <div class="butcher-drip-overlay hidden absolute inset-0 pointer-events-none z-20" style="transform-origin:top;animation:dripPulse 2.2s infinite alternate ease-in-out;">
-            <svg viewBox="0 0 100 100" class="w-full h-full" preserveAspectRatio="none">
-              <path d="M18,0 L23,28 C23,33 18,33 18,28 Z M52,0 L57,46 C57,52 52,52 52,46 Z M82,0 L85,20 C85,24 82,24 82,20 Z" fill="#b91c1c"/>
-            </svg>
-          </div>
+          <!-- Butcher Tema Özel Vinyet Katmanı -->
+          <div class="butcher-drip-overlay hidden absolute inset-0 pointer-events-none z-20 rounded-lg" style="background:linear-gradient(180deg, rgba(185,28,28,0.45) 0%, transparent 32%);"></div>
         </div>
 
         <!-- İSİM, RÜTBE & AKSİYONLAR -->
@@ -123,7 +120,7 @@
             <div class="inline-flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs font-mono bg-black/60 border border-white/10 rounded-md px-3.5 py-1.5">
               <span id="up-rank" class="font-bold tracking-wider" style="color:var(--accent-bright);"></span>
               <span class="text-zinc-600">|</span>
-              <span class="text-zinc-400">📍 <span id="up-location">Yeraltı</span></span>
+              <span class="text-zinc-400 inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-[#d4b06a]"></i><span id="up-location">Yeraltı</span></span>
             </div>
           </div>
 
@@ -187,7 +184,8 @@
           </div>
           <div id="up-trophies-grid" class="grid grid-cols-3 gap-2.5"></div>
           <button id="up-trophies-more-btn" type="button" onclick="openProfileTrophiesModal()" class="kf-btn kf-btn-ghost w-full mt-3.5 py-2 text-sm !border-white/15 hover:!border-[#d4b06a]/70 text-zinc-200">
-            🏆 DEVAMINI GÖR (TÜM BAŞARIMLAR) →
+            <i data-lucide="trophy" class="w-4 h-4 text-[#d4b06a]"></i>
+            <span>DEVAMINI GÖR (TÜM BAŞARIMLAR)</span>
           </button>
         </div>
 
@@ -474,16 +472,16 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2026w31"></script>
-  <script src="js/graveyard_and_ban.js?v=2026w31"></script>
-  <script src="js/profile.js?v=2026w31"></script>
-  <script src="js/wrapped.js?v=2026w31"></script>
-  <script src="js/features.js?v=2026w31"></script>
-  <script src="js/cinema_studio.js?v=2026w31"></script>
-  <script src="js/pulse_and_sagas.js?v=2026w31"></script>
-  <script src="js/memes_and_qol.js?v=2026w31"></script>
-  <script src="js/veto_and_diary.js?v=2026w31"></script>
-  <script src="js/personality_quizzes_data.js?v=2026w31"></script>
-  <script src="js/personality_quizzes.js?v=2026w31"></script>
+  <script src="js/core.js?v=2026w32"></script>
+  <script src="js/graveyard_and_ban.js?v=2026w32"></script>
+  <script src="js/profile.js?v=2026w32"></script>
+  <script src="js/wrapped.js?v=2026w32"></script>
+  <script src="js/features.js?v=2026w32"></script>
+  <script src="js/cinema_studio.js?v=2026w32"></script>
+  <script src="js/pulse_and_sagas.js?v=2026w32"></script>
+  <script src="js/memes_and_qol.js?v=2026w32"></script>
+  <script src="js/veto_and_diary.js?v=2026w32"></script>
+  <script src="js/personality_quizzes_data.js?v=2026w32"></script>
+  <script src="js/personality_quizzes.js?v=2026w32"></script>
 </body>
 </html>

@@ -17,16 +17,7 @@ let _pulseInitialized = false;
 const _pulseSessionStart = Date.now();
 const _seenRoomAlertKeys = new Set();
 
-const KDF_NOTIF_ICON_DATA =
-  "data:image/svg+xml," +
-  encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'>" +
-    "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#d91b5c'/><stop offset='100%' stop-color='#9333ea'/></linearGradient></defs>" +
-    "<rect width='192' height='192' rx='36' fill='#06040b'/>" +
-    "<rect x='12' y='12' width='168' height='168' rx='28' fill='none' stroke='url(#g)' stroke-width='10'/>" +
-    "<text x='96' y='136' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='118' fill='url(#g)'>K</text>" +
-    "</svg>"
-  );
+const KDF_NOTIF_ICON_DATA = 'assets/art/club-emblem.jpg';
 
 function _registerKadavraSW() {
   if (!('serviceWorker' in navigator)) return;

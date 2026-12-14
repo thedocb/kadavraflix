@@ -848,8 +848,8 @@ function renderProfileUI(data, isMe) {
 
   if (isMe) {
     actionsDiv.innerHTML = `
-      <button onclick="openWrapped2026Modal('${escapeAttr(targetSafeNick)}')" class="kf-btn px-4 py-2.5 text-base bg-[#c8a96e]/20 hover:bg-[#c8a96e]/30 border border-[#c8a96e]/55 text-[#f0ddb4]">✨ 2026 WRAPPED</button>
-      <button onclick="openNickChangeModal()" class="kf-btn kf-btn-ghost px-4 py-2.5 text-sm !border-white/20 hover:!border-[#c8a96e]/60 text-zinc-200" title="75.000 ⚡ Karma ile kod adını değiştir">🪪 KOD ADI</button>
+      <button onclick="openWrapped2026Modal('${escapeAttr(targetSafeNick)}')" class="kf-btn px-4 py-2.5 text-base bg-[#c8a96e]/20 hover:bg-[#c8a96e]/30 border border-[#c8a96e]/55 text-[#f0ddb4]"><i data-lucide="sparkles" class="w-4 h-4"></i><span>2026 WRAPPED</span></button>
+      <button onclick="openNickChangeModal()" class="kf-btn kf-btn-ghost px-4 py-2.5 text-sm !border-white/20 hover:!border-[#c8a96e]/60 text-zinc-200" title="75.000 Karma ile kod adını değiştir"><i data-lucide="badge-check" class="w-4 h-4 text-[#d4b06a]"></i><span>KOD ADI</span></button>
       <button onclick="openProfileSettings()" class="kf-btn kf-btn-white px-5 py-2.5 text-lg">PROFİLİ DÜZENLE</button>
     `;
   } else if (myUser) {

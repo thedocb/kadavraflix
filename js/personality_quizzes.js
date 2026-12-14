@@ -375,7 +375,7 @@ function _renderPqModal() {
       <div class="space-y-4">
         <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
           <div class="relative flex-1">
-            <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input type="text" value="${escapeAttr(_pqState.search)}" oninput="pqSetSearch(this.value)" placeholder="Test ara (LOTR, GoT, Ejderha, Harry Potter, Dune, Anime...)" class="kf-input !pl-9 !py-2.5 !text-xs" />
           </div>
           <div class="flex items-center gap-2 font-mono text-[10px] text-zinc-400 shrink-0 px-3.5 py-2.5 rounded-lg bg-white/[0.03] border border-white/10">

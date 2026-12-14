@@ -46,16 +46,24 @@ function openBackdropModal(id) {
   document.body.classList.add('kf-modal-open');
   requestAnimationFrame(() => {
     el.classList.add('open');
+    if (typeof window.kfRefreshIcons === 'function') window.kfRefreshIcons(el);
     const panel = el.querySelector('.kf-modal-panel, .mojave-panel');
     if (window.gsap && panel) {
-      const isMob = window.innerWidth <= 767;
-      gsap.fromTo(
-        panel,
-        isMob ? { y: 44, opacity: 0.4 } : { y: 26, scale: 0.94, opacity: 0 },
-        isMob
-          ? { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }
-          : { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' }
-      );
+      const mm = gsap.matchMedia();
+      mm.add({
+        isDesktop: '(min-width: 768px)',
+        isMobile: '(max-width: 767px)',
+        reduceMotion: '(prefers-reduced-motion: reduce)'
+      }, (context) => {
+        const { isMobile, reduceMotion } = context.conditions;
+        if (reduceMotion) {
+          gsap.fromTo(panel, { opacity: 0.7 }, { opacity: 1, duration: 0.12, clearProps: 'opacity' });
+        } else if (isMobile) {
+          gsap.fromTo(panel, { y: 40, opacity: 0.45 }, { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' });
+        } else {
+          gsap.fromTo(panel, { y: 22, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' });
+        }
+      });
     }
   });
 }
@@ -976,7 +984,7 @@ function createMediaCard(item, type, extra = {}) {
       <div class="media-card-overlay"></div>
       <div class="media-card-play">
         <div class="media-card-play-circle">
-          <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
         </div>
       </div>
       ${clubBadgeHtml}
@@ -1016,12 +1024,12 @@ function setupSliders() {
 
     const btnLeft = document.createElement('button');
     btnLeft.className = 'slider-nav-btn left-0';
-    btnLeft.innerHTML = '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>';
+    btnLeft.innerHTML = '<i data-lucide="chevron-left" class="w-6 h-6"></i>';
     btnLeft.onclick = () => track.scrollBy({ left: -640, behavior: 'smooth' });
 
     const btnRight = document.createElement('button');
     btnRight.className = 'slider-nav-btn right right-0';
-    btnRight.innerHTML = '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>';
+    btnRight.innerHTML = '<i data-lucide="chevron-right" class="w-6 h-6"></i>';
     btnRight.onclick = () => track.scrollBy({ left: 640, behavior: 'smooth' });
 
     wrap.appendChild(btnLeft);
@@ -3728,7 +3736,7 @@ function renderMarketItems(tab) {
         previewHtml = `
           <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
             <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
-              <svg class="w-10 h-10 text-zinc-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+              <i data-lucide="user" class="w-9 h-9 text-zinc-600"></i>
               <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
             </div>
           </div>`;
@@ -3862,7 +3870,7 @@ function renderMarketItems(tab) {
       previewHtml = `
         <div class="kf-boutique-stage h-36 bg-[#07060d] flex items-center justify-center">
           <div class="relative w-20 h-20 rounded-xl bg-zinc-900 flex items-center justify-center" style="border:${item.borderStyle};box-shadow:${item.shadowStyle};transform:scale(0.8);">
-            <svg class="w-10 h-10 text-zinc-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+            <i data-lucide="user" class="w-9 h-9 text-zinc-600"></i>
             <div class="absolute inset-0 pointer-events-none" style="overflow:visible;">${item.renderOverlay ? item.renderOverlay() : ''}</div>
           </div>
         </div>`;
@@ -4622,17 +4630,15 @@ function switchCasinoGame(game) {
       const myKarma = u.karma || 0;
       area.innerHTML = `
         <div class="w-full max-w-lg flex flex-col items-center text-center">
-          <div id="rus-gun-icon" class="mb-4" style="filter:drop-shadow(0 0 24px rgba(239,68,68,0.55));">
-            <svg viewBox="0 0 120 120" class="w-24 h-24 text-zinc-300">
-              <circle cx="60" cy="60" r="52" fill="#18181b" stroke="#dc2626" stroke-width="4"/>
-              <circle cx="60" cy="60" r="10" fill="#52525b" stroke="#09090b" stroke-width="2"/>
-              <circle cx="60" cy="26" r="11" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
-              <circle cx="89" cy="43" r="11" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
-              <circle cx="89" cy="77" r="11" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
-              <circle cx="60" cy="94" r="11" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
-              <circle cx="31" cy="77" r="11" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
-              <circle cx="31" cy="43" r="11" fill="#09090b" stroke="#3f3f46" stroke-width="2"/>
-            </svg>
+          <div id="rus-gun-icon" class="mb-4 relative w-24 h-24 rounded-full bg-[#121216] border-2 border-[#c93b3b]/80 flex items-center justify-center shadow-[0_0_32px_rgba(201,59,59,0.4)]">
+            <div class="absolute inset-2 rounded-full border border-dashed border-white/15"></div>
+            <span class="absolute top-2.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#c93b3b] shadow-[0_0_10px_#c93b3b]"></span>
+            <span class="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-zinc-800 border border-white/15"></span>
+            <span class="absolute top-6 right-3.5 w-2.5 h-2.5 rounded-full bg-zinc-800 border border-white/15"></span>
+            <span class="absolute bottom-6 right-3.5 w-2.5 h-2.5 rounded-full bg-zinc-800 border border-white/15"></span>
+            <span class="absolute top-6 left-3.5 w-2.5 h-2.5 rounded-full bg-zinc-800 border border-white/15"></span>
+            <span class="absolute bottom-6 left-3.5 w-2.5 h-2.5 rounded-full bg-zinc-800 border border-white/15"></span>
+            <i data-lucide="crosshair" class="w-7 h-7 text-zinc-200"></i>
           </div>
           <h3 class="text-3xl font-display text-red-500 tracking-widest mb-3">RUS RULETİ</h3>
           <div class="bg-black/70 border border-red-900/50 rounded-lg p-4 mb-5 font-mono text-xs text-zinc-300 leading-relaxed">
@@ -5161,38 +5167,18 @@ function playCoinFlipShow(hostNick, chalNick, hostSide, isHostWinner, winAmount,
       <div style="perspective:1100px;width:138px;height:138px;margin-bottom:0.75rem;position:relative;">
         <div class="w-full h-full relative" style="transform-style:preserve-3d;animation:coinFlip3D 2.55s cubic-bezier(0.24,0.08,0.22,1) forwards;">
           <!-- OBVERSE: EMBOSSED GOLD NCR COIN (YAZI) -->
-          <div class="absolute inset-0 rounded-full overflow-hidden shadow-[0_0_32px_rgba(250,204,21,0.55)]" style="backface-visibility:hidden;">
-            <svg viewBox="0 0 140 140" class="w-full h-full">
-              <defs>
-                <radialGradient id="coinGoldG" cx="35%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#eab308"/><stop offset="82%" stop-color="#a16207"/><stop offset="100%" stop-color="#422006"/>
-                </radialGradient>
-              </defs>
-              <circle cx="70" cy="70" r="68" fill="url(#coinGoldG)" stroke="#fef9c3" stroke-width="3"/>
-              <circle cx="70" cy="70" r="59" fill="none" stroke="#713f12" stroke-width="2" stroke-dasharray="4 3"/>
-              <circle cx="70" cy="70" r="52" fill="none" stroke="#fef08a" stroke-width="1" opacity="0.7"/>
-              <polygon points="70,18 73,25 80,25 74,29 76,36 70,32 64,36 66,29 60,25 67,25" fill="#422006"/>
-              <text x="70" y="80" text-anchor="middle" fill="#291403" font-family="Bebas Neue,sans-serif" font-size="38" letter-spacing="4">YAZI</text>
-              <text x="70" y="102" text-anchor="middle" fill="#422006" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800" letter-spacing="2">NCR · 2281</text>
-              <path d="M 24 38 Q 62 12 114 34" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.32"/>
-            </svg>
+          <div class="absolute inset-0 rounded-full overflow-hidden border-[3px] border-[#fef08a] shadow-[0_0_32px_rgba(212,176,106,0.55),inset_0_0_18px_rgba(66,32,6,0.55)] flex flex-col items-center justify-center" style="backface-visibility:hidden;background:radial-gradient(circle at 32% 26%, #fef08a 0%, #d4b06a 46%, #8f6b2c 84%, #422006 100%);">
+            <div class="absolute inset-2 rounded-full border border-dashed border-[#422006]/70 pointer-events-none"></div>
+            <i data-lucide="star" class="w-4 h-4 text-[#422006] fill-current mb-0.5"></i>
+            <span class="font-display text-4xl tracking-[0.14em] text-[#291403] leading-none">YAZI</span>
+            <span class="font-mono text-[9px] font-extrabold tracking-[0.2em] text-[#422006] mt-0.5">NCR · 2281</span>
           </div>
           <!-- REVERSE: EMBOSSED PLATINUM LUCKY 38 COIN (TURA) -->
-          <div class="absolute inset-0 rounded-full overflow-hidden shadow-[0_0_32px_rgba(226,232,240,0.5)]" style="backface-visibility:hidden;transform:rotateX(180deg);">
-            <svg viewBox="0 0 140 140" class="w-full h-full">
-              <defs>
-                <radialGradient id="coinSilverG" cx="35%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#cbd5e1"/><stop offset="85%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/>
-                </radialGradient>
-              </defs>
-              <circle cx="70" cy="70" r="68" fill="url(#coinSilverG)" stroke="#f8fafc" stroke-width="3"/>
-              <circle cx="70" cy="70" r="59" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4 3"/>
-              <circle cx="70" cy="70" r="52" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.7"/>
-              <text x="70" y="34" text-anchor="middle" fill="#0f172a" font-family="serif" font-size="18">♠</text>
-              <text x="70" y="80" text-anchor="middle" fill="#0f172a" font-family="Bebas Neue,sans-serif" font-size="38" letter-spacing="4">TURA</text>
-              <text x="70" y="102" text-anchor="middle" fill="#334155" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800" letter-spacing="2">LUCKY 38</text>
-              <path d="M 24 38 Q 62 12 114 34" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-            </svg>
+          <div class="absolute inset-0 rounded-full overflow-hidden border-[3px] border-[#f8fafc] shadow-[0_0_32px_rgba(226,232,240,0.45),inset_0_0_18px_rgba(15,23,42,0.5)] flex flex-col items-center justify-center" style="backface-visibility:hidden;transform:rotateX(180deg);background:radial-gradient(circle at 32% 26%, #ffffff 0%, #cbd5e1 48%, #64748b 85%, #1e293b 100%);">
+            <div class="absolute inset-2 rounded-full border border-dashed border-[#334155]/70 pointer-events-none"></div>
+            <i data-lucide="spade" class="w-4 h-4 text-[#0f172a] fill-current mb-0.5"></i>
+            <span class="font-display text-4xl tracking-[0.14em] text-[#0f172a] leading-none">TURA</span>
+            <span class="font-mono text-[9px] font-extrabold tracking-[0.2em] text-[#334155] mt-0.5">LUCKY 38</span>
           </div>
         </div>
       </div>
